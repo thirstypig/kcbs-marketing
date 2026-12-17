@@ -1,0 +1,22 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import GuidesHero from '../../components/GuidesHero.astro';
+import SignupBand from '../../components/SignupBand.astro';
+import GuideCard from '../../components/GuideCard.astro';
+import groups from '../../data/guide-groups.json';
+
+const guides = await getCollection('guides');
+---
+<Layout title="Learn competitive BBQ | KCBS Guides" description="Straight answers to the questions newcomers, cooks, organizers, and judges actually ask, from the people who run the contests." active="guides">
+  <GuidesHero />
+  {groups.map((g) => (
+    <div class="sec tight"><div class="wrap">
+      <div class="shead"><p class="eyebrow red">{g.eyebrow}</p><h2>{g.heading}</h2></div>
+      <div class="grid g3">
+        {guides.filter((x) => x.data.group === g.key).sort((a, b) => a.data.order - b.data.order).map((x) => <GuideCard guide={x} />)}
+      </div>
+    </div></div>
+  ))}
+  <SignupBand />
+</Layout>

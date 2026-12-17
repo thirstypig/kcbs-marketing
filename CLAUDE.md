@@ -1,0 +1,68 @@
+# KCBS marketing site
+
+Public marketing site for the Kansas City Barbeque Society. Static Astro site, deployed to
+GitHub Pages. Two people build it, both using Claude Code. The MemberLeap member portal
+(mms.kcbs.us, join, events) is NOT part of this repo; we only link to it.
+
+## Where it runs
+
+- **Staging:** https://marketing.thejudgetool.com (GitHub Pages, deploys on every push to `main`).
+- **Production (future):** kcbs.us, after board approval (target March 2027).
+- The site is `noindex` while on staging: `INDEXABLE = false` in `src/site.config.ts`.
+  Do not flip it, and do not add a robots.txt `Disallow`, until the site is served from kcbs.us.
+  Google indexing the staging copy would make it compete with KCBS's own domain.
+
+## Ownership rules (from the board brief)
+
+- KCBS owns every account. This repo starts on a personal GitHub account and must be
+  transferred to a KCBS organization before launch.
+- At least two people must hold access to every account (GitHub, DNS, email provider).
+- The KCBS rulebook always governs. Rules-related guides get a KCBS sign-off each January.
+
+## Workflow for two people
+
+- Never commit directly to `main`. Pushing to `main` deploys to staging.
+- One branch per task: `yourname/short-description`. Open a pull request; the other person reviews.
+- GitHub Pages has no preview per pull request. Reviewers check out the branch and run
+  `npm run dev` (or `npm run build && npm run preview`).
+- Page ownership: agree on who owns which pages before starting; don't edit the other
+  person's pages without saying so in the PR.
+- Run `npm run build` before opening a PR. The build fails on bad guide frontmatter and on
+  unknown `related` guide slugs; that is deliberate.
+
+## Layout
+
+| Path | What it is |
+|---|---|
+| `src/pages/*.astro` | Main pages (home, compete, judge, membership, partner, press). Plain HTML inside `<Layout>`. |
+| `src/content/guides/*.md` | One file per guide. The file name is the URL: `kcbs-scoring.md` → `/guides/kcbs-scoring/`. |
+| `src/content.config.ts` | Guide frontmatter schema. Read it before adding a guide. |
+| `src/data/guide-groups.json` | The four audience groups on the guides hub, in display order. |
+| `src/pages/guides/` | Hub page and the guide template. Hub is built from guide frontmatter. |
+| `src/components/` | Nav, Footer, guide card, guides hero, email signup band. |
+| `src/styles/global.css` | All styles, carried over from the design prototype. |
+| `public/images/` | Photos (resized to max 1600 px) and the logo. |
+
+## Adding a guide
+
+1. Create `src/content/guides/<slug>.md` with the frontmatter fields in `src/content.config.ts`
+   (`group` picks the hub section, `order` its position, `related` up to 3 guide slugs).
+2. Body is Markdown. The title, answer box, photo, source note and "Keep reading" cards come
+   from frontmatter; don't repeat them in the body.
+3. `npm run build` to check it.
+
+## Conventions
+
+- Links to MemberLeap pages (join, events, classes, FAQ) carry
+  `utm_source=kcbs_marketing_site&utm_medium=web&utm_campaign=site`, so joins from the new site
+  can be measured against the baseline in the board brief.
+- Inside `.astro` files, a literal `{` or `}` in text starts a JavaScript expression. Write `{'{'}`.
+- Images go in `public/images/`, resized first (`sips -Z 1600 -s formatOptions 78 file.jpg` on macOS).
+  Never hotlink from kcbs.us/docs; those URLs go away when this site replaces the old one.
+- Astro is pinned to 7.3.8 because newer 7.x needs Node ≥ 22.23.4. Upgrade Node before bumping it.
+
+## Open items
+
+- Email signup form (`src/components/SignupBand.astro`) posts to a placeholder. Pick an email provider.
+- Repo transfer to a KCBS GitHub organization.
+- DNS: a CNAME record `marketing` → `<github-user>.github.io` on thejudgetool.com.

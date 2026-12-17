@@ -1,0 +1,49 @@
+---
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import { INDEXABLE } from '../site.config';
+
+interface Props {
+  title: string;
+  description: string;
+  active?: 'home' | 'compete' | 'judge' | 'members' | 'guides';
+}
+const { title, description, active } = Astro.props;
+
+const org = {
+  '@context': 'https://schema.org',
+  '@type': 'SportsOrganization',
+  name: 'Kansas City Barbeque Society',
+  alternateName: 'KCBS',
+  url: 'https://www.kcbs.us/',
+  foundingDate: '1986',
+  email: 'sponsorship@kcbs.us',
+  telephone: '+1-816-765-5891',
+  description: 'The largest organization of competitive barbeque in the world.',
+  sameAs: ['https://www.facebook.com/KansasCityBarbequeSociety/', 'https://twitter.com/KCBBQSOCIETY'],
+};
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{title}</title>
+  <meta name="description" content={description}>
+  {!INDEXABLE && <meta name="robots" content="noindex, nofollow">}
+  <meta name="theme-color" content="#00338D">
+  <link rel="icon" href="/images/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script type="application/ld+json" set:html={JSON.stringify(org)} />
+</head>
+<body>
+  <Nav active={active} />
+  <main>
+    <slot />
+  </main>
+  <Footer />
+</body>
+</html>
