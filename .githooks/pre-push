@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Before every push: check this branch against the latest main on GitHub.
+#   - would conflict with main  → push is STOPPED, with the list of files
+#   - behind main, no conflict  → warning only, push continues
+# Turned on for each clone by `npm install` (package.json "prepare" sets core.hooksPath).
+# Emergency bypass, only if you know why: git push --no-verify
+set -uo pipefail
+command -v timeout >/dev/null 2>&1 || timeout() { shift; "$@"; }
+branch=$(git rev-parse --abbrev-ref HEAD)
+[ "$branch" = "HEAD" ] && exit 0
+
+if [ "$branch" = "main" ]; then
+  echo "pre-push: main is protected. Push a branch and open a pull request instead."
+  exit 0   # GitHub's branch protection rejects it anyway; let it say so.
+fi
+
+timeout 20 git fetch --quiet origin main 2>/dev/null || { echo "pre-push: could not reach GitHub to check main; pushing anyway."; exit 0; }
+behind=$(git rev-list --count HEAD..origin/main)
+[ "$behind" = 0 ] && exit 0
+
+out=$(mktemp)
+if git merge-tree --write-tree --name-only --no-messages origin/main HEAD >"$out" 2>/dev/null; then
+  echo "pre-push: note: main has $behind commit(s) you don't have (no conflicts). Bring them in with: git merge origin/main"
+  rm -f "$out"; exit 0
+fi
+echo ""
+echo "pre-push: STOPPED. Your branch '$branch' conflicts with $behind new commit(s) on main."
+echo "Files changed on both sides:"
+tail -n +2 "$out" | sed 's/^/  /'
+echo ""
+echo "Who changed them on main:"
+git log --format='  %h %an, %ar: %s' HEAD..origin/main -- $(tail -n +2 "$out") | head -10
+echo ""
+echo "Next: git merge origin/main, combine both versions in each file (don't throw away"
+echo "the other person's changes), commit, then push again. Ask them if unsure."
+rm -f "$out"; exit 1
