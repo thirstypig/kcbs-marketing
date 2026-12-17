@@ -6,6 +6,6 @@ dist/
 .env.*
 .playwright-mcp/
 
-# Blog drafts extracted from the members-only Bullsheet. Never commit:
-# a post moves to src/content/blog/ only after KCBS grants permission.
-drafts/
+# Blog drafts (drafts/blog/) ARE committed: Jimmy's decision 2026-12-17, the board is aware.
+# They build only into the review site. Personal notes stay local:
+drafts/permission-email.md

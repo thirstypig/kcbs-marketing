@@ -19,8 +19,8 @@ const guides = defineCollection({
 
 // Blog posts adapted from The Bullsheet (KCBS's members-only magazine).
 // Published posts live in src/content/blog/ and MUST carry `permission`.
-// Drafts live in drafts/blog/ (git-ignored) and load only with BLOG_DRAFTS=1.
-export const SHOW_DRAFTS = process.env.BLOG_DRAFTS === '1';
+// Drafts live in drafts/blog/ and are built only into the review site (SITE_MODE=review).
+const SHOW_DRAFTS = process.env.SITE_MODE === 'review';
 
 const blog = defineCollection({
   loader: glob({

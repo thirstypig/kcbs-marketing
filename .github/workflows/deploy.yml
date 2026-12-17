@@ -1,5 +1,7 @@
 name: Deploy to GitHub Pages
 
+# Production build only. `npm run build` runs the leak guard
+# (scripts/check-production-dist.mjs) and fails if any review content would ship.
 on:
   push:
     branches: [main]
@@ -19,9 +21,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: withastro/action@v6
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
   deploy:
     needs: build
     runs-on: ubuntu-latest

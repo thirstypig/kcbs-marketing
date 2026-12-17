@@ -19,7 +19,7 @@ const join = 'https://www.kcbs.us/join_now.php?utm_source=kcbs_marketing_site&ut
   <div class="sec"><div class="wrap"><article class="article">
     {isDraft(post) && (
       <p style="background:var(--red-tint);border-left:4px solid var(--red);padding:10px 14px;border-radius:8px;font-weight:600;">
-        DRAFT, local preview only. Not approved for public use. Source: Bullsheet {issueLabel(d.issue)}{d.pages && `, pages ${d.pages}`}.
+        DRAFT, review site only. Not approved for public use. Source: Bullsheet {issueLabel(d.issue)}{d.pages && `, pages ${d.pages}`}.
       </p>
     )}
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/blog/">Blog</a> / <span class="here">{d.title}</span></nav>

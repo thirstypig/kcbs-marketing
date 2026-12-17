@@ -3,6 +3,7 @@ import '../styles/global.css';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import { INDEXABLE } from '../site.config';
+import { REVIEW } from '../lib/site-mode';
 
 interface Props {
   title: string;
@@ -25,13 +26,13 @@ const org = {
 };
 ---
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-site-mode={REVIEW ? 'review' : undefined}>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{title}</title>
   <meta name="description" content={description}>
-  {!INDEXABLE && <meta name="robots" content="noindex, nofollow">}
+  {(REVIEW || !INDEXABLE) && <meta name="robots" content="noindex, nofollow">}
   <meta name="theme-color" content="#00338D">
   <link rel="icon" href="/images/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
