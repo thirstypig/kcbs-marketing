@@ -7,6 +7,7 @@
     "node": ">=22.12.0"
   },
   "scripts": {
+    "prepare": "node scripts/install-hooks.mjs",
     "dev": "astro dev",
     "dev:review": "SITE_MODE=review astro dev",
     "build": "astro build && node scripts/check-production-dist.mjs dist",
