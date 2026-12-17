@@ -2,7 +2,7 @@
 # Before every push: check this branch against the latest main on GitHub.
 #   - would conflict with main  → push is STOPPED, with the list of files
 #   - behind main, no conflict  → warning only, push continues
-# Turned on for each clone by `npm install` (package.json "prepare" sets core.hooksPath).
+# Installed into .git/hooks by `npm install` (scripts/install-hooks.mjs). Edit here, then re-run npm install.
 # Emergency bypass, only if you know why: git push --no-verify
 set -uo pipefail
 command -v timeout >/dev/null 2>&1 || timeout() { shift; "$@"; }
