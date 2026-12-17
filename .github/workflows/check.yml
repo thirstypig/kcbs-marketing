@@ -1,0 +1,19 @@
+name: Build check
+
+# GitHub Pages has no per-PR previews, so at least prove every PR builds.
+# The build fails on bad guide frontmatter and unknown "related" slugs.
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build

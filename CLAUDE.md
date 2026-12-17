@@ -21,14 +21,17 @@ GitHub Pages. Two people build it, both using Claude Code. The MemberLeap member
 
 ## Workflow for two people
 
-- Never commit directly to `main`. Pushing to `main` deploys to staging.
+- Never commit directly to `main` (branch protection enforces this, admins included).
+  Merging a PR into `main` deploys to staging.
 - One branch per task: `yourname/short-description`. Open a pull request; the other person reviews.
 - GitHub Pages has no preview per pull request. Reviewers check out the branch and run
   `npm run dev` (or `npm run build && npm run preview`).
 - Page ownership: agree on who owns which pages before starting; don't edit the other
   person's pages without saying so in the PR.
-- Run `npm run build` before opening a PR. The build fails on bad guide frontmatter and on
-  unknown `related` guide slugs; that is deliberate.
+- Every PR runs the "Build check" workflow. The build fails on bad guide frontmatter and on
+  unknown `related` guide slugs; that is deliberate. Run `npm run build` locally first.
+- Required approvals is 0 while only one person has access. Raise it to 1 once the
+  collaborator joins, so every change gets a second pair of eyes.
 
 ## Layout
 
@@ -64,5 +67,6 @@ GitHub Pages. Two people build it, both using Claude Code. The MemberLeap member
 ## Open items
 
 - Email signup form (`src/components/SignupBand.astro`) posts to a placeholder. Pick an email provider.
+- Invite the collaborator (Settings → Collaborators), then set required approvals to 1.
 - Repo transfer to a KCBS GitHub organization.
-- DNS: a CNAME record `marketing` → `<github-user>.github.io` on thejudgetool.com.
+- DNS: done. `marketing.thejudgetool.com` CNAME → `thirstypig.github.io` (managed in Squarespace).
