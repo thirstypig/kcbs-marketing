@@ -9,8 +9,10 @@
   "scripts": {
     "prepare": "node scripts/install-hooks.mjs",
     "dev": "astro dev",
-    "dev:drafts": "BLOG_DRAFTS=1 astro dev",
-    "build": "astro build",
+    "dev:review": "SITE_MODE=review astro dev",
+    "build": "astro build && node scripts/check-production-dist.mjs dist",
+    "build:review": "SITE_MODE=review astro build && node scripts/check-review-dist.mjs dist",
+    "compare:production": "bash scripts/compare-production.sh",
     "preview": "astro preview",
     "check": "astro check"
   },

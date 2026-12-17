@@ -52,8 +52,8 @@ Rules for every session (Claude included):
   `npm run dev` (or `npm run build && npm run preview`).
 - Page ownership: agree on who owns which pages before starting; don't edit the other
   person's pages without saying so in the PR.
-- Every PR runs the "Build check" workflow. The build fails on bad guide frontmatter and on
-  unknown `related` guide slugs; that is deliberate. Run `npm run build` locally first.
+- Every PR runs the "Build check" workflow: production build + leak guard, then review build +
+  noindex check. Bad guide frontmatter or unknown `related` slugs also fail it, deliberately.
 - Required approvals is 0 while only one person has access. Raise it to 1 once the
   collaborator joins, so every change gets a second pair of eyes.
 
@@ -62,7 +62,7 @@ Rules for every session (Claude included):
 | Path | What it is |
 |---|---|
 | `src/pages/*.astro` | Main pages (home, compete, judge, membership, partner, press). Plain HTML inside `<Layout>`. |
-| `src/content/blog/*.md` | Published blog posts (approved Bullsheet stories). Drafts live in git-ignored `drafts/blog/`. |
+| `src/content/blog/*.md` | Published blog posts (approved Bullsheet stories). Drafts: `drafts/blog/` (review build only). |
 | `src/content/guides/*.md` | One file per guide. The file name is the URL: `kcbs-scoring.md` → `/guides/kcbs-scoring/`. |
 | `src/content.config.ts` | Guide frontmatter schema. Read it before adding a guide. |
 | `src/data/guide-groups.json` | The four audience groups on the guides hub, in display order. |
@@ -79,21 +79,34 @@ Rules for every session (Claude included):
    from frontmatter; don't repeat them in the body.
 3. `npm run build` to check it.
 
+## Two builds: production and review
+
+One codebase, two builds. `SITE_MODE=review` turns the review features on.
+
+| Command | Builds | Checks |
+|---|---|---|
+| `npm run build` | production: no review tools, no drafts | leak guard `scripts/check-production-dist.mjs` fails on any review marker or draft page |
+| `npm run build:review` | review site: drafts, review tools, noindex, robots blocks all | `scripts/check-review-dist.mjs` fails on any page missing `noindex, nofollow` |
+| `npm run dev:review` | local review preview | — |
+| `npm run compare:production` | builds `main` and this branch | fails unless production output is identical |
+
+- Review-only code checks `REVIEW` from `src/lib/site-mode.ts`. Production must never contain
+  `data-site-mode="review"`, `/_review/`, draft banners, `data-review` or `PROPOSAL`.
+- Run `npm run compare:production` for every review-only PR and paste the result in the PR.
+
 ## Blog (stories from The Bullsheet)
 
-The Bullsheet is KCBS's **members-only** magazine (© KCBS, bylined writers). A Bullsheet
-article goes public only with written permission from KCBS (the Bullsheet editor or the CEO).
+The Bullsheet is KCBS's **members-only** magazine (© KCBS, bylined writers).
 
-- Drafts: `drafts/blog/*.md`, git-ignored. Never commit them; the repo is public.
-- Preview drafts locally: `npm run dev:drafts`. Draft posts show a red DRAFT banner.
-- To publish: move the file to `src/content/blog/` and set `permission:` to who approved it
-  and when (e.g. `"Gabriella Dooley, email 2027-01-05"`). The build fails on any post in
-  `src/content/blog/` without `permission`.
-- `/blog/` and the Blog nav tab appear only once at least one post is published.
+- Drafts: `drafts/blog/*.md`. **Committed on purpose** (Jimmy's decision, 2026-12-17; the board
+  is aware). They build only into the review site, never into production.
+- Publishing a post on the production site still needs written permission from KCBS: move it to
+  `src/content/blog/` and set `permission:` (e.g. `"Gabriella Dooley, email 2027-01-05"`).
+  The production build fails on any post in `src/content/blog/` without it.
+- `/blog/` and the Blog nav tab appear only when at least one post is built.
 - Never adapt: member name lists, judge milestones, member survey comments, board candidate
-  statements, dues or other internal business, contest/class calendars, ad rates.
-- Keep each writer's own wording and spelling (e.g. British English from UK writers); edit only
-  for extraction errors. Frontmatter schema is in `src/content.config.ts`.
+  statements, dues or other internal business, calendars, ad rates. Keep minors' names out.
+- Keep each writer's own wording and spelling; edit only for extraction errors.
 
 ## Conventions
 

@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { REVIEW } from './site-mode';
 
 export type Post = CollectionEntry<'blog'>;
 
@@ -21,8 +22,7 @@ export const isDraft = (p: Post) => p.data.permission === null;
 /** Posts to show, newest issue first. Fails the build if an unapproved post would be published. */
 export async function getPosts(): Promise<Post[]> {
   const posts = await getCollection('blog');
-  const showDrafts = process.env.BLOG_DRAFTS === '1';
-  if (!showDrafts) {
+  if (!REVIEW) {
     const leaked = posts.filter(isDraft).map((p) => p.id);
     if (leaked.length) {
       throw new Error(`Blog posts without \`permission\` are in src/content/blog/: ${leaked.join(', ')}. Move them back to drafts/blog/ or record KCBS's permission.`);
