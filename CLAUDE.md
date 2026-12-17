@@ -38,6 +38,7 @@ GitHub Pages. Two people build it, both using Claude Code. The MemberLeap member
 | Path | What it is |
 |---|---|
 | `src/pages/*.astro` | Main pages (home, compete, judge, membership, partner, press). Plain HTML inside `<Layout>`. |
+| `src/content/blog/*.md` | Published blog posts (approved Bullsheet stories). Drafts live in git-ignored `drafts/blog/`. |
 | `src/content/guides/*.md` | One file per guide. The file name is the URL: `kcbs-scoring.md` → `/guides/kcbs-scoring/`. |
 | `src/content.config.ts` | Guide frontmatter schema. Read it before adding a guide. |
 | `src/data/guide-groups.json` | The four audience groups on the guides hub, in display order. |
@@ -53,6 +54,22 @@ GitHub Pages. Two people build it, both using Claude Code. The MemberLeap member
 2. Body is Markdown. The title, answer box, photo, source note and "Keep reading" cards come
    from frontmatter; don't repeat them in the body.
 3. `npm run build` to check it.
+
+## Blog (stories from The Bullsheet)
+
+The Bullsheet is KCBS's **members-only** magazine (© KCBS, bylined writers). A Bullsheet
+article goes public only with written permission from KCBS (the Bullsheet editor or the CEO).
+
+- Drafts: `drafts/blog/*.md`, git-ignored. Never commit them; the repo is public.
+- Preview drafts locally: `npm run dev:drafts`. Draft posts show a red DRAFT banner.
+- To publish: move the file to `src/content/blog/` and set `permission:` to who approved it
+  and when (e.g. `"Gabriella Dooley, email 2027-01-05"`). The build fails on any post in
+  `src/content/blog/` without `permission`.
+- `/blog/` and the Blog nav tab appear only once at least one post is published.
+- Never adapt: member name lists, judge milestones, member survey comments, board candidate
+  statements, dues or other internal business, contest/class calendars, ad rates.
+- Keep each writer's own wording and spelling (e.g. British English from UK writers); edit only
+  for extraction errors. Frontmatter schema is in `src/content.config.ts`.
 
 ## Conventions
 

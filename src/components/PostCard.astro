@@ -1,0 +1,12 @@
+---
+import { CATEGORY_LABEL, issueLabel, isDraft, type Post } from '../lib/blog';
+interface Props { post: Post }
+const { post } = Astro.props;
+const d = post.data;
+---
+<a class="card hoverable" href={`/blog/${post.id}/`}>
+  <p class="eyebrow red" style="margin-bottom:8px;">{CATEGORY_LABEL[d.category]}{isDraft(post) && ' · DRAFT'}</p>
+  <h3>{d.title}</h3>
+  <p>{d.description}</p>
+  <p style="font-size:13.5px;color:var(--grey);margin:0;">{d.author} · {issueLabel(d.issue)} Bullsheet</p>
+</a>

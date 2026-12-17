@@ -17,4 +17,27 @@ const guides = defineCollection({
   }),
 });
 
-export const collections = { guides };
+// Blog posts adapted from The Bullsheet (KCBS's members-only magazine).
+// Published posts live in src/content/blog/ and MUST carry `permission`.
+// Drafts live in drafts/blog/ (git-ignored) and load only with BLOG_DRAFTS=1.
+export const SHOW_DRAFTS = process.env.BLOG_DRAFTS === '1';
+
+const blog = defineCollection({
+  loader: glob({
+    base: '.',
+    pattern: ['src/content/blog/*.md', ...(SHOW_DRAFTS ? ['drafts/blog/*.md'] : [])],
+    generateId: ({ entry }) => entry.split('/').pop()!.replace(/\.md$/, ''),
+  }),
+  schema: z.object({
+    title: z.string().min(1),
+    description: z.string().min(1),                 // card text + meta description
+    author: z.string().min(1),                      // byline as printed
+    category: z.enum(['feature', 'science', 'column', 'recipe', 'announcement']),
+    issue: z.string().regex(/^\d{4}-\d{2}$/),       // Bullsheet issue, e.g. 2026-11
+    pages: z.string().optional(),                   // source pages in the PDF, for checking
+    // Who at KCBS approved public use, and when. Required for anything in src/content/blog/.
+    permission: z.string().nullable().default(null),
+  }),
+});
+
+export const collections = { guides, blog };

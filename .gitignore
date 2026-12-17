@@ -5,3 +5,7 @@ dist/
 .env
 .env.*
 .playwright-mcp/
+
+# Blog drafts extracted from the members-only Bullsheet. Never commit:
+# a post moves to src/content/blog/ only after KCBS grants permission.
+drafts/

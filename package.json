@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "astro dev",
+    "dev:drafts": "BLOG_DRAFTS=1 astro dev",
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check"
