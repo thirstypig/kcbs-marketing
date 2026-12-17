@@ -2,6 +2,7 @@ name: Build check
 
 # GitHub Pages has no per-PR previews, so at least prove every PR builds.
 # The build fails on bad guide frontmatter and unknown "related" slugs.
+# Builds both versions: production (with the leak guard) and review (with the noindex check).
 on:
   pull_request:
     branches: [main]
@@ -16,4 +17,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run build
+      - name: Production build + leak guard
+        run: npm run build
+      - name: Review build + noindex check
+        run: npm run build:review

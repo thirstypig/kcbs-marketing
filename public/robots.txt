@@ -1,5 +1,0 @@
-# Crawling is allowed on purpose: pages carry <meta name="robots" content="noindex">
-# while on staging. Blocking crawl here would hide that tag, and Google can still
-# index a blocked URL it finds linked elsewhere.
-User-agent: *
-Allow: /
