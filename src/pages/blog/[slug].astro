@@ -1,0 +1,42 @@
+---
+import { render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getPosts, CATEGORY_LABEL, issueLabel, isDraft } from '../../lib/blog';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post, posts } }));
+}
+
+const { post, posts } = Astro.props;
+const { Content } = await render(post);
+const d = post.data;
+const more = posts.filter((p) => p.id !== post.id && p.data.category === d.category).slice(0, 3);
+const join = 'https://www.kcbs.us/join_now.php?utm_source=kcbs_marketing_site&utm_medium=web&utm_campaign=site&utm_content=blog';
+---
+<Layout title={`${d.title} | KCBS`} description={d.description} active="blog">
+  <div class="sec"><div class="wrap"><article class="article">
+    {isDraft(post) && (
+      <p style="background:var(--red-tint);border-left:4px solid var(--red);padding:10px 14px;border-radius:8px;font-weight:600;">
+        DRAFT, local preview only. Not approved for public use. Source: Bullsheet {issueLabel(d.issue)}{d.pages && `, pages ${d.pages}`}.
+      </p>
+    )}
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/blog/">Blog</a> / <span class="here">{d.title}</span></nav>
+    <p class="eyebrow red">{CATEGORY_LABEL[d.category]}</p>
+    <h1>{d.title}</h1>
+    <p style="color:var(--grey);font-weight:600;">By {d.author} · From the {issueLabel(d.issue)} Bullsheet</p>
+    <Content />
+    <p class="sourced">
+      Originally published in The Bullsheet, the members' magazine of the Kansas City Barbeque Society, {issueLabel(d.issue)}.
+      © Kansas City Barbeque Society.{!isDraft(post) && ' Reprinted with permission.'}
+      Members get every issue in full. <a href={join} target="_blank" rel="noopener">Join KCBS</a>.
+    </p>
+  </article></div></div>
+  {more.length > 0 && (
+    <div class="sec tight"><div class="wrap"><div style="max-width:760px;margin:0 auto;">
+      <div class="shead" style="margin-bottom:14px;"><p class="eyebrow red">More {CATEGORY_LABEL[d.category].toLowerCase()} stories</p></div>
+      <div class="grid g3">{more.map((p) => <PostCard post={p} />)}</div>
+    </div></div></div>
+  )}
+</Layout>

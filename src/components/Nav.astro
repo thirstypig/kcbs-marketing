@@ -1,6 +1,9 @@
 ---
-interface Props { active?: 'home' | 'compete' | 'judge' | 'members' | 'guides' }
+import { getPosts } from '../lib/blog';
+interface Props { active?: 'home' | 'compete' | 'judge' | 'members' | 'guides' | 'blog' }
 const { active } = Astro.props;
+// The Blog tab appears only once there is at least one post to show.
+const hasPosts = (await getPosts()).length > 0;
 const utm = 'utm_source=kcbs_marketing_site&utm_medium=web&utm_campaign=site';
 const tabs = [
   { key: 'home', href: '/', label: 'Home' },
@@ -8,6 +11,7 @@ const tabs = [
   { key: 'judge', href: '/judge/', label: 'Judge' },
   { key: 'members', href: '/membership/', label: 'Membership' },
   { key: 'guides', href: '/guides/', label: 'Guides' },
+  ...(hasPosts ? [{ key: 'blog', href: '/blog/', label: 'Blog' }] : []),
 ];
 ---
 <div class="brandbar"></div>
