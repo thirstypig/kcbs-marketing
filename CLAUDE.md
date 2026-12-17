@@ -64,6 +64,19 @@ GitHub Pages. Two people build it, both using Claude Code. The MemberLeap member
   Never hotlink from kcbs.us/docs; those URLs go away when this site replaces the old one.
 - Astro is pinned to 7.3.8 because newer 7.x needs Node ≥ 22.23.4. Upgrade Node before bumping it.
 
+## Moving to a new domain (e.g. kcbs.us at launch)
+
+Order matters. Adding the domain in Pages before DNS resolves leaves the HTTPS certificate
+stuck (this happened on staging, 2026-12-17).
+
+1. Add the DNS record first (subdomain: CNAME → `<owner>.github.io`; apex: GitHub's A/AAAA records).
+   Wait until `dig +short <domain>` resolves.
+2. Update `public/CNAME`, `site` in `astro.config.mjs`, and (production only) `INDEXABLE = true`
+   in `src/site.config.ts`. Merge via PR.
+3. Settings → Pages → Custom domain. If the certificate shows no progress after ~10 minutes,
+   remove the domain and add it again; that restarts issuance.
+4. Turn on Enforce HTTPS once the certificate is approved.
+
 ## Open items
 
 - Email signup form (`src/components/SignupBand.astro`) posts to a placeholder. Pick an email provider.
