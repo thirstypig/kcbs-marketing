@@ -24,7 +24,7 @@ const join = 'https://www.kcbs.us/join_now.php?utm_source=kcbs_marketing_site&ut
 <Layout title={`${d.title} | KCBS`} description={d.description} active="blog">
   <div class="sec"><div class="wrap"><article class="article">
     {isDraft(post) && (
-      <p style="background:var(--red-tint);border-left:4px solid var(--red);padding:10px 14px;border-radius:8px;font-weight:600;">
+      <p data-review="draft" style="background:var(--red-tint);border-left:4px solid var(--red);padding:10px 14px;border-radius:8px;font-weight:600;">
         DRAFT, review site only. Not approved for public use.
         {a ? ` Adapted article. Still needed: ${missingSignoffs(post).join(', ')}.` : ` Source: Bullsheet ${issueLabel(d.issue)}${d.pages ? `, pages ${d.pages}` : ''}.`}
       </p>
