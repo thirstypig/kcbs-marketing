@@ -92,7 +92,7 @@
 
 - [ ] **Step 1: Write the failing tests**
   - `approvable pages carry a version`: `/judge/` and `/guides/` have `meta[name=kcbs-page-version]` matching `/^[0-9a-f]{16}$/` and `meta[name=kcbs-approvable]`.
-  - `translations and posts are not approvable`: `/de/` has a version but no `kcbs-approvable`; `/blog/3-2-1-ribs/` (prototype post) and `/blog/3-2-1-rib-method/` (our Markdown draft) have neither.
+  - `translations and posts are not approvable`: `/de/` and `/blog/3-2-1-ribs/` (prototype post) have a version but no `kcbs-approvable`; `/blog/3-2-1-rib-method/` (our Markdown draft) has neither.
 - [ ] **Step 2:** Run `npx playwright test tests/e2e/review.spec.mjs` → FAIL.
 - [ ] **Step 3:** Implement the changes above.
 - [ ] **Step 4:** Run the e2e test → PASS; run `npm run build` → leak guard passes; `npm run compare:production` → identical.
