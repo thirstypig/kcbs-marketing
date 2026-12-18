@@ -3,7 +3,7 @@
 //   node --test worker/test
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { handle, validThread, validateComment, verifyAccess, _resetCertCache, MAX_TEXT } from '../src/index.js';
+import { handle, validThread, validateComment, verifyAccess, _resetCertCache, MAX_TEXT, MAX_PER_THREAD, legacyKey, newestFirst } from '../src/index.js';
 
 const ORIGIN = 'https://marketing.thejudgetool.com';
 const TEAM = 'kcbs-review.cloudflareaccess.com';
@@ -28,9 +28,25 @@ async function token(claims = {}, { key = privateKey, kid = 'k1' } = {}) {
   return `${h}.${p}.${b64url(sig)}`;
 }
 
-function kv() {
+// In-memory KV. With stale: true it behaves like real KV's edge cache: once a key has been
+// read, later reads return that first-read value (up to ~60 s old in real life), even after
+// a write. Keys never read before return their current value.
+function kv({ stale = false } = {}) {
   const m = new Map();
-  return { m, get: async (k, t) => (m.has(k) ? (t === 'json' ? JSON.parse(m.get(k)) : m.get(k)) : null), put: async (k, v) => { m.set(k, v); } };
+  const cached = new Map();
+  const parse = (v, t) => (v == null ? null : t === 'json' ? JSON.parse(v) : v);
+  return {
+    m,
+    get: async function (k, t) {
+      this.gets++;
+      if (!stale) return parse(m.get(k), t);
+      if (!cached.has(k)) cached.set(k, m.get(k));
+      return parse(cached.get(k), t);
+    },
+    put: async (k, v) => { m.set(k, v); },
+    gets: 0,
+    list: async ({ prefix = '', limit = 1000 } = {}) => ({ keys: [...m.keys()].filter((k) => k.startsWith(prefix)).sort().slice(0, limit).map((name) => ({ name })), list_complete: true }),
+  };
 }
 let env;
 beforeEach(() => { _resetCertCache(); env = { COMMENTS: kv(), ACCESS_TEAM_DOMAIN: TEAM, ACCESS_AUD: AUD, SITE_ORIGIN: ORIGIN }; });
@@ -99,7 +115,8 @@ test('post then list: newest first, author from the token not the body', async (
   assert.deepEqual(comments.map((c) => c.text), ['second', 'first']);
   assert.equal(comments[0].layout, 'phone');
   assert.ok(comments[0].id && comments[0].createdAt);
-  assert.deepEqual([...env.COMMENTS.m.keys()], ['comments:/compete/']);
+  assert.equal(env.COMMENTS.m.size, 2);
+  assert.ok([...env.COMMENTS.m.keys()].every((k) => k.startsWith('c:/compete/:')));
 });
 
 test('threads are separate', async () => {
@@ -116,4 +133,40 @@ test('bad requests are refused', async () => {
   assert.equal((await req('/_review/api/comments', { method: 'DELETE' })).status, 405);
   assert.equal((await req('/_review/api/other')).status, 404);
   assert.equal(env.COMMENTS.m.size, 0);
+});
+
+test('two comments saved close together are both kept, even with stale KV reads', async () => {
+  env.COMMENTS = kv({ stale: true });
+  await req('/_review/api/comments', { method: 'POST', body: { thread: '/compete/', text: 'comment' } });
+  await req('/_review/api/comments', { method: 'POST', body: { thread: '/compete/', text: 'pin', xPercent: 10, yPercent: 10, layout: 'desktop' } });
+  const { comments } = await (await req('/_review/api/comments?thread=/compete/')).json();
+  assert.deepEqual(comments.map((c) => c.text).sort(), ['comment', 'pin']);
+});
+
+test('comments saved by the first version (one list per page) are still shown', async () => {
+  env.COMMENTS.m.set(legacyKey('/compete/'), JSON.stringify([{ id: 'old', text: 'old pin', email: 'a@b.c', createdAt: '2026-12-18T08:00:00.000Z', xPercent: 1, yPercent: 2, layout: 'desktop' }]));
+  await req('/_review/api/comments', { method: 'POST', body: { thread: '/compete/', text: 'new' } });
+  const { comments } = await (await req('/_review/api/comments?thread=/compete/')).json();
+  assert.deepEqual(comments.map((c) => c.text), ['new', 'old pin']);
+});
+
+test('reads are capped: an over-full page loads only the newest comments', async () => {
+  const N = MAX_PER_THREAD * 4; // well past the cap, as if lagging listings let rapid posts through
+  for (let i = 0; i < N; i++) {
+    const ms = Date.UTC(2026, 11, 18, 0, 0, 0, i * 10);
+    env.COMMENTS.m.set(`c:/compete/:${newestFirst(ms)}:id${i}`, JSON.stringify({ id: `id${i}`, text: `n${i}`, email: 'a@b.c', createdAt: new Date(ms).toISOString() }));
+  }
+  env.COMMENTS.gets = 0;
+  const { comments } = await (await req('/_review/api/comments?thread=/compete/')).json();
+  assert.equal(comments.length, MAX_PER_THREAD);
+  assert.equal(comments[0].text, `n${N - 1}`, 'newest first');
+  assert.equal(comments.at(-1).text, `n${N - MAX_PER_THREAD}`, 'exactly the newest MAX_PER_THREAD');
+  assert.ok(env.COMMENTS.gets <= MAX_PER_THREAD + 1, `gets: ${env.COMMENTS.gets}`);
+  assert.equal((await req('/_review/api/comments', { method: 'POST', body: { thread: '/compete/', text: 'one more' } })).status, 409);
+});
+
+test('newest-first keys sort newest first', () => {
+  const a = newestFirst(Date.UTC(2026, 0, 1)), b = newestFirst(Date.UTC(2027, 0, 1));
+  assert.equal(a.length, 13); assert.equal(b.length, 13);
+  assert.ok(b < a);
 });

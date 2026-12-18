@@ -9,12 +9,17 @@
 //   GET  /_review/api/comments?thread=/x/   -> { comments: [...] }  newest first
 //   POST /_review/api/comments              <- { thread, text, xPercent?, yPercent?, layout? }
 //
-// Storage: KV namespace bound as COMMENTS. Key "comments:<thread>", value = JSON array.
+// Storage: KV namespace bound as COMMENTS. One key per comment:
+//   "c:<thread>:<newestFirst>:<id>" -> JSON comment
+// <newestFirst> is a reverse timestamp, so KV's alphabetical listing returns newest first.
+// Never one shared list per page: KV reads can be up to ~60 s stale, so read-modify-write
+// of a list silently loses comments saved close together (this happened, 2026-12-18).
+// Legacy keys "comments:<thread>" (a JSON array, first deploy only) are still read.
 // Settings (wrangler.toml [vars]): ACCESS_TEAM_DOMAIN, ACCESS_AUD, SITE_ORIGIN.
 
 export const API = '/_review/api';
 export const MAX_TEXT = 2000;
-export const MAX_PER_THREAD = 500;
+export const MAX_PER_THREAD = 200; // soft cap: KV listing can lag, so reads are capped too
 export const LAYOUTS = ['desktop', 'phone'];
 
 // A thread is a site path: lowercase letters, digits and hyphens, slash-separated,
@@ -22,7 +27,21 @@ export const LAYOUTS = ['desktop', 'phone'];
 // or write a KV key other than a page's comment list.
 const THREAD_RE = /^\/(?:[a-z0-9-]{1,80}\/){0,6}$/;
 export const validThread = (t) => typeof t === 'string' && THREAD_RE.test(t);
-export const threadKey = (t) => `comments:${t}`;
+export const legacyKey = (t) => `comments:${t}`;
+export const commentPrefix = (t) => `c:${t}:`;  // thread ids never contain ":"
+const NEWEST_FIRST_BASE = 9_999_999_999_999; // ms; good until the year 2286
+export const newestFirst = (ms) => String(NEWEST_FIRST_BASE - ms).padStart(13, '0');
+
+async function listComments(kv, thread) {
+  // One listing call: keys list newest first, so this is always the newest MAX_PER_THREAD,
+  // and never more reads than that, however many keys rapid posting manages to create.
+  const page = await kv.list({ prefix: commentPrefix(thread), limit: MAX_PER_THREAD });
+  const items = (await Promise.all(page.keys.map((k) => kv.get(k.name, 'json')))).filter(Boolean);
+  const legacy = (await kv.get(legacyKey(thread), 'json')) || [];
+  const seen = new Set(items.map((c) => c.id));
+  return [...items, ...legacy.filter((c) => !seen.has(c.id))]
+    .sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0));
+}
 
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -107,8 +126,7 @@ export async function handle(request, env, fetchImpl = fetch) {
   if (request.method === 'GET') {
     const thread = url.searchParams.get('thread');
     if (!validThread(thread)) return json({ error: 'bad thread' }, 400);
-    const list = (await env.COMMENTS.get(threadKey(thread), 'json')) || [];
-    return json({ comments: [...list].reverse() });
+    return json({ comments: await listComments(env.COMMENTS, thread) });
   }
 
   if (request.method === 'POST') {
@@ -122,12 +140,10 @@ export async function handle(request, env, fetchImpl = fetch) {
     try { body = JSON.parse(raw); } catch { return json({ error: 'bad JSON' }, 400); }
     const { comment, error } = validateComment(body);
     if (error) return json({ error }, 400);
-    const key = threadKey(body.thread);
-    const list = (await env.COMMENTS.get(key, 'json')) || [];
-    if (list.length >= MAX_PER_THREAD) return json({ error: 'this page has too many comments' }, 409);
+    const existing = await env.COMMENTS.list({ prefix: commentPrefix(body.thread), limit: MAX_PER_THREAD });
+    if (existing.keys.length >= MAX_PER_THREAD) return json({ error: 'this page has too many comments' }, 409);
     const saved = { id: crypto.randomUUID(), ...comment, email, createdAt: new Date().toISOString() };
-    list.push(saved);
-    await env.COMMENTS.put(key, JSON.stringify(list));
+    await env.COMMENTS.put(`${commentPrefix(body.thread)}${newestFirst(Date.parse(saved.createdAt))}:${saved.id}`, JSON.stringify(saved));
     return json({ comment: saved }, 201);
   }
 
