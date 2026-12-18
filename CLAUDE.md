@@ -1,15 +1,17 @@
 # KCBS marketing site
 
-Public marketing site for the Kansas City Barbeque Society. Static Astro site, deployed to
-GitHub Pages. Two people build it, both using Claude Code. The MemberLeap member portal
+Public marketing site for the Kansas City Barbeque Society. Static Astro site. Staging runs on
+Cloudflare Pages; production (kcbs.us) is planned for GitHub Pages. Two people build it, both using Claude Code. The MemberLeap member portal
 (mms.kcbs.us, join, events) is NOT part of this repo; we only link to it.
 
 ## Where it runs
 
-- **Staging:** https://marketing.thejudgetool.com. Today: GitHub Pages, production build,
-  deploys on every push to `main`. Moving to: Cloudflare Pages project `kcbs-review`, review
-  build (`npm run build:review`), behind Cloudflare Access email one-time code, deployed only
-  by the manual **Deploy review site** workflow. Setup steps: `docs/review-site-setup.md`.
+- **Staging (review site):** https://marketing.thejudgetool.com. Cloudflare Pages project
+  `kcbs-review`, review build (`npm run build:review`), behind Cloudflare Access email
+  one-time code. Deployed only by the manual **Deploy review site** workflow; merging does not
+  deploy. How it is set up, and how to add a reviewer: `docs/review-site-setup.md`.
+- **Cloudflare changes** go through the Cloudflare MCP server (`cloudflare-api`), after asking
+  the person. Don't give dashboard click-paths from memory: the menus change often.
 - **DNS:** thejudgetool.com is on Cloudflare (moved 2026-12-17; registrar still Squarespace).
   It also carries Mailgun email and app.thejudgetool.com (Railway): never change those records.
 - **Production (future):** kcbs.us, after board approval (target March 2027).
@@ -51,9 +53,9 @@ Rules for every session (Claude included):
 
 
 - Never commit directly to `main` (branch protection enforces this, admins included).
-  Merging a PR into `main` deploys to staging.
+  Merging a PR into `main` does not deploy: run **Deploy review site** to update staging.
 - One branch per task: `yourname/short-description`. Open a pull request; the other person reviews.
-- GitHub Pages has no preview per pull request. Reviewers check out the branch and run
+- There is no preview per pull request. Reviewers check out the branch and run
   `npm run dev` (or `npm run build && npm run preview`).
 - Anyone may edit any page (agreed 2026-12-17). In exchange, the other person reviews every
   PR before merge, and shared files (layout, nav, styles, package.json, CLAUDE.md, scripts,
