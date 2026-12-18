@@ -1,16 +1,20 @@
 ---
-import '../styles/global.css';
-import Nav from '../components/Nav.astro';
-import Footer from '../components/Footer.astro';
+import '../styles/prototype.css';
+import '../styles/site.css';
 import { INDEXABLE } from '../site.config';
 import { REVIEW } from '../lib/site-mode';
+import { chromeFor, type Lang } from '../lib/prototype';
+import { builtUrls } from '../lib/site-urls';
 
 interface Props {
   title: string;
   description: string;
-  active?: 'home' | 'compete' | 'judge' | 'members' | 'guides' | 'blog';
+  lang?: Lang;
+  /** The prototype page id without its language (e.g. "compete", "guide-glossary"), for the language picker. */
+  base?: string;
 }
-const { title, description, active } = Astro.props;
+const { title, description, lang = 'en', base = 'home' } = Astro.props;
+const { nav, footer } = chromeFor(lang, base, Astro.url.pathname, await builtUrls());
 
 const org = {
   '@context': 'https://schema.org',
@@ -26,7 +30,7 @@ const org = {
 };
 ---
 <!DOCTYPE html>
-<html lang="en" data-site-mode={REVIEW ? 'review' : undefined}>
+<html lang={lang} data-site-mode={REVIEW ? 'review' : undefined}>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -43,10 +47,13 @@ const org = {
   {REVIEW && <script is:inline src="/_review/feedback.js" defer></script>}
 </head>
 <body>
-  <Nav active={active} />
+  <div class="brandbar"></div>
+  <nav lang={lang} set:html={nav} />
   <main>
     <slot />
   </main>
-  <Footer />
+  <footer lang={lang} set:html={footer} />
+  <script is:inline define:vars={{ url: `/search/${lang}.json` }}>window.KCBS_SEARCH_URL = url;</script>
+  <script is:inline src="/prototype/site.js" defer></script>
 </body>
 </html>

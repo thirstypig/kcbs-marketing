@@ -1,0 +1,19 @@
+/* Our additions on top of the prototype's stylesheet (src/styles/prototype.css, imported). */
+
+/* Official KCBS logos (PR 8) */
+.logo-img{height:52px;width:auto;max-width:none;display:block;}
+@media(max-width:860px){ .logo-img{height:44px;} }
+.foot-logo{display:inline-block;background:#fff;padding:10px;border-radius:8px;margin-bottom:14px;line-height:0;}
+.foot-logo img{width:96px;height:auto;display:block;}
+
+/* Blog post photos (from the Bullsheet) */
+.post-photo{margin:18px 0}
+.post-photo img{display:block;width:100%;height:auto;border-radius:8px;background:#fff}
+.post-photo.lead img{max-height:520px;width:auto;max-width:100%;margin:0 auto}
+.post-photo figcaption{font-size:13px;color:var(--grey);margin-top:6px}
+.post-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:24px}
+.post-gallery .post-photo{margin:0}
+.post-gallery img{aspect-ratio:4/3;object-fit:cover}
+
+/* Review site: draft and translation banners */
+.review-banner{background:var(--red-tint);border-left:4px solid var(--red);padding:10px 14px;border-radius:8px;font-weight:600;margin:0 0 18px;}
