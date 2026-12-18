@@ -174,6 +174,9 @@ nav{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-f
 footer{background:var(--ink);color:#cfd3da;margin-top:20px;}
 .foot-in{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:24px;padding:46px 24px;max-width:1080px;margin:0 auto;}
 footer .logo .word{color:#fff;}
+/* The KCBS logo is only made for light backgrounds, so it sits on a white panel in the dark footer. */
+.foot-logo{display:inline-block;background:#fff;padding:10px;border-radius:8px;margin-bottom:14px;line-height:0;}
+.foot-logo img{width:96px;height:auto;display:block;}
 footer h5{font-family:var(--body);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#8a909c;margin:0 0 12px;}
 footer a{color:#cfd3da;text-decoration:none;display:block;padding:4px 0;font-size:14.5px;background:none;border:0;cursor:pointer;text-align:left;font-family:var(--body);}
 footer a:hover{color:#fff;}
@@ -226,8 +229,9 @@ a.card{text-decoration:none;color:inherit;display:block;}
 .article .sourced{font-size:13px !important;color:var(--grey);border-top:1px solid #e6e8ee;margin-top:28px;padding-top:14px;line-height:1.5;}
 .article .sourced a{color:var(--navy);}
 
-.logo-img{height:44px;max-width:none;}
+.logo-img{height:52px;max-width:none;}
 @media(max-width:860px){
+  .logo-img{height:44px;}
   .nav-in{flex-wrap:wrap;height:auto;padding:8px 16px;}
   .tabs{position:static !important;display:flex !important;flex-direction:row !important;flex-wrap:wrap !important;width:100%;gap:4px 12px;padding:6px 0 2px;border:0 !important;box-shadow:none !important;background:transparent !important;order:3;}
   .burger{display:none !important;}
