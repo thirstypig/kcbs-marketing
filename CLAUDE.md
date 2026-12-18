@@ -70,7 +70,7 @@ Rules for every session (Claude included):
 - People-facing guides live in `docs/`: collaborator guide and reviewer guide. Sources are
   `docs/src/*.html`; rebuild the PDFs with `npm run docs:pdf` and commit both.
 - Every PR runs the "Build check" workflow: production build + leak guard, then review build +
-  noindex check. Bad guide frontmatter or unknown `related` slugs also fail it, deliberately.
+  noindex check. Bad blog frontmatter, or a link to a page the production build lacks, also fails it.
 - Required approvals is 0 while only one person has access. Raise it to 1 once the
   collaborator joins, so every change gets a second pair of eyes.
 
@@ -78,28 +78,27 @@ Rules for every session (Claude included):
 
 | Path | What it is |
 |---|---|
-| `src/pages/*.astro` | Main pages (home, compete, judge, membership, partner, press). Plain HTML inside `<Layout>`. |
+| `prototype/` (outside the repo) | The pages come from the designer's one-file prototype (now v19). Import a new version with `node scripts/import-prototype.mjs <file.html>`; it replaces everything below marked "imported". |
+| `src/prototype/*.json` | Imported: every page in 4 languages (`pages.json`), nav and footer (`chrome.json`), search index. Don't edit by hand: change the prototype and re-import. |
+| `src/styles/prototype.css` | Imported: the prototype's styles. Our additions (logos, blog photos, review banners) go in `src/styles/site.css`. |
+| `public/images/site/`, `public/prototype/site.js` | Imported: the prototype's photos, and its search + blog filter script. |
+| `src/pages/[...path].astro` | Builds every imported page. `src/lib/prototype.ts` decides what each build gets: production = English pages and guides only; prototype blog posts and the de/ja/es translations are review-only. |
+| `src/layouts/Layout.astro` | Page frame: the imported nav/footer with our logos, noindex, review tools. |
 | `src/content/blog/*.md` | Published blog posts (approved Bullsheet stories). Drafts: `drafts/blog/` (review build only). |
-| `src/content/guides/*.md` | One file per guide. The file name is the URL: `kcbs-scoring.md` → `/guides/kcbs-scoring/`. |
-| `src/content.config.ts` | Guide frontmatter schema. Read it before adding a guide. |
-| `src/data/guide-groups.json` | The four audience groups on the guides hub, in display order. |
-| `src/pages/guides/` | Hub page and the guide template. Hub is built from guide frontmatter. |
-| `src/components/` | Nav, Footer, guide card, guides hero, email signup band. |
-| `src/styles/global.css` | All styles, carried over from the design prototype. |
+| `src/content.config.ts` | Blog frontmatter schema. |
 | `public/images/` | Photos (resized to max 1600 px) and the logo. |
 | `review/` | Review-site tools (Feedback tab). Copied to `dist/_review/` by the review build only. |
 | `review/questions.json` | Questions for reviewers, by page path (e.g. `"/advertisers/"`). Shown in the Feedback panel; answers are comments starting "Q1: ". |
 | `src/pages/[reviewPage].astro` | Review-only pages (now: `/advertisers/`). Built only when `REVIEW`; data in `src/data/bullsheet-ads.json`, images in `drafts/images/ads/`. |
 | `worker/` | `kcbs-review` Worker: comments and pins (KV). Deployed by Claude via the Cloudflare MCP, after asking. |
-| `tests/e2e/` | Playwright tests for the review tools (Worker mocked). |
+| `tests/e2e/` | Playwright tests: review tools, languages, search, blog (Worker mocked). |
 
-## Adding a guide
+## Changing a page or guide
 
-1. Create `src/content/guides/<slug>.md` with the frontmatter fields in `src/content.config.ts`
-   (`group` picks the hub section, `order` its position, `related` up to 3 guide slugs).
-2. Body is Markdown. The title, answer box, photo, source note and "Keep reading" cards come
-   from frontmatter; don't repeat them in the body.
-3. `npm run build` to check it.
+Pages and guides come from the design prototype (Jimmy's decision 2026-12-18: the prototype wins).
+Ask the prototype's author to change it, then re-import and open a PR. An edit made directly in
+`src/prototype/` is lost at the next import. Translations (`/de/`, `/ja/`, `/es/`) are unreviewed and
+stay review-only until a fluent speaker checks them.
 
 ## Two builds: production and review
 
@@ -168,6 +167,6 @@ stuck (this happened on staging, 2026-12-17).
 
 ## Open items
 
-- Email signup form (`src/components/SignupBand.astro`) posts to a placeholder. Pick an email provider.
+- Email signup form (in the prototype's guides hub) posts to a placeholder. Pick an email provider.
 - Invite the collaborator (Settings → Collaborators), then set required approvals to 1.
 - Repo transfer to a KCBS GitHub organization.

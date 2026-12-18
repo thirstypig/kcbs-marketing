@@ -12,6 +12,8 @@ export const MARKERS = [
   ['DRAFT, review site only', 'blog draft banner'],
   ['data-review', 'review annotation'],
   ['PROPOSAL', 'proposal tag'],
+  ['class="draft-flag"', "prototype's draft flag"],
+  ['Unreviewed translation', 'translation banner'],
 ];
 
 export function checkProductionDist(dir, draftsDir = 'drafts/blog') {
@@ -21,10 +23,18 @@ export function checkProductionDist(dir, draftsDir = 'drafts/blog') {
     const rel = relative(dir, f).split(sep).join('/');
     if (rel.startsWith('_review/')) { problems.push(`${rel}: review file in production`); continue; }
     if (rel === '_headers') { problems.push('_headers: review-site headers file in production'); continue; }
+    if (/^(de|ja|es)\//.test(rel) || /^search\/(de|ja|es)\.json$/.test(rel)) { problems.push(`${rel}: translation in production (review site only)`); continue; }
     if (!/\.(html|js|css|txt|json|xml)$/i.test(f)) continue;
     if (f.endsWith('.html')) pages++;
     const text = readFileSync(f, 'utf8');
     for (const [m, what] of MARKERS) if (text.includes(m)) problems.push(`${rel}: ${what} (${m})`);
+    // Every link to a page on this site must lead to a page this build has.
+    if (f.endsWith('.html')) {
+      for (const [, href] of text.matchAll(/href="(\/[^"#?]*)"/g)) {
+        const target = href.endsWith('/') ? `${dir}${href}index.html` : `${dir}${href}`;
+        if (!existsSync(target)) problems.push(`${rel}: link to a page that isn't built (${href})`);
+      }
+    }
   }
   if (existsSync(draftsDir)) {
     for (const d of readdirSync(draftsDir).filter((n) => n.endsWith('.md'))) {
