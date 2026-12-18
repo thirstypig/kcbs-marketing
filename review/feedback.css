@@ -1,0 +1,58 @@
+/* KCBS review site: Feedback tab. Review build only (see review/feedback.js). */
+.kfb, .kfb *, .kfb-layer, .kfb-layer * { box-sizing: border-box; font-family: 'Hanken Grotesk', system-ui, sans-serif; }
+
+/* Collapsed tab: right edge, mid-height, clear of the sticky nav. */
+.kfb-tab {
+  position: fixed; right: 0; top: 50%; z-index: 2147483000;
+  transform: translateY(-50%) rotate(180deg); writing-mode: vertical-rl;
+  background: #5b2a86; color: #fff; border: 0; border-radius: 0 8px 8px 0;
+  padding: 16px 9px; font-size: 14px; font-weight: 700; letter-spacing: .04em; cursor: pointer;
+  box-shadow: 0 2px 10px rgba(0,0,0,.25);
+}
+.kfb-tab:hover { background: #4a2170; }
+.kfb-tab:focus-visible, .kfb button:focus-visible, .kfb-layer button:focus-visible, .kfb textarea:focus-visible, .kfb-layer textarea:focus-visible { outline: 3px solid #f2b200; outline-offset: 2px; }
+
+.kfb-panel {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 2147483001;
+  width: min(380px, 100vw); background: #fff; color: #1a1a1a;
+  border-left: 4px solid #5b2a86; box-shadow: -6px 0 24px rgba(0,0,0,.18);
+  display: flex; flex-direction: column; padding: 14px 16px; overflow-y: auto; font-size: 15px;
+}
+.kfb-away .kfb-panel, .kfb-away .kfb-tab,
+.kfb-panel[hidden], .kfb-form[hidden], .kfb-hint[hidden] { display: none; }
+.kfb-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.kfb-title { font-weight: 800; font-size: 18px; color: #5b2a86; }
+.kfb-close { background: none; border: 0; font-size: 28px; line-height: 1; cursor: pointer; color: #333; padding: 2px 8px; }
+.kfb-status { color: #4a4f59; font-size: 14px; margin: 4px 0 10px; }
+.kfb-form label, .kfb-pop label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+.kfb textarea, .kfb-layer textarea { width: 100%; font-size: 15px; padding: 8px; border: 1px solid #8a8f99; border-radius: 6px; resize: vertical; color: #1a1a1a; background: #fff; }
+.kfb-row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.kfb-btn { border: 1px solid #5b2a86; background: #fff; color: #5b2a86; border-radius: 6px; padding: 7px 12px; font-size: 14px; font-weight: 700; cursor: pointer; }
+.kfb-btn:disabled { opacity: .6; cursor: default; }
+.kfb-primary { background: #5b2a86; color: #fff; }
+.kfb-msg { font-size: 13px; color: #4a4f59; margin: 6px 0 0; min-height: 1em; }
+.kfb-list { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid #e3e5ea; }
+.kfb-item { padding: 10px 0; border-bottom: 1px solid #e3e5ea; }
+.kfb-meta { display: block; font-size: 12.5px; color: #555b66; }
+.kfb-text { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; color: #1a1a1a; }
+.kfb-pinlabel { display: inline-block; font-size: 12px; font-weight: 700; color: #fff; background: #5b2a86; border-radius: 10px; padding: 1px 8px; margin-bottom: 4px; }
+
+/* Pins: a layer the size of the whole page; pins are % of its width/height. */
+.kfb-layer { position: absolute; top: 0; left: 0; width: 100%; pointer-events: none; z-index: 2147482999; }
+.kfb-pin {
+  position: absolute; transform: translate(-50%, -50%); pointer-events: auto;
+  width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff;
+  background: #5b2a86; color: #fff; font-size: 13px; font-weight: 800; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,.35);
+}
+.kfb-pin-new { background: #f2b200; color: #1a1a1a; }
+.kfb-pop {
+  position: absolute; pointer-events: auto; width: 290px; background: #fff; color: #1a1a1a;
+  border: 2px solid #5b2a86; border-radius: 8px; padding: 10px 12px; box-shadow: 0 6px 22px rgba(0,0,0,.25); font-size: 15px;
+}
+
+html.kfb-placing, html.kfb-placing * { cursor: crosshair !important; }
+.kfb-hint {
+  position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 2147483002;
+  background: #1a1a1a; color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 14px; font-weight: 600;
+}

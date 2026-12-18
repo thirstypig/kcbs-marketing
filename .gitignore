@@ -9,3 +9,7 @@ dist/
 # Blog drafts (drafts/blog/) ARE committed: Jimmy's decision 2026-12-17, the board is aware.
 # They build only into the review site. Personal notes stay local:
 drafts/permission-email.md
+
+# Playwright output
+test-results/
+playwright-report/

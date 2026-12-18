@@ -21,3 +21,7 @@ jobs:
         run: npm run build
       - name: Review build + noindex check
         run: npm run build:review
+      - name: Worker unit tests
+        run: npm test
+      - name: Browser tests (review tools, Worker mocked)
+        run: npx playwright install --with-deps chromium && npm run test:e2e

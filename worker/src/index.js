@@ -1,0 +1,137 @@
+// kcbs-review Worker: comments and pins for the KCBS review site.
+//
+// Runs on the route marketing.thejudgetool.com/_review/api/*, which sits behind
+// Cloudflare Access (email one-time code). Every request carries the Access login token
+// (Cf-Access-Jwt-Assertion); this Worker verifies it itself and takes the reviewer's
+// email from it, so a comment's author can't be faked from the browser.
+//
+//   GET  /_review/api/me                    -> { email }
+//   GET  /_review/api/comments?thread=/x/   -> { comments: [...] }  newest first
+//   POST /_review/api/comments              <- { thread, text, xPercent?, yPercent?, layout? }
+//
+// Storage: KV namespace bound as COMMENTS. Key "comments:<thread>", value = JSON array.
+// Settings (wrangler.toml [vars]): ACCESS_TEAM_DOMAIN, ACCESS_AUD, SITE_ORIGIN.
+
+export const API = '/_review/api';
+export const MAX_TEXT = 2000;
+export const MAX_PER_THREAD = 500;
+export const LAYOUTS = ['desktop', 'phone'];
+
+// A thread is a site path: lowercase letters, digits and hyphens, slash-separated,
+// starting and ending with "/". Anything else is refused, so a request can never read
+// or write a KV key other than a page's comment list.
+const THREAD_RE = /^\/(?:[a-z0-9-]{1,80}\/){0,6}$/;
+export const validThread = (t) => typeof t === 'string' && THREAD_RE.test(t);
+export const threadKey = (t) => `comments:${t}`;
+
+const json = (body, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+  });
+
+// Checks a new comment. Returns { comment } or { error }.
+export function validateComment(input) {
+  if (!input || typeof input !== 'object') return { error: 'body must be a JSON object' };
+  const { thread, text, xPercent, yPercent, layout } = input;
+  if (!validThread(thread)) return { error: 'bad thread' };
+  if (typeof text !== 'string') return { error: 'text required' };
+  const clean = text.trim();
+  if (!clean) return { error: 'text is empty' };
+  if (clean.length > MAX_TEXT) return { error: `text longer than ${MAX_TEXT} characters` };
+  const comment = { text: clean };
+  const hasPin = xPercent !== undefined || yPercent !== undefined;
+  if (hasPin) {
+    const ok = (n) => typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= 100;
+    if (!ok(xPercent) || !ok(yPercent)) return { error: 'pin position must be 0-100' };
+    if (!LAYOUTS.includes(layout)) return { error: 'pin layout must be desktop or phone' };
+    comment.xPercent = Math.round(xPercent * 100) / 100;
+    comment.yPercent = Math.round(yPercent * 100) / 100;
+    comment.layout = layout;
+  }
+  return { comment };
+}
+
+// ---- Access token check -------------------------------------------------------------
+
+const b64urlBytes = (s) => {
+  const b = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4));
+  return Uint8Array.from(b, (c) => c.charCodeAt(0));
+};
+const b64urlJson = (s) => JSON.parse(new TextDecoder().decode(b64urlBytes(s)));
+
+let certCache = { at: 0, keys: [] };
+async function accessKeys(teamDomain, fetchImpl) {
+  if (Date.now() - certCache.at < 10 * 60 * 1000 && certCache.keys.length) return certCache.keys;
+  const r = await fetchImpl(`https://${teamDomain}/cdn-cgi/access/certs`);
+  if (!r.ok) throw new Error(`certs ${r.status}`);
+  certCache = { at: Date.now(), keys: (await r.json()).keys || [] };
+  return certCache.keys;
+}
+export const _resetCertCache = () => { certCache = { at: 0, keys: [] }; };
+
+// Returns the verified email, or null.
+export async function verifyAccess(token, env, fetchImpl = fetch, now = Date.now() / 1000) {
+  if (!token || token.split('.').length !== 3) return null;
+  const [h, p, s] = token.split('.');
+  let header, payload;
+  try { header = b64urlJson(h); payload = b64urlJson(p); } catch { return null; }
+  if (header.alg !== 'RS256') return null;
+  const jwk = (await accessKeys(env.ACCESS_TEAM_DOMAIN, fetchImpl)).find((k) => k.kid === header.kid);
+  if (!jwk) return null;
+  const key = await crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+  const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64urlBytes(s), new TextEncoder().encode(`${h}.${p}`));
+  if (!ok) return null;
+  const aud = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
+  if (!aud.includes(env.ACCESS_AUD)) return null;
+  if (payload.iss !== `https://${env.ACCESS_TEAM_DOMAIN}`) return null;
+  if (typeof payload.exp !== 'number' || payload.exp < now) return null;
+  if (typeof payload.nbf === 'number' && payload.nbf > now + 60) return null;
+  return typeof payload.email === 'string' && payload.email ? payload.email.toLowerCase() : null;
+}
+
+// ---- Requests -----------------------------------------------------------------------
+
+export async function handle(request, env, fetchImpl = fetch) {
+  const url = new URL(request.url);
+  if (!url.pathname.startsWith(`${API}/`)) return json({ error: 'not found' }, 404);
+
+  const email = await verifyAccess(request.headers.get('cf-access-jwt-assertion'), env, fetchImpl);
+  if (!email) return json({ error: 'sign in required' }, 401);
+
+  const route = url.pathname.slice(API.length);
+  if (route === '/me' && request.method === 'GET') return json({ email });
+
+  if (route !== '/comments') return json({ error: 'not found' }, 404);
+
+  if (request.method === 'GET') {
+    const thread = url.searchParams.get('thread');
+    if (!validThread(thread)) return json({ error: 'bad thread' }, 400);
+    const list = (await env.COMMENTS.get(threadKey(thread), 'json')) || [];
+    return json({ comments: [...list].reverse() });
+  }
+
+  if (request.method === 'POST') {
+    // Same-origin only: blocks another site from posting with a reviewer's login.
+    const origin = request.headers.get('origin');
+    if (origin !== env.SITE_ORIGIN) return json({ error: 'wrong origin' }, 403);
+    if (!(request.headers.get('content-type') || '').startsWith('application/json')) return json({ error: 'send JSON' }, 415);
+    const raw = await request.text();
+    if (raw.length > 8192) return json({ error: 'too large' }, 413);
+    let body;
+    try { body = JSON.parse(raw); } catch { return json({ error: 'bad JSON' }, 400); }
+    const { comment, error } = validateComment(body);
+    if (error) return json({ error }, 400);
+    const key = threadKey(body.thread);
+    const list = (await env.COMMENTS.get(key, 'json')) || [];
+    if (list.length >= MAX_PER_THREAD) return json({ error: 'this page has too many comments' }, 409);
+    const saved = { id: crypto.randomUUID(), ...comment, email, createdAt: new Date().toISOString() };
+    list.push(saved);
+    await env.COMMENTS.put(key, JSON.stringify(list));
+    return json({ comment: saved }, 201);
+  }
+
+  return json({ error: 'method not allowed' }, 405);
+}
+
+export default { fetch: (request, env) => handle(request, env) };
