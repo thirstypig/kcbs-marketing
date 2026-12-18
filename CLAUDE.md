@@ -122,6 +122,13 @@ The Bullsheet is KCBS's **members-only** magazine (© KCBS, bylined writers).
 - Never adapt: member name lists, judge milestones, member survey comments, board candidate
   statements, dues or other internal business, calendars, ad rates. Keep minors' names out.
 - Keep each writer's own wording and spelling; edit only for extraction errors.
+- **Adapted articles** (Jimmy's decision, 2026-12-18) are a separate type: rewritten from one or
+  more Bullsheet pieces (e.g. Kent Hayes's AI-assisted pilot), with an `adapted:` block in the
+  frontmatter (who adapted it, source citations, editorial notes). They are labeled "Adapted from
+  The Bullsheet" and credit every source. Production needs `permission` **and**
+  `adapted.writerApproval` (the original writer OK'd it) **and** `adapted.pitmasterReview`;
+  the build fails without all three. Keep the adapter's text as delivered; don't rewrite it
+  without asking.
 
 ## Conventions
 
