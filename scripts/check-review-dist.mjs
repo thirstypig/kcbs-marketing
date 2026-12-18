@@ -1,7 +1,7 @@
 // Check for the REVIEW build (npm run build:review): every HTML page must carry
 // <meta name="robots" content="noindex, nofollow">, and robots.txt must block crawlers.
 //   node scripts/check-review-dist.mjs dist
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { relative, sep } from 'node:path';
 import { files, hasNoindexNofollow } from './dist-files.mjs';
 
@@ -16,6 +16,8 @@ export function checkReviewDist(dir) {
     if (!html.includes('data-site-mode="review"')) problems.push(`${rel}: not a review build page`);
   }
   if (!/^Disallow: \/$/m.test(readFileSync(`${dir}/robots.txt`, 'utf8'))) problems.push('robots.txt: does not block crawlers');
+  const headers = existsSync(`${dir}/_headers`) ? readFileSync(`${dir}/_headers`, 'utf8') : '';
+  if (!/X-Robots-Tag: noindex, nofollow/.test(headers)) problems.push('_headers: missing X-Robots-Tag noindex header for Cloudflare Pages');
   return { pages, problems };
 }
 
@@ -28,5 +30,5 @@ if (isMain) {
     for (const p of problems) console.error(`  ${p}`);
     process.exit(1);
   }
-  console.log(`review check: all ${pages} pages have noindex, nofollow; robots.txt blocks crawlers`);
+  console.log(`review check: all ${pages} pages have noindex, nofollow; robots.txt blocks crawlers; _headers sends X-Robots-Tag`);
 }

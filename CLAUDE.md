@@ -6,7 +6,12 @@ GitHub Pages. Two people build it, both using Claude Code. The MemberLeap member
 
 ## Where it runs
 
-- **Staging:** https://marketing.thejudgetool.com (GitHub Pages, deploys on every push to `main`).
+- **Staging:** https://marketing.thejudgetool.com. Today: GitHub Pages, production build,
+  deploys on every push to `main`. Moving to: Cloudflare Pages project `kcbs-review`, review
+  build (`npm run build:review`), behind Cloudflare Access email one-time code, deployed only
+  by the manual **Deploy review site** workflow. Setup steps: `docs/review-site-setup.md`.
+- **DNS:** thejudgetool.com is on Cloudflare (moved 2026-12-17; registrar still Squarespace).
+  It also carries Mailgun email and app.thejudgetool.com (Railway): never change those records.
 - **Production (future):** kcbs.us, after board approval (target March 2027).
 - The site is `noindex` while on staging: `INDEXABLE = false` in `src/site.config.ts`.
   Do not flip it, and do not add a robots.txt `Disallow`, until the site is served from kcbs.us.
@@ -139,4 +144,3 @@ stuck (this happened on staging, 2026-12-17).
 - Email signup form (`src/components/SignupBand.astro`) posts to a placeholder. Pick an email provider.
 - Invite the collaborator (Settings → Collaborators), then set required approvals to 1.
 - Repo transfer to a KCBS GitHub organization.
-- DNS: done. `marketing.thejudgetool.com` CNAME → `thirstypig.github.io` (managed in Squarespace).

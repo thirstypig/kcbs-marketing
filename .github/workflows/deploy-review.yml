@@ -1,0 +1,50 @@
+name: Deploy review site
+
+# Builds the REVIEW site (drafts + review tools, noindex everywhere) and uploads it to
+# the Cloudflare Pages project "kcbs-review", served at marketing.thejudgetool.com behind
+# Cloudflare Access (email one-time code). Runs only when someone presses
+# "Run workflow" on GitHub (Actions tab), and only from main.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: review-deploy
+  cancel-in-progress: false
+
+env:
+  PROJECT: kcbs-review
+  # Account IDs are identifiers, not credentials; the API token below is the secret.
+  CLOUDFLARE_ACCOUNT_ID: bb06f433d353c55201ca9baeb0baaacf
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Review build + noindex check
+        run: npm run build:review
+      - name: Create the Pages project if it doesn't exist yet
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if npx --yes wrangler@4 pages project list | grep -qw "$PROJECT"; then
+            echo "Pages project $PROJECT exists"
+          else
+            npx --yes wrangler@4 pages project create "$PROJECT" --production-branch=main
+          fi
+      - name: Upload to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: >
+          npx --yes wrangler@4 pages deploy dist
+          --project-name="$PROJECT" --branch=main
+          --commit-hash="$GITHUB_SHA" --commit-message="$(git log -1 --format=%s)"

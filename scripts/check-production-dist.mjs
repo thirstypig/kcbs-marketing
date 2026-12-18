@@ -20,6 +20,7 @@ export function checkProductionDist(dir, draftsDir = 'drafts/blog') {
   for (const f of files(dir)) {
     const rel = relative(dir, f).split(sep).join('/');
     if (rel.startsWith('_review/')) { problems.push(`${rel}: review file in production`); continue; }
+    if (rel === '_headers') { problems.push('_headers: review-site headers file in production'); continue; }
     if (!/\.(html|js|css|txt|json|xml)$/i.test(f)) continue;
     if (f.endsWith('.html')) pages++;
     const text = readFileSync(f, 'utf8');
