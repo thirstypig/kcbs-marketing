@@ -169,12 +169,11 @@ npm run dev:review     # the review version, with draft blog posts</pre>
 <h2>7. Where things live</h2>
 <table>
   <tr><th>Path</th><th>What it is</th></tr>
-  <tr><td><code>src/pages/*.astro</code></td><td>The main pages: home, compete, judge, membership, partner, press</td></tr>
-  <tr><td><code>src/content/guides/*.md</code></td><td>One file per guide. The file name becomes the web address.</td></tr>
+  <tr><td><code>src/prototype/</code></td><td>Every page and guide, in four languages, imported from the designer's prototype. Change the prototype and re-import; don't edit these by hand.</td></tr>
   <tr><td><code>src/content/blog/*.md</code></td><td>Approved blog posts (need recorded KCBS permission)</td></tr>
   <tr><td><code>drafts/blog/*.md</code></td><td>Bullsheet drafts. These appear only on the review site.</td></tr>
-  <tr><td><code>src/components/</code>, <code>src/layouts/</code></td><td>Navigation, footer, cards, page frame (shared: warn first)</td></tr>
-  <tr><td><code>src/styles/global.css</code></td><td>All styling (shared: warn first)</td></tr>
+  <tr><td><code>src/components/</code>, <code>src/layouts/</code></td><td>Page frame and blog cards (shared: warn first)</td></tr>
+  <tr><td><code>src/styles/</code></td><td>Styling: <code>prototype.css</code> is imported, <code>site.css</code> holds our additions (shared: warn first)</td></tr>
   <tr><td><code>public/images/</code></td><td>Photos and logo</td></tr>
   <tr><td><code>scripts/</code>, <code>.github/</code>, <code>.claude/</code>, <code>.githooks/</code></td><td>The checks and automation (shared: warn first)</td></tr>
   <tr><td><code>docs/</code></td><td>These guides</td></tr>

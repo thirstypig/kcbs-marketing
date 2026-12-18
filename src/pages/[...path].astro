@@ -1,0 +1,45 @@
+---
+// Every page imported from the design prototype (src/prototype/pages.json), in each language.
+// Which pages build in production vs the review site: src/lib/prototype.ts.
+import Layout from '../layouts/Layout.astro';
+import PostCard from '../components/PostCard.astro';
+import { protoPages, dropMissingLinks, LANG_NAME, type ProtoPage } from '../lib/prototype';
+import { getPosts, isDraft } from '../lib/blog';
+import { builtUrls } from '../lib/site-urls';
+import { REVIEW } from '../lib/site-mode';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const hasPublishedPosts = posts.some((p) => !isDraft(p));
+  return protoPages({ hasPublishedPosts }).map((page) => ({
+    params: { path: page.url === '/' ? undefined : page.url.slice(1, -1) },
+    props: { page, posts },
+  }));
+}
+const { page, posts } = Astro.props as { page: ProtoPage; posts: Awaited<ReturnType<typeof getPosts>> };
+const built = await builtUrls();
+const isBlogIndex = page.kind === 'blog' && page.lang === 'en';
+// The prototype's blog list shows its own (draft) posts: on production only our published list shows.
+const html = isBlogIndex && !REVIEW ? '' : dropMissingLinks(page.html, built);
+const ourPosts = isBlogIndex ? posts : [];
+const source = page.kind === 'post' ? (/<p class="postmeta">([\s\S]*?)<\/p>/.exec(page.html)?.[1] || '').replace(/<[^>]+>/g, '').replace(/\s*·\s*Last reviewed.*$/, '') : '';
+---
+<Layout title={page.base === 'home' ? 'Kansas City Barbeque Society | KCBS' : `${page.title} | KCBS`} description={page.description} lang={page.lang} base={page.base}>
+  {REVIEW && (page.lang !== 'en' || page.kind === 'post') && (
+    <div class="wrap" style="padding-top:18px;">
+      {page.lang !== 'en' && (
+        <p class="review-banner" data-review="translation">Unreviewed translation ({LANG_NAME[page.lang]}), review site only. Not checked by a fluent speaker yet.</p>
+      )}
+      {page.kind === 'post' && (
+        <p class="review-banner" data-review="draft">DRAFT, review site only. Not approved for public use. {source}.</p>
+      )}
+    </div>
+  )}
+  <Fragment set:html={html} />
+  {ourPosts.length > 0 && (
+    <div class="sec tight" data-review={REVIEW ? 'our-drafts' : undefined}><div class="wrap">
+      <div class="shead" style="margin-bottom:14px;"><p class="eyebrow red">{REVIEW ? 'More drafts: 2026 Bullsheet stories and adapted articles' : 'Stories from The Bullsheet'}</p></div>
+      <div class="grid g3">{ourPosts.map((p) => <PostCard post={p} />)}</div>
+    </div></div>
+  )}
+</Layout>
