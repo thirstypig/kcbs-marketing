@@ -3,7 +3,7 @@
 //   node --test worker/test
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { handle, validThread, validateComment, verifyAccess, _resetCertCache, MAX_TEXT } from '../src/index.js';
+import { handle, validThread, validateComment, verifyAccess, _resetCertCache, MAX_TEXT, legacyKey } from '../src/index.js';
 
 const ORIGIN = 'https://marketing.thejudgetool.com';
 const TEAM = 'kcbs-review.cloudflareaccess.com';
@@ -28,9 +28,23 @@ async function token(claims = {}, { key = privateKey, kid = 'k1' } = {}) {
   return `${h}.${p}.${b64url(sig)}`;
 }
 
-function kv() {
+// In-memory KV. With stale: true it behaves like real KV's edge cache: once a key has been
+// read, later reads return that first-read value (up to ~60 s old in real life), even after
+// a write. Keys never read before return their current value.
+function kv({ stale = false } = {}) {
   const m = new Map();
-  return { m, get: async (k, t) => (m.has(k) ? (t === 'json' ? JSON.parse(m.get(k)) : m.get(k)) : null), put: async (k, v) => { m.set(k, v); } };
+  const cached = new Map();
+  const parse = (v, t) => (v == null ? null : t === 'json' ? JSON.parse(v) : v);
+  return {
+    m,
+    get: async (k, t) => {
+      if (!stale) return parse(m.get(k), t);
+      if (!cached.has(k)) cached.set(k, m.get(k));
+      return parse(cached.get(k), t);
+    },
+    put: async (k, v) => { m.set(k, v); },
+    list: async ({ prefix = '' } = {}) => ({ keys: [...m.keys()].filter((k) => k.startsWith(prefix)).sort().map((name) => ({ name })), list_complete: true }),
+  };
 }
 let env;
 beforeEach(() => { _resetCertCache(); env = { COMMENTS: kv(), ACCESS_TEAM_DOMAIN: TEAM, ACCESS_AUD: AUD, SITE_ORIGIN: ORIGIN }; });
@@ -99,7 +113,8 @@ test('post then list: newest first, author from the token not the body', async (
   assert.deepEqual(comments.map((c) => c.text), ['second', 'first']);
   assert.equal(comments[0].layout, 'phone');
   assert.ok(comments[0].id && comments[0].createdAt);
-  assert.deepEqual([...env.COMMENTS.m.keys()], ['comments:/compete/']);
+  assert.equal(env.COMMENTS.m.size, 2);
+  assert.ok([...env.COMMENTS.m.keys()].every((k) => k.startsWith('c:/compete/:')));
 });
 
 test('threads are separate', async () => {
@@ -116,4 +131,19 @@ test('bad requests are refused', async () => {
   assert.equal((await req('/_review/api/comments', { method: 'DELETE' })).status, 405);
   assert.equal((await req('/_review/api/other')).status, 404);
   assert.equal(env.COMMENTS.m.size, 0);
+});
+
+test('two comments saved close together are both kept, even with stale KV reads', async () => {
+  env.COMMENTS = kv({ stale: true });
+  await req('/_review/api/comments', { method: 'POST', body: { thread: '/compete/', text: 'comment' } });
+  await req('/_review/api/comments', { method: 'POST', body: { thread: '/compete/', text: 'pin', xPercent: 10, yPercent: 10, layout: 'desktop' } });
+  const { comments } = await (await req('/_review/api/comments?thread=/compete/')).json();
+  assert.deepEqual(comments.map((c) => c.text).sort(), ['comment', 'pin']);
+});
+
+test('comments saved by the first version (one list per page) are still shown', async () => {
+  env.COMMENTS.m.set(legacyKey('/compete/'), JSON.stringify([{ id: 'old', text: 'old pin', email: 'a@b.c', createdAt: '2026-12-18T08:00:00.000Z', xPercent: 1, yPercent: 2, layout: 'desktop' }]));
+  await req('/_review/api/comments', { method: 'POST', body: { thread: '/compete/', text: 'new' } });
+  const { comments } = await (await req('/_review/api/comments?thread=/compete/')).json();
+  assert.deepEqual(comments.map((c) => c.text), ['new', 'old pin']);
 });

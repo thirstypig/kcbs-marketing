@@ -9,7 +9,11 @@
 //   GET  /_review/api/comments?thread=/x/   -> { comments: [...] }  newest first
 //   POST /_review/api/comments              <- { thread, text, xPercent?, yPercent?, layout? }
 //
-// Storage: KV namespace bound as COMMENTS. Key "comments:<thread>", value = JSON array.
+// Storage: KV namespace bound as COMMENTS. One key per comment:
+//   "c:<thread>:<createdAt>:<id>" -> JSON comment
+// Never one shared list per page: KV reads can be up to ~60 s stale, so read-modify-write
+// of a list silently loses comments saved close together (this happened, 2026-12-18).
+// Legacy keys "comments:<thread>" (a JSON array, first deploy only) are still read.
 // Settings (wrangler.toml [vars]): ACCESS_TEAM_DOMAIN, ACCESS_AUD, SITE_ORIGIN.
 
 export const API = '/_review/api';
@@ -22,7 +26,23 @@ export const LAYOUTS = ['desktop', 'phone'];
 // or write a KV key other than a page's comment list.
 const THREAD_RE = /^\/(?:[a-z0-9-]{1,80}\/){0,6}$/;
 export const validThread = (t) => typeof t === 'string' && THREAD_RE.test(t);
-export const threadKey = (t) => `comments:${t}`;
+export const legacyKey = (t) => `comments:${t}`;
+export const commentPrefix = (t) => `c:${t}:`;  // thread ids never contain ":"
+
+async function listComments(kv, thread) {
+  const names = [];
+  let cursor;
+  do {
+    const page = await kv.list({ prefix: commentPrefix(thread), cursor });
+    names.push(...page.keys.map((k) => k.name));
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor && names.length < MAX_PER_THREAD + 1000);
+  const items = (await Promise.all(names.map((n) => kv.get(n, 'json')))).filter(Boolean);
+  const legacy = (await kv.get(legacyKey(thread), 'json')) || [];
+  const seen = new Set(items.map((c) => c.id));
+  return [...items, ...legacy.filter((c) => !seen.has(c.id))]
+    .sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0));
+}
 
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -107,8 +127,7 @@ export async function handle(request, env, fetchImpl = fetch) {
   if (request.method === 'GET') {
     const thread = url.searchParams.get('thread');
     if (!validThread(thread)) return json({ error: 'bad thread' }, 400);
-    const list = (await env.COMMENTS.get(threadKey(thread), 'json')) || [];
-    return json({ comments: [...list].reverse() });
+    return json({ comments: await listComments(env.COMMENTS, thread) });
   }
 
   if (request.method === 'POST') {
@@ -122,12 +141,10 @@ export async function handle(request, env, fetchImpl = fetch) {
     try { body = JSON.parse(raw); } catch { return json({ error: 'bad JSON' }, 400); }
     const { comment, error } = validateComment(body);
     if (error) return json({ error }, 400);
-    const key = threadKey(body.thread);
-    const list = (await env.COMMENTS.get(key, 'json')) || [];
-    if (list.length >= MAX_PER_THREAD) return json({ error: 'this page has too many comments' }, 409);
+    const existing = await env.COMMENTS.list({ prefix: commentPrefix(body.thread), limit: 1000 });
+    if (existing.keys.length >= MAX_PER_THREAD) return json({ error: 'this page has too many comments' }, 409);
     const saved = { id: crypto.randomUUID(), ...comment, email, createdAt: new Date().toISOString() };
-    list.push(saved);
-    await env.COMMENTS.put(key, JSON.stringify(list));
+    await env.COMMENTS.put(`${commentPrefix(body.thread)}${saved.createdAt}:${saved.id}`, JSON.stringify(saved));
     return json({ comment: saved }, 201);
   }
 
