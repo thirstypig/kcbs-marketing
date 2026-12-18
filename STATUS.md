@@ -32,11 +32,13 @@ It is NOT the member portal (MemberLeap, mms.kcbs.us); it only links there, with
 - PRs 1–9: Astro site, two builds with leak guard, blog permission gate, collaboration checks, guides for collaborators and reviewers, official logo, staging on Cloudflare with Access login.
 - PRs 10–12: Feedback tab (comments and pins) and its Worker.
 - PRs 13–15: Kent Hayes's adapted articles, Bullsheet photos, advertisers page and reviewer questions (all review-only).
+- PR 16: prototype v19 imported (Organizers page, search, 97 review-only Bullsheet drafts, unreviewed de/ja/es translations); staging redeployed 2026-12-18.
+- PR 17: this STATUS.md and the rule to keep it current.
 
 
 ## In progress
 
-- PR 16 (`jimmy/v19-import`, checks passed, waiting for "merge 16"): imports prototype v19, with a new Organizers page, search, 97 review-only Bullsheet drafts, and unreviewed de/ja/es translations. Staging is redeployed after the merge.
+- Nothing open.
 
 
 ## Open bugs / known issues
@@ -49,11 +51,10 @@ It is NOT the member portal (MemberLeap, mms.kcbs.us); it only links there, with
 
 ## Next phases (in order)
 
-1. Merge PR 16 and redeploy staging.
-2. Invite the collaborator; require 1 approval per PR.
-3. KCBS permission for blog posts (plus writer and pitmaster sign-off for adapted ones).
-4. Pick an email provider.
-5. Repo transfer to KCBS, then board approval and launch on kcbs.us.
+1. Invite the collaborator; require 1 approval per PR.
+2. KCBS permission for blog posts (plus writer and pitmaster sign-off for adapted ones).
+3. Pick an email provider.
+4. Repo transfer to KCBS, then board approval and launch on kcbs.us.
 
 
 ## Decisions changed recently
