@@ -19,6 +19,13 @@ Cloudflare Pages; production (kcbs.us) is planned for GitHub Pages. Two people b
   Do not flip it, and do not add a robots.txt `Disallow`, until the site is served from kcbs.us.
   Google indexing the staging copy would make it compete with KCBS's own domain.
 
+## Status file
+
+STATUS.md is read by Jimmy's claude.ai assistant as the source of truth. Whenever a change affects
+scope, stack, hosting, URLs, shipped features, open bugs, or next phases, update the relevant
+STATUS.md section and the Last updated date in the SAME commit as the change. Never leave
+STATUS.md stale after a push.
+
 ## Ownership rules (from the board brief)
 
 - KCBS owns every account. This repo starts on a personal GitHub account and must be
