@@ -1,0 +1,13 @@
+{
+  "/advertisers/": [
+    "Should the new site sell sponsor spots at launch, or wait until after launch?",
+    "Which pages should carry a sponsor spot: the home page, blog posts, guides, or the contest calendar?",
+    "Should a Bullsheet ad come with a website spot as a bundle, or be sold separately?",
+    "Most Bullsheet advertisers are contest organizers. Would a featured listing on the contest calendar serve them better than a banner?",
+    "Who at KCBS sells and approves website ads? And must an advertiser agree before their Bullsheet ad appears on the website?"
+  ],
+  "/blog/": [
+    "Bullsheet photos are credited \"Photo: The Bullsheet, month year\". Is that the credit KCBS wants, or should each photo name its photographer?",
+    "Some stories are \"adapted from The Bullsheet\" (rewritten, with the original writer credited). Is that label clear to readers?"
+  ]
+}

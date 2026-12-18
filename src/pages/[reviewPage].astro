@@ -1,0 +1,54 @@
+---
+// Review-only pages. In production getStaticPaths returns nothing, so no page is built;
+// the leak guard also rejects the data-review marker on this page.
+import Layout from '../layouts/Layout.astro';
+import { REVIEW } from '../lib/site-mode';
+import ads from '../data/bullsheet-ads.json';
+
+export function getStaticPaths() {
+  return REVIEW ? [{ params: { reviewPage: 'advertisers' } }] : [];
+}
+const total = ads.reduce((n, a) => n + a.placements.length, 0);
+---
+<Layout title="Advertisers in the Bullsheet | KCBS review" description="Review only: advertisers in recent Bullsheet issues, and open questions about ads on the new site." active="">
+  <div class="sec" data-review="advertisers"><div class="wrap"><div style="max-width:1000px;margin:0 auto;">
+    <p style="background:var(--red-tint);border-left:4px solid var(--red);padding:10px 14px;border-radius:8px;font-weight:600;">
+      Review site only. This page is not part of the public site. It collects the outside advertisers in recent Bullsheet
+      issues so the committee can decide how ads should work on the new site. Open the Feedback tab to answer the questions.
+    </p>
+    <p class="eyebrow red">For the committee</p>
+    <h1>Advertisers in the Bullsheet</h1>
+    <p>
+      {ads.length} outside advertisers bought {total} ads in the March, September, October, November and December 2026 issues
+      (December had none). KCBS's own promotions (Awards Banquet, Outfitters, judging classes, the Foundation) are not listed.
+      Ad prices are deliberately left off this site.
+    </p>
+
+    <h2>What we know about website traffic</h2>
+    <ul>
+      <li><strong>KCBS's own figure:</strong> kcbs.us averages 36,000–47,000 visitors a month. This is from KCBS's advertising kit and is marked "Data as of April 2022", so it is old.</li>
+      <li><strong>Google Search (KCBS board notes):</strong> about 9,000–12,000 clicks a month in 2025–2026, falling to about 5,400 in the off-season (November–December 2026).</li>
+      <li><strong>Outside estimate (Similarweb):</strong> about 18,000 visits a month in November 2026. This is a model, not a measurement.</li>
+      <li><strong>Plan:</strong> we plan with the 2022 figure, marked old, until KCBS shares current Google Analytics numbers.</li>
+    </ul>
+
+    <h2>The advertisers</h2>
+    {ads.map((a) => (
+      <section style="border-top:1px solid #e3e5ea;padding:18px 0;">
+        <h3 style="margin-bottom:2px;">{a.name}</h3>
+        <p style="color:var(--grey);font-weight:600;margin:0 0 6px;">{a.kind}</p>
+        <p style="margin:0 0 10px;">{a.note}</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;">
+          {a.placements.map((p) => (
+            <figure style="margin:0;">
+              <a href={`/_review/ad-images/${p.image}`} target="_blank" rel="noopener">
+                <img src={`/_review/ad-images/${p.image}`} alt={`${a.name} ad, Bullsheet ${p.issueLabel}, page ${p.page}`} loading="lazy" style="width:100%;height:auto;border:1px solid #e3e5ea;border-radius:6px;">
+              </a>
+              <figcaption style="font-size:13px;color:var(--grey);margin-top:4px;">{p.issueLabel}, page {p.page} · {p.size}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div></div></div>
+</Layout>
