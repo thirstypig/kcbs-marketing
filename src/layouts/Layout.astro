@@ -51,6 +51,9 @@ const org = {
   {REVIEW && approvable && <meta name="kcbs-approvable" content="true">}
   {REVIEW && <link rel="stylesheet" href="/_review/feedback.css">}
   {REVIEW && <script is:inline src="/_review/feedback.js" defer></script>}
+  {REVIEW && <link rel="stylesheet" href="/_review/review.css">}
+  {REVIEW && <script is:inline>try{if(sessionStorage.getItem('kcbs-preview')==='1')document.documentElement.classList.add('kcbs-preview')}catch(e){}</script>}
+  {REVIEW && <script is:inline type="module" src="/_review/review.js"></script>}
 </head>
 <body>
   <div class="brandbar"></div>
