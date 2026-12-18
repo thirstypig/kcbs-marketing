@@ -189,8 +189,11 @@
     panel.hidden = !open;
     try { localStorage.setItem(OPEN_KEY, open ? '1' : '0'); } catch {}
     render();
+    if (open) window.dispatchEvent(new CustomEvent('kcbs-panel-open', { detail: 'feedback' }));
     if (open && state === 'ready') textarea.focus();
   }
+  // One panel at a time: the Review tab's panel opening closes this one.
+  window.addEventListener('kcbs-panel-open', (e) => { if (e.detail !== 'feedback' && !panel.hidden) setOpen(false); });
   tab.addEventListener('click', () => setOpen(panel.hidden));
   closeBtn.addEventListener('click', () => { setOpen(false); tab.focus(); });
 

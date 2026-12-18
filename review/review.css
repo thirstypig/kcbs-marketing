@@ -53,4 +53,5 @@
 }
 html.kcbs-preview .krv-show { display: block; }
 html.kcbs-preview .kfb, html.kcbs-preview .kfb-layer, html.kcbs-preview .krv,
-html.kcbs-preview .review-banner, html.kcbs-preview [data-review="draft"] { display: none !important; }
+html.kcbs-preview .review-banner, html.kcbs-preview [data-review="draft"],
+html.kcbs-preview .draft-flag { display: none !important; }

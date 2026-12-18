@@ -28,6 +28,7 @@ if (!window.__kcbsReview) {
   let mode = null; // null | 'confirm' | 'changes'
   let busy = false;
   let message = '';
+  let draft = ''; // the change-request note being typed: survives re-renders and failed saves
 
   const el = (tag, props = {}, ...kids) => {
     const n = document.createElement(tag);
@@ -68,11 +69,17 @@ if (!window.__kcbsReview) {
   root.append(tab, panel);
   document.body.append(root, showTools);
 
-  // Sit just under the Feedback tab, whatever its length.
+  // Sit just under the Feedback tab, whatever its length. On a short screen, drop the status
+  // from the label, then if needed move up, so the tab never runs off the bottom.
+  let tabLabel = 'Review';
   const placeTab = () => {
     const fb = document.querySelector('.kfb-tab');
     const r = fb?.getBoundingClientRect();
+    tab.textContent = tabLabel;
     tab.style.top = r && r.height ? `${Math.round(r.bottom + 8)}px` : '';
+    const room = () => window.innerHeight - 8 - tab.getBoundingClientRect().bottom;
+    if (room() < 0 || tab.getBoundingClientRect().width > 40) tab.textContent = 'Review';
+    if (room() < 0) tab.style.top = `${Math.max(8, window.innerHeight - 8 - tab.getBoundingClientRect().height)}px`;
   };
   const fbTab = document.querySelector('.kfb-tab');
   if (fbTab && 'ResizeObserver' in window) new ResizeObserver(placeTab).observe(fbTab);
@@ -110,6 +117,8 @@ if (!window.__kcbsReview) {
     }
     if (mode === 'changes') {
       const ta = el('textarea', { id: 'krv-note', rows: '3', maxlength: '2000' });
+      ta.value = draft;
+      ta.addEventListener('input', () => { draft = ta.value; });
       wrap.append(el('label', { for: 'krv-note', text: 'What needs to change?' }), ta,
         el('div', { class: 'krv-row' },
           el('button', { type: 'button', class: 'krv-btn krv-primary', text: 'Send request', onclick: () => {
@@ -117,13 +126,14 @@ if (!window.__kcbsReview) {
             if (!note) { message = 'Say what needs to change.'; render(); return; }
             send({ action: 'changes', note });
           } }),
-          el('button', { type: 'button', class: 'krv-btn', text: 'Cancel', onclick: () => { mode = null; message = ''; render(); } })));
+          el('button', { type: 'button', class: 'krv-btn', text: 'Cancel', onclick: () => { mode = null; message = ''; draft = ''; render(); } })));
       queueMicrotask(() => ta.focus());
       return wrap;
     }
     const row = el('div', { class: 'krv-row' });
-    if (approvable && me?.approver && s.state !== 'approved') {
-      row.append(el('button', { type: 'button', class: 'krv-btn krv-primary', text: 'Approve this page', onclick: () => { mode = 'confirm'; render(); } }));
+    // Approving again is how an approver clears a "changes requested since approval" flag.
+    if (approvable && me?.approver && (s.state !== 'approved' || s.flags.length)) {
+      row.append(el('button', { type: 'button', class: 'krv-btn krv-primary', text: s.state === 'approved' ? 'Approve again' : 'Approve this page', onclick: () => { mode = 'confirm'; render(); } }));
     }
     if (s.state !== 'ready') row.append(el('button', { type: 'button', class: 'krv-btn', text: 'Ready for review', onclick: () => send({ action: 'ready' }) }));
     row.append(el('button', { type: 'button', class: 'krv-btn', text: 'Request changes', onclick: () => { mode = 'changes'; message = ''; render(); } }));
@@ -158,7 +168,7 @@ if (!window.__kcbsReview) {
         el('button', { type: 'button', class: 'krv-btn', text: 'Preview', onclick: () => setPreview(true) }),
         el('a', { class: 'krv-link', href: '/questions/', text: 'Questions for reviewers →' })));
     if (state === 'ready') { const h = history(); if (h) body.append(h); }
-    tab.textContent = state === 'ready' ? `Review · ${STATE_LABEL[s.state]}` : 'Review';
+    tabLabel = state === 'ready' ? `Review · ${STATE_LABEL[s.state]}` : 'Review';
     placeTab();
   }
 
@@ -190,19 +200,22 @@ if (!window.__kcbsReview) {
       if (!r.ok) throw new Error(data.error || `Error ${r.status}`);
       // Show it now: KV listings can lag up to a minute behind a write.
       entries = [data.entry, ...entries];
-      mode = null; message = 'Saved.';
+      mode = null; message = 'Saved.'; draft = '';
     } catch (err) { message = `Not saved: ${err.message}`; }
     busy = false;
     render();
   }
 
   // ---- Open / close -------------------------------------------------------------------
-  const setOpen = (open) => {
+  const setOpen = (open, { focus = true } = {}) => {
     panel.hidden = !open;
     try { localStorage.setItem(OPEN_KEY, open ? '1' : '0'); } catch {}
     render();
-    if (open) closeBtn.focus(); else tab.focus();
+    if (open) window.dispatchEvent(new CustomEvent('kcbs-panel-open', { detail: 'review' }));
+    if (focus) (open ? closeBtn : tab).focus();
   };
+  // One panel at a time: the Feedback panel opening closes this one.
+  window.addEventListener('kcbs-panel-open', (e) => { if (e.detail !== 'review' && !panel.hidden) setOpen(false, { focus: false }); });
   tab.addEventListener('click', () => setOpen(panel.hidden));
   closeBtn.addEventListener('click', () => setOpen(false));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) setOpen(false); });
@@ -210,6 +223,8 @@ if (!window.__kcbsReview) {
   let startOpen = false;
   try { startOpen = localStorage.getItem(OPEN_KEY) === '1'; } catch {}
   panel.hidden = !startOpen;
+  // Both remembered as open (older visits): this one, opened last, wins.
+  if (startOpen) window.dispatchEvent(new CustomEvent('kcbs-panel-open', { detail: 'review' }));
   render();
   load();
 }

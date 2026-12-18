@@ -168,3 +168,74 @@ test('answers appear under their question, as text', async ({ page }) => {
   await expect(page.locator('[data-thread="/blog/"][data-q="1"]')).not.toContainText('Hello');
   await expect(page.getByText('Hello')).toHaveCount(0);
 });
+
+// ---- Final review fixes --------------------------------------------------------------
+
+test('a failed change request keeps the typed note', async ({ page }) => {
+  await mockWorker(page);
+  await page.route('**/_review/api/status', (route) => route.request().method() === 'POST'
+    ? route.fulfill({ status: 409, contentType: 'application/json', body: JSON.stringify({ error: 'this page has too many status entries' }) })
+    : route.fallback());
+  await page.goto('/judge/');
+  const panel = await openReview(page);
+  await panel.getByRole('button', { name: 'Request changes' }).click();
+  await panel.getByLabel('What needs to change?').fill('A long careful note');
+  await panel.getByRole('button', { name: 'Send request' }).click();
+  await expect(panel.getByText(/Not saved/)).toBeVisible();
+  await expect(panel.getByLabel('What needs to change?')).toHaveValue('A long careful note');
+});
+
+test('an approver can clear a change-request flag by approving again', async ({ page }) => {
+  await page.goto('/judge/');
+  const v = await versionOf(page);
+  const posts = await mockWorker(page, { approver: true, entries: [
+    { id: 'c', action: 'changes', note: 'Fee?', email: 'b@kcbs.us', createdAt: ago(1) },
+    { id: 'a', action: 'approve', version: v, email: 'jimmychang316@gmail.com', createdAt: ago(10) }] });
+  await page.reload();
+  const panel = await openReview(page);
+  await expect(panel.getByText('Changes requested since approval')).toBeVisible();
+  await panel.getByRole('button', { name: 'Approve again' }).click();
+  await panel.getByRole('button', { name: 'Yes, approve' }).click();
+  await expect(panel.getByText('Approved', { exact: true })).toBeVisible();
+  await expect(panel.getByText('Changes requested since approval')).toHaveCount(0);
+  expect(posts.at(-1)).toEqual({ thread: '/judge/', action: 'approve', version: v });
+});
+
+test("preview also hides the prototype's own draft label", async ({ page }) => {
+  await mockWorker(page);
+  await page.goto('/blog/3-2-1-ribs/');
+  const flag = page.locator('.draft-flag').first();
+  if (await flag.count()) await expect(flag).toBeVisible();
+  const panel = await openReview(page);
+  await panel.getByRole('button', { name: 'Preview' }).click();
+  await expect(page.locator('.draft-flag')).toHaveCount(await page.locator('.draft-flag').count());
+  for (const f of await page.locator('.draft-flag').all()) await expect(f).toBeHidden();
+});
+
+test('only one panel is ever open, even when both were left open', async ({ page }) => {
+  await mockWorker(page);
+  await page.goto('/judge/');
+  await page.evaluate(() => { localStorage.setItem('kcbs-feedback-open', '1'); localStorage.setItem('kcbs-review-open', '1'); });
+  await page.goto('/compete/');
+  const fb = page.getByRole('complementary', { name: 'Feedback on this page' });
+  await expect(reviewPanel(page)).toBeVisible();
+  await expect(fb).toBeHidden();
+  await page.getByRole('button', { name: 'Close review' }).click();
+  await page.getByRole('button', { name: /^Feedback/ }).click();
+  await expect(fb).toBeVisible();
+  await page.goto('/judge/');
+  await expect(fb).toBeVisible();
+  await expect(reviewPanel(page)).toBeHidden();
+});
+
+test('the Review tab stays on screen on a short phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 560 });
+  await mockWorker(page, { entries: [{ id: 'a', action: 'approve', version: '0000000000000000', email: 'x@y.z', createdAt: ago(1) }] });
+  await page.goto('/advertisers/');
+  const tab = page.getByRole('button', { name: /^Review/ });
+  await expect(tab).toBeVisible();
+  await page.waitForTimeout(300);
+  const box = await tab.boundingBox();
+  expect(box.y + box.height, 'clear of the bottom edge').toBeLessThanOrEqual(560 - 8);
+  expect(box.width, 'one column of text, not squeezed into two').toBeLessThanOrEqual(40);
+});
