@@ -46,12 +46,13 @@ It is NOT the member portal (MemberLeap, mms.kcbs.us); it only links there, with
 - Email signup posts to a placeholder (no provider chosen).
 - No blog post has KCBS permission yet, so the production blog is empty.
 - Translations are unchecked by fluent speakers.
+- Review tab, page approvals, Questions page and Preview button were planned but never built; approvals arrive by email or comment.
 - Since PR 16, guide edits made in the repo are lost at the next import; change the prototype instead.
 
 
 ## Next phases (in order)
 
-1. Collaborator (Patrick): staging login done 2026-12-18. Still to do: GitHub invite, then require 1 approval per PR, and update the collaborator and reviewer guides.
+1. Collaborator (Patrick): staging login and updated guides done 2026-12-18. Still to do: GitHub invite, then require 1 approval per PR.
 2. KCBS permission for blog posts (plus writer and pitmaster sign-off for adapted ones).
 3. Pick an email provider.
 4. Repo transfer to KCBS, then board approval and launch on kcbs.us.
