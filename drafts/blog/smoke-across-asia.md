@@ -5,6 +5,8 @@ author: "Jay Cross"
 category: feature
 issue: "2026-10"
 pages: "19-21"
+photos:  # from the Bullsheet PDF; files in drafts/images/blog/smoke-across-asia/
+  - { file: "01.jpg", alt: "A platter of ribs, sausage and pulled pork" }
 ---
 
 When people think of barbecue in Asia, they usually think first of Korean barbecue, and Japanese yakiniku. Many countries in Asia have grilled-meat traditions with different spices and flavors. During recent trips to Seoul, Kuala Lumpur, and Hanoi, I noticed another trend: American-style low-and-slow barbecue is becoming increasingly visible in major Asian cities.

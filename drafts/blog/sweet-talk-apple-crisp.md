@@ -5,6 +5,9 @@ author: "Sandi Edelson"
 category: recipe
 issue: "2026-11"
 pages: "42-43"
+photos:  # from the Bullsheet PDF; files in drafts/images/blog/sweet-talk-apple-crisp/
+  - { file: "02.jpg", alt: "Apple crisp topped with whipped cream" }
+  - { file: "01.jpg", alt: "Sweet Talk columnist holding a plate of dessert" }
 ---
 
 *A guide to choosing the perfect apples, a classic fall dessert, and one crumbly topping that might just make this Apple Crumble your new favorite holiday treat.*

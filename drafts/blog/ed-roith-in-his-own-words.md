@@ -5,6 +5,8 @@ author: "Brian DeCoud, MCBJ, PhB"
 category: feature
 issue: "2026-09"
 pages: "24-26"
+photos:  # from the Bullsheet PDF; files in drafts/images/blog/ed-roith-in-his-own-words/
+  - { file: "01.jpg", alt: "Ed Roith and a friend holding a trophy" }
 ---
 
 *A conversation with Certified Barbeque Judge No. 1*

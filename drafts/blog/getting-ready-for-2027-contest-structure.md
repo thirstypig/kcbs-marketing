@@ -5,6 +5,8 @@ author: "Donna Fong and Thomas Gearhart"
 category: announcement
 issue: "2026-10"
 pages: "12-13"
+photos:  # from the Bullsheet PDF; files in drafts/images/blog/getting-ready-for-2027-contest-structure/
+  - { file: "01.jpg", alt: "Two judges examining a sample at a judging table" }
 ---
 
 On January 1, 2027, KCBS will move away from the Masters Series and Backyard Series eligibility structure. Contests will continue to be offered as One-Meat, Two-Meat, and Four-Meat events, just as they have in the past. The formats are identical to what you know and love. The only thing that is changing is the eligibility rules that govern who may enter them.

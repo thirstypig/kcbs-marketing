@@ -5,6 +5,8 @@ author: "Sandi Edelson"
 category: recipe
 issue: "2026-12"
 pages: "49-50"
+photos:  # from the Bullsheet PDF; files in drafts/images/blog/sweet-talk-campfire-brownies/
+  - { file: "01.jpg", alt: "Campfire brownies with toasted meringue on a plate" }
 ---
 
 *A classic campfire favorite gets a cozy winter makeover, with rich homemade brownies, a buttery graham cracker crust, and a toasted meringue topping that brings all the magic of a s'more indoors.*

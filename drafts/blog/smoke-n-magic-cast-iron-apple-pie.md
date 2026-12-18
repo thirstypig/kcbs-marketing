@@ -5,6 +5,9 @@ author: "Bre Via"
 category: recipe
 issue: "2026-11"
 pages: "39-40"
+photos:  # from the Bullsheet PDF; files in drafts/images/blog/smoke-n-magic-cast-iron-apple-pie/
+  - { file: "01.jpg", alt: "An apple pie in a cast-iron skillet" }
+  - { file: "02.jpg", alt: "A slice of apple pie with pecans" }
 ---
 
 As the holidays approach, there’s something special about gathering around the table with family and friends, sharing a delicious meal, and making memories that last long after the dishes are cleared. And no holiday feast is complete without a little something sweet to finish the day! This Cast-Iron Apple Pie brings all the comfort of the season together with tender, cinnamon-spiced apples tucked inside a golden, flaky crust. Baked right in a cast-iron skillet, it has that rustic, homemade charm that feels right at home during the holidays. Serve it warm, gather everyone around, and don’t forget a scoop of vanilla ice cream—because the best holiday traditions often begin with good food and the people we love.

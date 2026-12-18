@@ -122,6 +122,10 @@ The Bullsheet is KCBS's **members-only** magazine (© KCBS, bylined writers).
 - Never adapt: member name lists, judge milestones, member survey comments, board candidate
   statements, dues or other internal business, calendars, ad rates. Keep minors' names out.
 - Keep each writer's own wording and spelling; edit only for extraction errors.
+- **Photos** (Jimmy's decision, 2026-12-18): a post's `photos:` list shows the issue's photos,
+  credited "Photo: The Bullsheet, <issue>". Never use ads, backgrounds, or photos that may show
+  minors. Draft photos live in `drafts/images/blog/<slug>/` and reach only the review build (as
+  `/_review/blog-images/`); when a post is published, move its photos to `public/images/blog/<slug>/`.
 - **Adapted articles** (Jimmy's decision, 2026-12-18) are a separate type: rewritten from one or
   more Bullsheet pieces (e.g. Kent Hayes's AI-assisted pilot), with an `adapted:` block in the
   frontmatter (who adapted it, source citations, editorial notes). They are labeled "Adapted from

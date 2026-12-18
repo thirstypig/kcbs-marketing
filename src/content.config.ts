@@ -37,6 +37,9 @@ const blog = defineCollection({
     pages: z.string().optional(),                   // source pages in the PDF, for checking
     // Who at KCBS approved public use, and when. Required for anything in src/content/blog/.
     permission: z.string().nullable().default(null),
+    // Photos from the Bullsheet issue (Jimmy's decision 2026-12-18: no ads, no photos that may show minors).
+    // Draft photos live in drafts/images/blog/<slug>/ and are copied only into the review build.
+    photos: z.array(z.object({ file: z.string().regex(/^[\w-]+\.jpg$/), alt: z.string().min(1) })).default([]),
     // Adapted articles (rewritten from one or more Bullsheet pieces, e.g. Kent Hayes's pilot)
     // instead of a story in the writer's own words (Jimmy's decision, 2026-12-18). They are
     // labeled as adapted, credit their sources, and need two more sign-offs before production.

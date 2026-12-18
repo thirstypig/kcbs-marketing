@@ -5,6 +5,9 @@ author: "Rod Gray"
 category: column
 issue: "2026-10"
 pages: "6-7"
+photos:  # from the Bullsheet PDF; files in drafts/images/blog/rods-roundtable-before-you-blame-the-box/
+  - { file: "01.jpg", alt: "A gloved hand placing sliced brisket in a turn-in box" }
+  - { file: "02.jpg", alt: "A cook walking across a parking lot carrying a turn-in box" }
 ---
 
 *It is not a matter of trust alone. It is a system of safeguards, checks and accountability designed to make sure every entry ends up where it belongs.*

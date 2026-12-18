@@ -5,6 +5,10 @@ author: "Bre Via"
 category: recipe
 issue: "2026-09"
 pages: "33-34"
+photos:  # from the Bullsheet PDF; files in drafts/images/blog/smoke-n-magic-beef-ribs/
+  - { file: "01.jpg", alt: "Sliced smoked beef ribs" }
+  - { file: "02.jpg", alt: "A rack of smoked beef ribs on a board" }
+  - { file: "03.jpg", alt: "Close-up of a smoked beef rib" }
 ---
 
 When deciding which recipe to feature in this month's column, beef ribs were the clear choice. Grilling has always been a cherished tradition in my family, especially during the summer, and beef ribs were consistently a favorite on the menu.

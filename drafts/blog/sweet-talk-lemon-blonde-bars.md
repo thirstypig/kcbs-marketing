@@ -5,6 +5,8 @@ author: "Sandi Edelson"
 category: recipe
 issue: "2026-10"
 pages: "33-34"
+photos:  # from the Bullsheet PDF; files in drafts/images/blog/sweet-talk-lemon-blonde-bars/
+  - { file: "01.jpg", alt: "Sweet Talk columnist holding a plate of dessert" }
 ---
 
 *A chocolate lover's unexpected alternative, a little baking history, and one secret ingredient that might just make these Blondies your new favorite treat.*

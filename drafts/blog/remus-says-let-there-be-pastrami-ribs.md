@@ -5,6 +5,8 @@ author: "Remus Powers, PhB"
 category: column
 issue: "2026-03"
 pages: "14-15"
+photos:  # from the Bullsheet PDF; files in drafts/images/blog/remus-says-let-there-be-pastrami-ribs/
+  - { file: "01.jpg", alt: "Remus Powers with two friends" }
 ---
 
 Spring is popping out all over! March is when we get ready for another traditional season of homestyle and competition-style barbecue. A great way to start is with ribs.
