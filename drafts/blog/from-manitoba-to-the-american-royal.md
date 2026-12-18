@@ -5,6 +5,9 @@ author: "Leona Gusnowsky"
 category: feature
 issue: "2026-11"
 pages: "16-17"
+photos:  # from the Bullsheet PDF; files in drafts/images/blog/from-manitoba-to-the-american-royal/
+  - { file: "01.jpg", alt: "Two cooks in front of the American Royal neon sign" }
+  - { file: "02.jpg", alt: "A blue convertible sports car parked on grass" }
 ---
 
 ## A Canadian couple’s adventure at the American Royal’s new home

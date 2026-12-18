@@ -5,6 +5,8 @@ author: "Emily Keplinger"
 category: feature
 issue: "2026-11"
 pages: "19-20"
+photos:  # from the Bullsheet PDF; files in drafts/images/blog/world-wing-cup-series-awards-25000/
+  - { file: "01.jpg", alt: "Glazed chicken wings on a slate board" }
 ---
 
 The stakes were higher than ever before at the 2026 World Championship Hot Wing Contest & Festival (WCHWCF) in Memphis, Tennessee. In this prestigious culinary contest that pitted top-ranking wing cook-off teams against one another, there was an inaugural competition that had been in the making for five years — The World Wing Cup Series (WWCS). This multi-year competition had been ongoing as a separate component of the regular annual contest.

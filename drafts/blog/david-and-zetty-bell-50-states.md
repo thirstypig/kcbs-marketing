@@ -5,6 +5,11 @@ author: "Gabriella Dooley"
 category: feature
 issue: "2026-11"
 pages: "22-23"
+photos:  # from the Bullsheet PDF; files in drafts/images/blog/david-and-zetty-bell-50-states/
+  - { file: "01.jpg", alt: "Bryce Canyon hoodoos under a blue sky" }
+  - { file: "02.jpg", alt: "David and Zetty Bell outdoors by a lake" }
+  - { file: "03.jpg", alt: "Mountains reflected in a lake at sunset" }
+  - { file: "04.jpg", alt: "Zion National Park entrance sign" }
 ---
 
 *October 20, 2026*

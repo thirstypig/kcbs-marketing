@@ -5,6 +5,9 @@ author: "Remus Powers PhB"
 category: column
 issue: "2026-12"
 pages: "43-44"
+photos:  # from the Bullsheet PDF; files in drafts/images/blog/remus-says-tis-the-season/
+  - { file: "01.jpg", alt: "Remus Powers in his bowler hat and apron" }
+  - { file: "02.jpg", alt: "Three men in leather vests at a US Soy booth" }
 ---
 
 Congratulations! You've made it to the last month of the year 2026. Before you look ahead to next year, now is a good time to kick back and reflect on what we've been through over the past year. Looking and planning ahead to next year can wait. Pour yourself a warm mug of apple cider, coffee, tea, a cold glass of eggnog, or another beverage that gives you comfort, and reflect on the good and bad highlights of the past year. If your REGRETS for any matters in your past were burned in Jasper's belly last October at The Jack, they are purged, up in smoke, "from the fire in Jasper's belly to God's ear," so there's no need to dwell on them.

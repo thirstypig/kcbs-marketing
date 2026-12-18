@@ -5,6 +5,8 @@ author: "Bre Via, Smoke 'n Magic"
 category: recipe
 issue: "2026-03"
 pages: "28-30"
+photos:  # from the Bullsheet PDF; files in drafts/images/blog/smoke-n-magic-garlic-parmesan-wings/
+  - { file: "01.jpg", alt: "A barbecue spread of meats and sides" }
 ---
 
 March is finally here, bringing longer days, a little extra sunshine, and that first hint of warmth that pulls us back outside. After months of bundling up, there's something refreshing about opening the windows, hearing the birds again, and firing up the grill for the first time in the season. As families trade heavy winter meals for lighter, outdoor favorites, it's the perfect time to gather on the patio and enjoy simple moments together.

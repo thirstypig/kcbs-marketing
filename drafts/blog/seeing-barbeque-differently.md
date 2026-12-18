@@ -5,6 +5,8 @@ author: "Gabriella Dooley"
 category: feature
 issue: "2026-11"
 pages: "13-14"
+photos:  # from the Bullsheet PDF; files in drafts/images/blog/seeing-barbeque-differently/
+  - { file: "01.jpg", alt: "A cook holding a pan of meat in front of the Blind Butt Limitless trailer" }
 ---
 
 My name is Gabriella, and I grew up in New Mexico, where green chile is a local staple. I graduated from Pensacola Christian College with a degree in Graphic Design and joined the KCBS team in September. While I came in with a background in design, I quickly discovered there was much more to the world of competitive barbeque than I had ever imagined.

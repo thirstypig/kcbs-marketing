@@ -5,6 +5,17 @@ author: "KCBS Staff"
 category: feature
 issue: "2026-09"
 pages: "13-22"
+photos:  # from the Bullsheet PDF; files in drafts/images/blog/judge-number-one-remembering-ed-roith/
+  - { file: "01.jpg", alt: "Ed Roith pouring champagne at a celebration" }
+  - { file: "02.jpg", alt: "Ed Roith with a friend at a contest" }
+  - { file: "03.jpg", alt: "A team's barbecue rig and a trophy presentation" }
+  - { file: "04.jpg", alt: "Ed Roith with fellow judges at a class" }
+  - { file: "05.jpg", alt: "Ed Roith as a young man in military uniform" }
+  - { file: "06.jpg", alt: "Ed Roith with cooks at the Sam's Club National BBQ Tour" }
+  - { file: "07.jpg", alt: "Ed Roith and a friend with an award" }
+  - { file: "08.jpg", alt: "Ed Roith presenting an award to two women" }
+  - { file: "09.jpg", alt: "Ed Roith smiling with his 90th birthday cake" }
+  - { file: "10.jpg", alt: "Ed Roith in front of the KCBS Wall of Champions" }
 ---
 
 *Charter member. Competitor. Board member. Teacher. Hall of Famer. Certified Barbeque Judge No. 1.*

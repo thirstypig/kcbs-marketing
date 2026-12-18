@@ -5,6 +5,9 @@ author: "Howard Zion"
 category: science
 issue: "2026-12"
 pages: "11-14"
+photos:  # from the Bullsheet PDF; files in drafts/images/blog/meatrology-the-science-of-bbq/
+  - { file: "01.jpg", alt: "Ribs on a grill at an outdoor event" }
+  - { file: "02.jpg", alt: "Three men smiling at a barbecue expo" }
 ---
 
 ## Introduction
