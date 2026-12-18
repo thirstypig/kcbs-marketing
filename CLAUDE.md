@@ -50,8 +50,11 @@ Rules for every session (Claude included):
 - One branch per task: `yourname/short-description`. Open a pull request; the other person reviews.
 - GitHub Pages has no preview per pull request. Reviewers check out the branch and run
   `npm run dev` (or `npm run build && npm run preview`).
-- Page ownership: agree on who owns which pages before starting; don't edit the other
-  person's pages without saying so in the PR.
+- Anyone may edit any page (agreed 2026-12-17). In exchange, the other person reviews every
+  PR before merge, and shared files (layout, nav, styles, package.json, CLAUDE.md, scripts,
+  workflows) get a heads-up before work starts.
+- People-facing guides live in `docs/`: collaborator guide and reviewer guide. Sources are
+  `docs/src/*.html`; rebuild the PDFs with `npm run docs:pdf` and commit both.
 - Every PR runs the "Build check" workflow: production build + leak guard, then review build +
   noindex check. Bad guide frontmatter or unknown `related` slugs also fail it, deliberately.
 - Required approvals is 0 while only one person has access. Raise it to 1 once the

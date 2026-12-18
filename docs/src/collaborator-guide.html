@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>KCBS Marketing Site: Collaborator Guide</title>
+<link rel="stylesheet" href="guide.css"></head><body>
+
+<div class="cover">
+  <div class="kicker">KCBS marketing site · for the team</div>
+  <h1>Collaborator Guide</h1>
+  <p>How to set up your computer, edit the site with Claude Code, and work alongside Jimmy without stepping on each other's changes. Version of 17 December 2026.</p>
+</div>
+
+<ol class="toc">
+  <li>The project in one page</li>
+  <li>What the staging site does</li>
+  <li>One-time setup (about 30 minutes)</li>
+  <li>Making a change, step by step</li>
+  <li>Rules for working together</li>
+  <li>When something goes wrong</li>
+  <li>Where things live</li>
+  <li>Words you'll see</li>
+</ol>
+
+<h2>1. The project in one page</h2>
+<p>This is the new public marketing site for the Kansas City Barbeque Society: the home page, Compete, Judge, Membership, Partner and Press pages, 16 how-to guides, and a blog of stories from <em>The Bullsheet</em>. If the board approves, it will replace the marketing pages on kcbs.us; the target is March 2027. The member portal (MemberLeap: join, renew, events) is <strong>not</strong> part of this project. We only link to it.</p>
+<table>
+  <tr><th>Thing</th><th>Where</th></tr>
+  <tr><td>The code (the single source of truth)</td><td><code>github.com/thirstypig/kcbs-marketing</code>. It's a public repository, and it moves to a KCBS-owned GitHub organization before launch.</td></tr>
+  <tr><td>Staging site (where we look at our work)</td><td><code>https://marketing.thejudgetool.com</code></td></tr>
+  <tr><td>Production site (later)</td><td><code>kcbs.us</code>, after board approval</td></tr>
+  <tr><td>Project rulebook Claude reads automatically</td><td><code>CLAUDE.md</code> in the repository</td></tr>
+</table>
+<p>You don't need to know the technology (Astro, a static site builder). You describe the change in plain words, Claude Code makes it, and you check the result in your browser. Pages are <code>.astro</code> files; guides and blog posts are plain Markdown text files.</p>
+
+<h2>2. What the staging site does</h2>
+<p>The staging site is a private preview of the next version of the site. It is where we, and later KCBS reviewers, look at changes before they go anywhere public.</p>
+<h3>Today</h3>
+<ul>
+  <li>It updates by itself about a minute after a pull request is merged into <code>main</code>.</li>
+  <li>It tells search engines not to list it (a <code>noindex</code> tag on every page), so it doesn't compete with kcbs.us on Google.</li>
+  <li><strong>Anyone with the link can open it.</strong> There is no login yet, so don't share the link outside the team.</li>
+</ul>
+<h3>Being built now, in this order</h3>
+<table>
+  <tr><th>Feature</th><th>What it means for you</th></tr>
+  <tr><td>Login <span class="soon">NEXT</span></td><td>The site moves to Cloudflare. Visitors enter their email address and receive a one-time code. Only invited addresses get in. No passwords.</td></tr>
+  <tr><td>Review mode <span class="soon">SOON</span></td><td>Staging shows things production never will: draft blog posts (with a red DRAFT banner) and the review tools below.</td></tr>
+  <tr><td>Feedback tab <span class="soon">SOON</span></td><td>A purple tab on the right edge. Reviewers leave comments, or drop a pin on an exact spot of a page. Every comment carries the reviewer's email address.</td></tr>
+  <tr><td>Review tab <span class="soon">SOON</span></td><td>A green tab showing each page's status (draft, in review, approved). Named approvers can approve a page. Nothing is published without a recorded approval.</td></tr>
+  <tr><td>Questions page <span class="soon">SOON</span></td><td>Open questions for KCBS, answered by multiple choice. Wording on pages that still needs confirming is highlighted.</td></tr>
+  <tr><td>Preview button <span class="soon">SOON</span></td><td>Hides all review tools, so you see the page exactly as the public will.</td></tr>
+</table>
+<h3>Two builds from one codebase</h3>
+<table>
+  <tr><th>Command</th><th>Builds</th><th>Safety check</th></tr>
+  <tr><td><code>npm run build</code></td><td>Production: no drafts, no review tools</td><td>A "leak guard" fails the build if any review content would be published.</td></tr>
+  <tr><td><code>npm run build:review</code></td><td>Review site: drafts and review tools</td><td>Fails if any page could be listed by search engines.</td></tr>
+</table>
+<p>Every pull request runs both builds automatically ("Build check"). A pull request can't be merged until both pass.</p>
+
+<h2 class="pagebreak">3. One-time setup (about 30 minutes)</h2>
+<p>These steps are for a Mac. On Windows, ask Claude Code to do the equivalent of each step.</p>
+
+<div class="step"><h3>Step 1. GitHub account and invitation</h3>
+<ol>
+  <li>If you don't have one, create a free account at <code>github.com</code>.</li>
+  <li>Send Jimmy your GitHub <strong>username</strong> (not your email address). He adds you as a collaborator.</li>
+  <li>Accept the invitation from GitHub's email, or open <code>github.com/thirstypig/kcbs-marketing/invitations</code>.</li>
+</ol></div>
+
+<div class="step"><h3>Step 2. Install the tools</h3>
+<p>Open the <strong>Terminal</strong> app. If you don't have Homebrew yet (check by typing <code>brew -v</code>), install it first. The command is on <code>brew.sh</code>. Then run:</p>
+<pre>brew install git gh node@22
+brew link --overwrite --force node@22</pre>
+<p>Check that it worked. Each of these commands should print a version number, and <code>node -v</code> must start with <code>v22</code>:</p>
+<pre>git --version
+gh --version
+node -v</pre>
+<p class="small">Shortcut: since you have Claude Code, you can open it anywhere and say "Install git, the GitHub CLI and Node.js 22 on this Mac." It runs the same commands and asks you before each one.</p></div>
+
+<div class="step"><h3>Step 3. Sign in to GitHub from the Terminal</h3>
+<pre>gh auth login
+gh auth setup-git</pre>
+<p>For <code>gh auth login</code>, choose: <em>GitHub.com</em> → <em>HTTPS</em> → <em>Login with a web browser</em>, then paste the code it shows into the browser page.</p></div>
+
+<div class="step"><h3>Step 4. Download the project</h3>
+<pre>mkdir -p ~/Projects
+cd ~/Projects
+gh repo clone thirstypig/kcbs-marketing
+cd kcbs-marketing
+npm install</pre>
+<p>The last command prints <code>installed git hook: pre-push</code>. That hook is the check that stops a push which would clash with Jimmy's work. If you don't see the line, tell Jimmy.</p></div>
+
+<div class="step"><h3>Step 5. Your first Claude Code session</h3>
+<pre>cd ~/Projects/kcbs-marketing
+claude</pre>
+<ul>
+  <li>Claude Code asks whether you trust this folder and its settings. Answer <strong>yes</strong>. This is what lets the project's session check run.</li>
+  <li>A short report appears, headed <code>=== KCBS repo check ===</code>. It shows what changed on GitHub since your last session and any open pull requests. Claude summarizes it for you.</li>
+  <li>The first time, it says "First session check in this folder". That's expected.</li>
+</ul></div>
+
+<div class="step"><h3>Step 6. See the site on your own computer</h3>
+<p>Say to Claude: "start the dev server". Or run it yourself:</p>
+<pre>npm run dev            # the site as the public will see it
+npm run dev:review     # the review version, with draft blog posts</pre>
+<p>Open <code>http://localhost:4321</code> in your browser. Pages reload by themselves when files change. Press <code>Ctrl+C</code> in the Terminal to stop the server. Review comments won't work on your own computer; they only work on the staging site.</p></div>
+
+<div class="step"><h3>Step 7. Tell Jimmy you're set up</h3>
+<p>He then switches on "one approval required", so neither of you can merge a change the other hasn't reviewed.</p></div>
+
+<h2 class="pagebreak">4. Making a change, step by step</h2>
+<p>This is the everyday loop. Claude Code does the typing; you decide what to do and check the result.</p>
+<ol>
+  <li><strong>Open a session:</strong> <code>cd ~/Projects/kcbs-marketing</code>, then <code>claude</code>.</li>
+  <li><strong>Read the session report.</strong> If it mentions a <code>CONFLICT</code>, <code>MAJOR</code> changes, or an open pull request touching the same files, Claude stops and asks you how to proceed. Check with Jimmy if unsure.</li>
+  <li><strong>Describe the change in plain words.</strong> For example:
+    <ul>
+      <li>"On the Judge page, change the class fee to $X."</li>
+      <li>"Add a guide called 'Packing for your first contest' to the For Cooks group, related to season-cost and contest-day."</li>
+      <li>"Replace the home page hero photo with ~/Downloads/brisket.jpg."</li>
+    </ul></li>
+  <li><strong>Claude prepares the work:</strong> it updates <code>main</code>, creates a branch named <code>yourname/short-description</code>, edits the files, and runs <code>npm run build</code> to check them.</li>
+  <li><strong>Look at it yourself</strong> at <code>http://localhost:4321</code>. Ask for adjustments until you're happy.</li>
+  <li><strong>Say: "commit, push and open a pull request."</strong> The push check runs. Claude gives you the pull request number and link.</li>
+  <li><strong>Tell the other person</strong> the pull request number. They review it: on GitHub under <em>Files changed</em>, or by asking their own Claude to "check out PR N and run it".</li>
+  <li><strong>After approval, merge it:</strong> say "merge N" to Claude, or press <em>Squash and merge</em> on GitHub.</li>
+  <li><strong>About a minute later,</strong> check the change on <code>marketing.thejudgetool.com</code>.</li>
+</ol>
+<div class="note"><strong>What Claude won't do</strong>, because the project rules forbid it: commit straight to <code>main</code>; force-push or skip the push check without your explicit OK; merge without you saying "merge N"; publish a Bullsheet story without KCBS's written permission; or make the staging site visible to Google.</div>
+
+<h2>5. Rules for working together</h2>
+<p>We agreed that <strong>anyone may edit anything</strong>. In exchange, every change is reviewed by the other person before it's merged.</p>
+<ol>
+  <li><strong>Review before merge.</strong> Every change goes through a pull request that the other person reviews. Don't merge your own pull request unreviewed, except for an emergency fix you mention right away.</li>
+  <li><strong>Start fresh.</strong> Read the session report at the start of each session, and start each task from an up-to-date <code>main</code>.</li>
+  <li><strong>One task per branch, kept small.</strong> Name branches <code>yourname/what-it-does</code>. Aim to merge within a day or two; long-lived branches are what cause conflicts.</li>
+  <li><strong>Warn before shared changes.</strong> Message the other person <em>before</em> starting anything that affects every page: the navigation, footer, layout, styles, <code>package.json</code>, <code>CLAUDE.md</code>, scripts or workflows. The session report flags these as MAJOR.</li>
+  <li><strong>Don't both edit the same page at once.</strong> If the session report shows an open pull request that touches the file you're about to change, talk first, or wait for it to merge.</li>
+  <li><strong>Never throw away the other person's work.</strong> When a conflict happens, combine both changes. If you're unsure which version is right, ask. Never use "keep mine" or "keep theirs" on a whole file.</li>
+  <li><strong>No force-pushing</strong> (<code>--force</code>) and no skipping the push check (<code>--no-verify</code>) without the other person's OK.</li>
+  <li><strong>Review promptly,</strong> ideally the same day. A pull request waiting for review blocks the other person.</li>
+  <li><strong>Content rules:</strong>
+    <ul>
+      <li>The KCBS rulebook always governs. Guides about rules get a KCBS sign-off every January.</li>
+      <li>Bullsheet stories go on the public site only with written KCBS permission.</li>
+      <li>Never adapt member name lists, judge milestones, survey comments, board candidate statements, dues or internal business, calendars, or ad rates. Leave out minors' names.</li>
+      <li>Keep each writer's own wording and spelling.</li>
+      <li>Links to MemberLeap keep their tracking code (<code>utm_source=kcbs_marketing_site&hellip;</code>).</li>
+      <li>Photos are resized before they're added, and never linked from kcbs.us/docs.</li>
+    </ul></li>
+  <li><strong>The repository is public.</strong>
+    <ul>
+      <li>Never put passwords, API keys or tokens in it, or personal phone numbers or email addresses, or internal KCBS business.</li>
+      <li>Strangers can open pull requests. Never check out, run, or <code>npm install</code> someone else's branch from outside the team: its code would run on your computer. Read it on GitHub instead.</li>
+    </ul></li>
+  <li><strong>Keep staging hidden from Google.</strong> Don't change the <code>INDEXABLE</code> setting or <code>robots.txt</code>. That changes only at launch on kcbs.us.</li>
+</ol>
+
+<h2 class="pagebreak">6. When something goes wrong</h2>
+<table>
+  <tr><th>What you see</th><th>What to do</th></tr>
+  <tr><td>The session report says <code>CONFLICT</code> for your branch</td><td>Say to Claude: "Merge main into my branch, combine both sides, and show me every conflict before committing." Check anything unclear with the other person.</td></tr>
+  <tr><td><code>pre-push: STOPPED</code> when pushing</td><td>Same as above. The message names the files and who changed them on <code>main</code>.</td></tr>
+  <tr><td>The pull request says "This branch is out-of-date"</td><td>"Update PR N with main." This is safe when there are no conflicts.</td></tr>
+  <tr><td>The <em>Build check</em> failed on a pull request</td><td>"Why did the build check fail on PR N? Fix it." The usual causes are a typo in a guide's settings at the top of the file, or an unknown related-guide name.</td></tr>
+  <tr><td>"Permission denied" when pushing</td><td>The invitation hasn't been accepted (step 1), or you're not signed in (<code>gh auth status</code>).</td></tr>
+  <tr><td>Staging didn't change after a merge</td><td>Look at the <em>Actions</em> tab on GitHub. The "Deploy" run shows whether it failed and why.</td></tr>
+  <tr><td>Something wrong was merged</td><td>"Open a pull request that reverts PR N." Never rewrite <code>main</code>.</td></tr>
+</table>
+
+<h2>7. Where things live</h2>
+<table>
+  <tr><th>Path</th><th>What it is</th></tr>
+  <tr><td><code>src/pages/*.astro</code></td><td>The main pages: home, compete, judge, membership, partner, press</td></tr>
+  <tr><td><code>src/content/guides/*.md</code></td><td>One file per guide. The file name becomes the web address.</td></tr>
+  <tr><td><code>src/content/blog/*.md</code></td><td>Approved blog posts (need recorded KCBS permission)</td></tr>
+  <tr><td><code>drafts/blog/*.md</code></td><td>Bullsheet drafts. These appear only on the review site.</td></tr>
+  <tr><td><code>src/components/</code>, <code>src/layouts/</code></td><td>Navigation, footer, cards, page frame (shared: warn first)</td></tr>
+  <tr><td><code>src/styles/global.css</code></td><td>All styling (shared: warn first)</td></tr>
+  <tr><td><code>public/images/</code></td><td>Photos and logo</td></tr>
+  <tr><td><code>scripts/</code>, <code>.github/</code>, <code>.claude/</code>, <code>.githooks/</code></td><td>The checks and automation (shared: warn first)</td></tr>
+  <tr><td><code>docs/</code></td><td>These guides</td></tr>
+</table>
+
+<h2>8. Words you'll see</h2>
+<table>
+  <tr><td><strong>Repository (repo)</strong></td><td>The project's folder of files plus its full history, kept on GitHub.</td></tr>
+  <tr><td><strong>main</strong></td><td>The official version. Whatever is on <code>main</code> is on staging.</td></tr>
+  <tr><td><strong>Branch</strong></td><td>Your private copy for one task, so your work-in-progress doesn't disturb <code>main</code>.</td></tr>
+  <tr><td><strong>Commit / push</strong></td><td>Save a snapshot of your changes / send your snapshots up to GitHub.</td></tr>
+  <tr><td><strong>Pull request (PR)</strong></td><td>A request to bring a branch into <code>main</code>. It's where review happens.</td></tr>
+  <tr><td><strong>Merge</strong></td><td>Bring a reviewed pull request into <code>main</code>. This updates staging.</td></tr>
+  <tr><td><strong>Conflict</strong></td><td>Both of you changed the same lines. A person must decide how to combine them.</td></tr>
+  <tr><td><strong>Staging / production</strong></td><td>The private preview site / the real public site.</td></tr>
+</table>
+<p class="small">Questions about this guide: ask Jimmy. If you change how we work, update this guide (<code>docs/src/collaborator-guide.html</code>) and <code>CLAUDE.md</code> in the same pull request.</p>
+</body></html>
