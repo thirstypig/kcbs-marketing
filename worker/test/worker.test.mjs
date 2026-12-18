@@ -3,7 +3,7 @@
 //   node --test worker/test
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { handle, validThread, validateComment, verifyAccess, _resetCertCache, MAX_TEXT, MAX_PER_THREAD, legacyKey } from '../src/index.js';
+import { handle, validThread, validateComment, verifyAccess, _resetCertCache, MAX_TEXT, MAX_PER_THREAD, legacyKey, newestFirst } from '../src/index.js';
 
 const ORIGIN = 'https://marketing.thejudgetool.com';
 const TEAM = 'kcbs-review.cloudflareaccess.com';
@@ -151,14 +151,22 @@ test('comments saved by the first version (one list per page) are still shown', 
 });
 
 test('reads are capped: an over-full page loads only the newest comments', async () => {
-  for (let i = 0; i < MAX_PER_THREAD + 25; i++) {
-    const at = new Date(Date.UTC(2026, 11, 18, 0, 0, i)).toISOString();
-    env.COMMENTS.m.set(`c:/compete/:${at}:id${i}`, JSON.stringify({ id: `id${i}`, text: `n${i}`, email: 'a@b.c', createdAt: at }));
+  const N = MAX_PER_THREAD * 4; // well past the cap, as if lagging listings let rapid posts through
+  for (let i = 0; i < N; i++) {
+    const ms = Date.UTC(2026, 11, 18, 0, 0, 0, i * 10);
+    env.COMMENTS.m.set(`c:/compete/:${newestFirst(ms)}:id${i}`, JSON.stringify({ id: `id${i}`, text: `n${i}`, email: 'a@b.c', createdAt: new Date(ms).toISOString() }));
   }
   env.COMMENTS.gets = 0;
   const { comments } = await (await req('/_review/api/comments?thread=/compete/')).json();
   assert.equal(comments.length, MAX_PER_THREAD);
-  assert.equal(comments[0].text, `n${MAX_PER_THREAD + 24}`);
+  assert.equal(comments[0].text, `n${N - 1}`, 'newest first');
+  assert.equal(comments.at(-1).text, `n${N - MAX_PER_THREAD}`, 'exactly the newest MAX_PER_THREAD');
   assert.ok(env.COMMENTS.gets <= MAX_PER_THREAD + 1, `gets: ${env.COMMENTS.gets}`);
   assert.equal((await req('/_review/api/comments', { method: 'POST', body: { thread: '/compete/', text: 'one more' } })).status, 409);
+});
+
+test('newest-first keys sort newest first', () => {
+  const a = newestFirst(Date.UTC(2026, 0, 1)), b = newestFirst(Date.UTC(2027, 0, 1));
+  assert.equal(a.length, 13); assert.equal(b.length, 13);
+  assert.ok(b < a);
 });

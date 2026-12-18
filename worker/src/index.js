@@ -10,7 +10,8 @@
 //   POST /_review/api/comments              <- { thread, text, xPercent?, yPercent?, layout? }
 //
 // Storage: KV namespace bound as COMMENTS. One key per comment:
-//   "c:<thread>:<createdAt>:<id>" -> JSON comment
+//   "c:<thread>:<newestFirst>:<id>" -> JSON comment
+// <newestFirst> is a reverse timestamp, so KV's alphabetical listing returns newest first.
 // Never one shared list per page: KV reads can be up to ~60 s stale, so read-modify-write
 // of a list silently loses comments saved close together (this happened, 2026-12-18).
 // Legacy keys "comments:<thread>" (a JSON array, first deploy only) are still read.
@@ -28,19 +29,14 @@ const THREAD_RE = /^\/(?:[a-z0-9-]{1,80}\/){0,6}$/;
 export const validThread = (t) => typeof t === 'string' && THREAD_RE.test(t);
 export const legacyKey = (t) => `comments:${t}`;
 export const commentPrefix = (t) => `c:${t}:`;  // thread ids never contain ":"
+const NEWEST_FIRST_BASE = 9_999_999_999_999; // ms; good until the year 2286
+export const newestFirst = (ms) => String(NEWEST_FIRST_BASE - ms).padStart(13, '0');
 
 async function listComments(kv, thread) {
-  const names = [];
-  let cursor;
-  do {
-    const page = await kv.list({ prefix: commentPrefix(thread), cursor });
-    names.push(...page.keys.map((k) => k.name));
-    cursor = page.list_complete ? undefined : page.cursor;
-  } while (cursor && names.length < MAX_PER_THREAD * 3);
-  // Keys sort by time, so this keeps the newest. Never more than MAX_PER_THREAD reads,
-  // however many keys rapid posting manages to create.
-  const newest = names.sort().slice(-MAX_PER_THREAD);
-  const items = (await Promise.all(newest.map((n) => kv.get(n, 'json')))).filter(Boolean);
+  // One listing call: keys list newest first, so this is always the newest MAX_PER_THREAD,
+  // and never more reads than that, however many keys rapid posting manages to create.
+  const page = await kv.list({ prefix: commentPrefix(thread), limit: MAX_PER_THREAD });
+  const items = (await Promise.all(page.keys.map((k) => kv.get(k.name, 'json')))).filter(Boolean);
   const legacy = (await kv.get(legacyKey(thread), 'json')) || [];
   const seen = new Set(items.map((c) => c.id));
   return [...items, ...legacy.filter((c) => !seen.has(c.id))]
@@ -147,7 +143,7 @@ export async function handle(request, env, fetchImpl = fetch) {
     const existing = await env.COMMENTS.list({ prefix: commentPrefix(body.thread), limit: MAX_PER_THREAD });
     if (existing.keys.length >= MAX_PER_THREAD) return json({ error: 'this page has too many comments' }, 409);
     const saved = { id: crypto.randomUUID(), ...comment, email, createdAt: new Date().toISOString() };
-    await env.COMMENTS.put(`${commentPrefix(body.thread)}${saved.createdAt}:${saved.id}`, JSON.stringify(saved));
+    await env.COMMENTS.put(`${commentPrefix(body.thread)}${newestFirst(Date.parse(saved.createdAt))}:${saved.id}`, JSON.stringify(saved));
     return json({ comment: saved }, 201);
   }
 
