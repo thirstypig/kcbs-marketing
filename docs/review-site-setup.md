@@ -15,12 +15,18 @@ paths below were correct on 2026-12-17 and may have moved since.
 |---|---|---|
 | Pages project `kcbs-review` | Workers & Pages | Production branch `main`. Created by the first workflow run. |
 | Deploy token | GitHub secret `CLOUDFLARE_API_TOKEN` | Account policy, Cloudflare Pages: Edit only. Expires after 1 year (Dec 2027): make a new one then. |
-| Login for previews | Access app "kcbs-review - Cloudflare Pages" | Covers `*.kcbs-review.pages.dev` (every per-deploy address). Created by **Settings → General → Preview access → Restrict previews**. |
-| Login for the site | Access app "KCBS review site" | Covers `marketing.thejudgetool.com` and `kcbs-review.pages.dev`. Session 24 hours. One-time PIN only. |
-| Who may sign in | Reusable Access policy "KCBS reviewers" | Allow, emails: jimmyc316@gmail.com, jimmychang316@gmail.com. Used by both apps. |
+| Login for previews | Access app "Review Site" (the one on `*.kcbs-review.pages.dev`) | Covers `*.kcbs-review.pages.dev` (every per-deploy address). Created by **Settings → General → Preview access → Restrict previews**. |
+| Login for the site | Access app "Review Site" (the one on `marketing.thejudgetool.com`) | Covers `marketing.thejudgetool.com` and `kcbs-review.pages.dev`. Session 24 hours. One-time PIN only. |
+| Who may sign in | Reusable Access policy "KCBS reviewers" | Allow, emails: jimmyc316@gmail.com, jimmychang316@gmail.com, and Patrick's address (added 2026-12-18). Used by both apps. |
 | Domain | Pages project → Custom domains | `marketing` is a **proxied** CNAME to `kcbs-review.pages.dev`. It must stay proxied (orange cloud), or the login is skipped. |
 
 Zero Trust team: `kcbs-review` (sign-in page at kcbs-review.cloudflareaccess.com).
+
+The sign-in page names no one (decided 2026-12-18): organization name and both app names are
+"Review Site", footer "Private preview. Access by invitation only.", no logo. Keep KCBS out of
+these names. The address `kcbs-review.cloudflareaccess.com` still shows in the browser; renaming
+the team means changing `ACCESS_TEAM_DOMAIN` in `worker/wrangler.toml` and redeploying the
+Worker at the same time, or comments stop working. Left as is until the repo moves to KCBS.
 
 ## Feedback tab and the kcbs-review Worker
 

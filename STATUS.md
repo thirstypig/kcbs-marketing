@@ -16,7 +16,7 @@ It is NOT the member portal (MemberLeap, mms.kcbs.us); it only links there, with
 
 - Astro 7.3.8 (pinned), static. Pages are imported from the designer's prototype (`scripts/import-prototype.mjs`).
 - Two builds: production (English pages and guides, leak guard) and review (drafts, translations, Feedback tab, noindex).
-- Staging: Cloudflare Pages `kcbs-review`, behind Cloudflare Access email code; deployed only by the manual "Deploy review site" workflow.
+- Staging: Cloudflare Pages `kcbs-review`, behind Cloudflare Access email code (sign-in page branded only "Review Site"); deployed only by the manual "Deploy review site" workflow.
 - Backend: `kcbs-review` Worker + KV for reviewer comments (review site only).
 - Production (planned): GitHub Pages on kcbs.us. Repo: github.com/thirstypig/kcbs-marketing (public), moving to a KCBS organization.
 
@@ -51,7 +51,7 @@ It is NOT the member portal (MemberLeap, mms.kcbs.us); it only links there, with
 
 ## Next phases (in order)
 
-1. Invite the collaborator; require 1 approval per PR.
+1. Collaborator (Patrick): staging login done 2026-12-18. Still to do: GitHub invite, then require 1 approval per PR, and update the collaborator and reviewer guides.
 2. KCBS permission for blog posts (plus writer and pitmaster sign-off for adapted ones).
 3. Pick an email provider.
 4. Repo transfer to KCBS, then board approval and launch on kcbs.us.
