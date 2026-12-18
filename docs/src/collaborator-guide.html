@@ -34,15 +34,14 @@
 <p>The staging site is a private preview of the next version of the site. It is where we, and later KCBS reviewers, look at changes before they go anywhere public.</p>
 <h3>Today</h3>
 <ul>
-  <li>It updates by itself about a minute after a pull request is merged into <code>main</code>.</li>
+  <li><strong>It has a login.</strong> Visitors enter their email address and receive a one-time code. Only invited addresses get in; no passwords. Ask Jimmy (or Claude) to add a reviewer.</li>
+  <li><strong>It does not update by itself.</strong> After a merge, start <em>Deploy review site</em> on GitHub (Actions tab → Deploy review site → Run workflow), or ask Claude to. About two minutes.</li>
+  <li>It shows draft blog posts that the public site never will.</li>
   <li>It tells search engines not to list it (a <code>noindex</code> tag on every page), so it doesn't compete with kcbs.us on Google.</li>
-  <li><strong>Anyone with the link can open it.</strong> There is no login yet, so don't share the link outside the team.</li>
 </ul>
 <h3>Being built now, in this order</h3>
 <table>
   <tr><th>Feature</th><th>What it means for you</th></tr>
-  <tr><td>Login <span class="soon">NEXT</span></td><td>The site moves to Cloudflare. Visitors enter their email address and receive a one-time code. Only invited addresses get in. No passwords.</td></tr>
-  <tr><td>Review mode <span class="soon">SOON</span></td><td>Staging shows things production never will: draft blog posts (with a red DRAFT banner) and the review tools below.</td></tr>
   <tr><td>Feedback tab <span class="soon">SOON</span></td><td>A purple tab on the right edge. Reviewers leave comments, or drop a pin on an exact spot of a page. Every comment carries the reviewer's email address.</td></tr>
   <tr><td>Review tab <span class="soon">SOON</span></td><td>A green tab showing each page's status (draft, in review, approved). Named approvers can approve a page. Nothing is published without a recorded approval.</td></tr>
   <tr><td>Questions page <span class="soon">SOON</span></td><td>Open questions for KCBS, answered by multiple choice. Wording on pages that still needs confirming is highlighted.</td></tr>
@@ -163,7 +162,7 @@ npm run dev:review     # the review version, with draft blog posts</pre>
   <tr><td>The pull request says "This branch is out-of-date"</td><td>"Update PR N with main." This is safe when there are no conflicts.</td></tr>
   <tr><td>The <em>Build check</em> failed on a pull request</td><td>"Why did the build check fail on PR N? Fix it." The usual causes are a typo in a guide's settings at the top of the file, or an unknown related-guide name.</td></tr>
   <tr><td>"Permission denied" when pushing</td><td>The invitation hasn't been accepted (step 1), or you're not signed in (<code>gh auth status</code>).</td></tr>
-  <tr><td>Staging didn't change after a merge</td><td>Look at the <em>Actions</em> tab on GitHub. The "Deploy" run shows whether it failed and why.</td></tr>
+  <tr><td>Staging didn't change after a merge</td><td>Merging doesn't update staging. Run <em>Deploy review site</em> (GitHub → Actions). If it was run, its page there shows whether it failed and why.</td></tr>
   <tr><td>Something wrong was merged</td><td>"Open a pull request that reverts PR N." Never rewrite <code>main</code>.</td></tr>
 </table>
 
@@ -184,11 +183,11 @@ npm run dev:review     # the review version, with draft blog posts</pre>
 <h2>8. Words you'll see</h2>
 <table>
   <tr><td><strong>Repository (repo)</strong></td><td>The project's folder of files plus its full history, kept on GitHub.</td></tr>
-  <tr><td><strong>main</strong></td><td>The official version. Whatever is on <code>main</code> is on staging.</td></tr>
+  <tr><td><strong>main</strong></td><td>The official version. Staging shows <code>main</code> as of the last <em>Deploy review site</em> run.</td></tr>
   <tr><td><strong>Branch</strong></td><td>Your private copy for one task, so your work-in-progress doesn't disturb <code>main</code>.</td></tr>
   <tr><td><strong>Commit / push</strong></td><td>Save a snapshot of your changes / send your snapshots up to GitHub.</td></tr>
   <tr><td><strong>Pull request (PR)</strong></td><td>A request to bring a branch into <code>main</code>. It's where review happens.</td></tr>
-  <tr><td><strong>Merge</strong></td><td>Bring a reviewed pull request into <code>main</code>. This updates staging.</td></tr>
+  <tr><td><strong>Merge</strong></td><td>Bring a reviewed pull request into <code>main</code>. Then run <em>Deploy review site</em> to update staging.</td></tr>
   <tr><td><strong>Conflict</strong></td><td>Both of you changed the same lines. A person must decide how to combine them.</td></tr>
   <tr><td><strong>Staging / production</strong></td><td>The private preview site / the real public site.</td></tr>
 </table>
