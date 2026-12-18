@@ -11,9 +11,9 @@ routes = [{ pattern = "marketing.thejudgetool.com/_review/api/*", zone_name = "t
 
 [[kv_namespaces]]
 binding = "COMMENTS"
-id = "TO_BE_FILLED_AT_FIRST_DEPLOY"
+id = "3c7d5240d569499387fd2cdbc1eab671"
 
 [vars]
 ACCESS_TEAM_DOMAIN = "kcbs-review.cloudflareaccess.com"
-ACCESS_AUD = "TO_BE_FILLED_AT_FIRST_DEPLOY"
+ACCESS_AUD = "8abe2ca75966939816f0ac7270ffcd006747081e658e1b704d76edf3be2fb2e8"
 SITE_ORIGIN = "https://marketing.thejudgetool.com"
