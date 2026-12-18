@@ -245,3 +245,20 @@ test('status: newest first, one key per entry, separate from comments', async ()
   assert.ok([...env.COMMENTS.m.keys()].every((k) => k.startsWith('s:/judge/:')));
   assert.deepEqual((await (await req('/_review/api/comments?thread=/judge/')).json()).comments, []);
 });
+
+test('status: a flood of ready clicks can neither bury nor block an approval', async () => {
+  const tok = await approverTok();
+  await req('/_review/api/status', { method: 'POST', body: { thread: '/judge/', action: 'approve', version: V }, tok });
+  for (let i = 0; i < MAX_PER_THREAD; i++) {
+    const ms = Date.UTC(2027, 0, 1, 0, 0, 0, i);
+    env.COMMENTS.m.set(`s:/judge/:${newestFirst(ms)}:r${i}`, JSON.stringify({ id: `r${i}`, thread: '/judge/', action: 'ready', email: 'x@y.z', createdAt: new Date(ms).toISOString() }));
+  }
+  assert.equal((await req('/_review/api/status', { method: 'POST', body: { thread: '/judge/', action: 'ready' } })).status, 409);
+  let { entries } = await (await req('/_review/api/status?thread=/judge/')).json();
+  assert.ok(entries.some((e) => e.action === 'approve'), 'approval still listed');
+  const r = await req('/_review/api/status', { method: 'POST', body: { thread: '/judge/', action: 'approve', version: V }, tok });
+  assert.equal(r.status, 201, 'approver not blocked by the cap');
+  ({ entries } = await (await req('/_review/api/status?thread=/judge/')).json());
+  assert.equal(entries.filter((e) => e.action === 'approve').length, 2);
+  assert.ok(entries[0].createdAt >= entries[1].createdAt, 'still newest first');
+});

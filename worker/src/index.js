@@ -15,7 +15,10 @@
 //
 // Storage: KV namespace bound as COMMENTS. One key per comment:
 //   "c:<thread>:<newestFirst>:<id>" -> JSON comment
-//   "s:<thread>:<newestFirst>:<id>" -> JSON status entry (same append-only pattern)
+//   "s:<thread>:<newestFirst>:<id>" -> JSON status entry: ready / changes (same append-only pattern)
+//   "a:<thread>:<newestFirst>:<id>" -> JSON approval. Kept apart, and outside the per-page cap,
+//        so a flood of ready/changes clicks can neither push an approval out of the list nor
+//        stop an approver from approving. Only named approvers can write here.
 // <newestFirst> is a reverse timestamp, so KV's alphabetical listing returns newest first.
 // Never one shared list per page: KV reads can be up to ~60 s stale, so read-modify-write
 // of a list silently loses comments saved close together (this happened, 2026-12-18).
@@ -36,6 +39,7 @@ export const validThread = (t) => typeof t === 'string' && THREAD_RE.test(t);
 export const legacyKey = (t) => `comments:${t}`;
 export const commentPrefix = (t) => `c:${t}:`;  // thread ids never contain ":"
 export const statusPrefix = (t) => `s:${t}:`;
+export const approvalPrefix = (t) => `a:${t}:`;
 export const ACTIONS = ['ready', 'changes', 'approve'];
 const VERSION_RE = /^[0-9a-f]{16}$/;
 
@@ -194,18 +198,25 @@ async function handleStatus(request, env, url, email) {
   if (request.method === 'GET') {
     const thread = url.searchParams.get('thread');
     if (!validThread(thread)) return json({ error: 'bad thread' }, 400);
-    return json({ entries: await listNewest(env.COMMENTS, statusPrefix(thread)) });
+    const [marks, approvals] = await Promise.all([
+      listNewest(env.COMMENTS, statusPrefix(thread)), listNewest(env.COMMENTS, approvalPrefix(thread))]);
+    const entries = [...marks, ...approvals].sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0));
+    return json({ entries });
   }
   if (request.method === 'POST') {
     const { body, refusal } = await readPost(request, env);
     if (refusal) return refusal;
     const { entry, error } = validateStatus(body);
     if (error) return json({ error }, 400);
-    if (entry.action === 'approve' && !isApprover(email, env)) return json({ error: 'only named approvers can approve' }, 403);
-    const existing = await env.COMMENTS.list({ prefix: statusPrefix(entry.thread), limit: MAX_PER_THREAD });
-    if (existing.keys.length >= MAX_PER_THREAD) return json({ error: 'this page has too many status entries' }, 409);
+    const approve = entry.action === 'approve';
+    if (approve && !isApprover(email, env)) return json({ error: 'only named approvers can approve' }, 403);
+    const prefix = (approve ? approvalPrefix : statusPrefix)(entry.thread);
+    if (!approve) {
+      const existing = await env.COMMENTS.list({ prefix, limit: MAX_PER_THREAD });
+      if (existing.keys.length >= MAX_PER_THREAD) return json({ error: 'this page has too many status entries' }, 409);
+    }
     const saved = { id: crypto.randomUUID(), ...entry, email, createdAt: new Date().toISOString() };
-    await env.COMMENTS.put(`${statusPrefix(entry.thread)}${newestFirst(Date.parse(saved.createdAt))}:${saved.id}`, JSON.stringify(saved));
+    await env.COMMENTS.put(`${prefix}${newestFirst(Date.parse(saved.createdAt))}:${saved.id}`, JSON.stringify(saved));
     return json({ entry: saved }, 201);
   }
   return json({ error: 'method not allowed' }, 405);
