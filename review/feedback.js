@@ -23,6 +23,7 @@
   let comments = [];
   let state = 'loading'; // loading | ready | unavailable
   let placing = false;
+  let questions = []; // questions for reviewers on this page, from /_review/questions.json
 
   const el = (tag, props = {}, ...kids) => {
     const n = document.createElement(tag);
@@ -54,7 +55,8 @@
     el('label', { for: 'kfb-text', text: 'Comment on this page' }), textarea,
     el('div', { class: 'kfb-row' }, addBtn, pinBtn), formMsg);
   const closeBtn = el('button', { type: 'button', class: 'kfb-close', 'aria-label': 'Close feedback', text: '×' });
-  panel.append(el('div', { class: 'kfb-head' }, el('span', { class: 'kfb-title', text: 'Feedback' }), closeBtn), status, form, list);
+  const qBox = el('section', { class: 'kfb-qs', 'aria-label': 'Questions for you', hidden: '' });
+  panel.append(el('div', { class: 'kfb-head' }, el('span', { class: 'kfb-title', text: 'Feedback' }), closeBtn), status, qBox, form, list);
 
   const layer = el('div', { class: 'kfb-layer', 'aria-hidden': 'false' });
   const hint = el('div', { class: 'kfb-hint', role: 'status', hidden: '' });
@@ -65,7 +67,8 @@
   const pins = () => comments.filter((c) => typeof c.xPercent === 'number');
 
   function render() {
-    tab.textContent = state === 'ready' ? `Feedback (${comments.length})` : 'Feedback';
+    const qs = questions.length ? ` · ${questions.length} question${questions.length > 1 ? 's' : ''}` : '';
+    tab.textContent = (state === 'ready' ? `Feedback (${comments.length})` : 'Feedback') + qs;
     const open = !panel.hidden;
     tab.setAttribute('aria-expanded', String(open));
     list.replaceChildren();
@@ -148,6 +151,37 @@
     comments = [data.comment, ...comments];
     render();
     return data.comment;
+  }
+
+  // ---- Questions for reviewers --------------------------------------------------------
+  // Answers are ordinary comments that start with "Q<n>: ", so they need nothing new in the Worker.
+  function renderQuestions() {
+    qBox.replaceChildren();
+    qBox.hidden = !questions.length;
+    if (!questions.length) return;
+    qBox.append(el('p', { class: 'kfb-qs-title', text: 'Questions for you' }));
+    const ol = el('ol', { class: 'kfb-qlist' });
+    questions.forEach((q, i) => {
+      const answer = el('button', { type: 'button', class: 'kfb-btn kfb-qbtn', text: `Answer Q${i + 1}` });
+      answer.addEventListener('click', () => {
+        textarea.value = `Q${i + 1}: `;
+        textarea.focus();
+        textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+      });
+      ol.append(el('li', { class: 'kfb-q' }, el('p', { class: 'kfb-qtext', text: q }), answer));
+    });
+    qBox.append(ol);
+  }
+  async function loadQuestions() {
+    try {
+      const r = await fetch('/_review/questions.json', { headers: { accept: 'application/json' } });
+      if (!r.ok) return;
+      const all = await r.json();
+      const qs = all && Array.isArray(all[thread]) ? all[thread] : [];
+      questions = qs.filter((q) => typeof q === 'string' && q.trim());
+    } catch { questions = []; }
+    renderQuestions();
+    render();
   }
 
   // ---- Panel -------------------------------------------------------------------------
@@ -244,4 +278,5 @@
   panel.hidden = !startOpen;
   render();
   load();
+  loadQuestions();
 })();

@@ -18,7 +18,7 @@ export function checkReviewDist(dir) {
   if (!/^Disallow: \/$/m.test(readFileSync(`${dir}/robots.txt`, 'utf8'))) problems.push('robots.txt: does not block crawlers');
   const headers = existsSync(`${dir}/_headers`) ? readFileSync(`${dir}/_headers`, 'utf8') : '';
   if (!/X-Robots-Tag: noindex, nofollow/.test(headers)) problems.push('_headers: missing X-Robots-Tag noindex header for Cloudflare Pages');
-  for (const t of ['_review/feedback.js', '_review/feedback.css'])
+  for (const t of ['_review/feedback.js', '_review/feedback.css', '_review/questions.json'])
     if (!existsSync(`${dir}/${t}`)) problems.push(`${t}: review tool missing from the review build`);
   return { pages, problems };
 }

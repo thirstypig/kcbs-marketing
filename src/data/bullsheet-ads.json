@@ -1,0 +1,233 @@
+[
+ {
+  "name": "Ole Hickory Pits",
+  "kind": "Smoker manufacturer",
+  "note": "Sweepstakes for an Ole Hickory CTO smoker; all funds go to the KCBS Foundation scholarship fund. Also small banners in page footers (September pp. 3–6, October pp. 3, 4, 27, 28).",
+  "placements": [
+   {
+    "issue": "2026-09",
+    "issueLabel": "September 2026",
+    "page": 11,
+    "size": "Full page",
+    "image": "ole-hickory-pits-1.jpg"
+   },
+   {
+    "issue": "2026-10",
+    "issueLabel": "October 2026",
+    "page": 8,
+    "size": "Full page",
+    "image": "ole-hickory-pits-2.jpg"
+   }
+  ]
+ },
+ {
+  "name": "US Soy",
+  "kind": "Farm commodity sponsor",
+  "note": "U.S. Soy Combine Award events at five KCBS contests.",
+  "placements": [
+   {
+    "issue": "2026-09",
+    "issueLabel": "September 2026",
+    "page": 35,
+    "size": "Part page",
+    "image": "us-soy-1.jpg"
+   },
+   {
+    "issue": "2026-10",
+    "issueLabel": "October 2026",
+    "page": 13,
+    "size": "Part page",
+    "image": "us-soy-2.jpg"
+   }
+  ]
+ },
+ {
+  "name": "King Ranch BBQ Competition",
+  "kind": "Contest organizer · Kingsville, TX",
+  "note": "Ranch Hand Weekend contest, $35,000 prize pool.",
+  "placements": [
+   {
+    "issue": "2026-09",
+    "issueLabel": "September 2026",
+    "page": 27,
+    "size": "Full page",
+    "image": "king-ranch-bbq-competition-1.jpg"
+   },
+   {
+    "issue": "2026-10",
+    "issueLabel": "October 2026",
+    "page": 18,
+    "size": "Full page",
+    "image": "king-ranch-bbq-competition-2.jpg"
+   },
+   {
+    "issue": "2026-11",
+    "issueLabel": "November 2026",
+    "page": 24,
+    "size": "Full page",
+    "image": "king-ranch-bbq-competition-3.jpg"
+   }
+  ]
+ },
+ {
+  "name": "All-American Smoke-Off",
+  "kind": "Contest organizer · Sunland Park, NM",
+  "note": "KCBS & Octoberfest at Sunland Park Racetrack & Casino.",
+  "placements": [
+   {
+    "issue": "2026-09",
+    "issueLabel": "September 2026",
+    "page": 7,
+    "size": "Part page",
+    "image": "all-american-smoke-off-1.jpg"
+   },
+   {
+    "issue": "2026-10",
+    "issueLabel": "October 2026",
+    "page": 5,
+    "size": "Part page",
+    "image": "all-american-smoke-off-2.jpg"
+   }
+  ]
+ },
+ {
+  "name": "Big O BBQ Bash",
+  "kind": "Contest organizer · Townsend, TN",
+  "note": "September 25–26, Greater Smokies Event Center.",
+  "placements": [
+   {
+    "issue": "2026-09",
+    "issueLabel": "September 2026",
+    "page": 7,
+    "size": "Part page",
+    "image": "big-o-bbq-bash-1.jpg"
+   }
+  ]
+ },
+ {
+  "name": "Meat Inferno",
+  "kind": "Contest organizer · Edgerton, KS",
+  "note": "September 11–12, $10,000 purse.",
+  "placements": [
+   {
+    "issue": "2026-09",
+    "issueLabel": "September 2026",
+    "page": 12,
+    "size": "Part page",
+    "image": "meat-inferno-1.jpg"
+   }
+  ]
+ },
+ {
+  "name": "Jesse James Barbecue Cook-Out",
+  "kind": "Contest organizer · Kearney, MO",
+  "note": "Show-Me State Championship, September 18–19.",
+  "placements": [
+   {
+    "issue": "2026-09",
+    "issueLabel": "September 2026",
+    "page": 30,
+    "size": "Part page",
+    "image": "jesse-james-barbecue-cook-out-1.jpg"
+   }
+  ]
+ },
+ {
+  "name": "Cherokee Strip Cook-Off",
+  "kind": "Contest organizer · Oklahoma",
+  "note": "40th annual, September 18–19.",
+  "placements": [
+   {
+    "issue": "2026-09",
+    "issueLabel": "September 2026",
+    "page": 35,
+    "size": "Part page",
+    "image": "cherokee-strip-cook-off-1.jpg"
+   }
+  ]
+ },
+ {
+  "name": "Cedar Fest BBQ Competition",
+  "kind": "Contest organizer · Cedar Park, TX",
+  "note": "April 10–11, run by the Cedar Park Chamber of Commerce.",
+  "placements": [
+   {
+    "issue": "2026-03",
+    "issueLabel": "March 2026",
+    "page": 13,
+    "size": "Full page",
+    "image": "cedar-fest-bbq-competition-1.jpg"
+   }
+  ]
+ },
+ {
+  "name": "Downtown BBQ Showdown",
+  "kind": "Contest organizer · Lake City, FL",
+  "note": "Alligator Town, April 17–18.",
+  "placements": [
+   {
+    "issue": "2026-03",
+    "issueLabel": "March 2026",
+    "page": 16,
+    "size": "Full page",
+    "image": "downtown-bbq-showdown-1.jpg"
+   }
+  ]
+ },
+ {
+  "name": "Bear-B-Q",
+  "kind": "Contest organizer · New Bern, NC",
+  "note": "May 1–2, $16,000 prize money.",
+  "placements": [
+   {
+    "issue": "2026-03",
+    "issueLabel": "March 2026",
+    "page": 17,
+    "size": "Part page",
+    "image": "bear-b-q-1.jpg"
+   }
+  ]
+ },
+ {
+  "name": "Smoke on the Plains",
+  "kind": "Contest organizer · Derby, KS",
+  "note": "Derby BBQ & Music Fest, June 12–13, $20,000 cash awards.",
+  "placements": [
+   {
+    "issue": "2026-03",
+    "issueLabel": "March 2026",
+    "page": 25,
+    "size": "Full page",
+    "image": "smoke-on-the-plains-1.jpg"
+   }
+  ]
+ },
+ {
+  "name": "Torry Island BBQ Showdown",
+  "kind": "Contest organizer · Florida",
+  "note": "March 21, over $20,000 in prizes.",
+  "placements": [
+   {
+    "issue": "2026-03",
+    "issueLabel": "March 2026",
+    "page": 27,
+    "size": "Full page",
+    "image": "torry-island-bbq-showdown-1.jpg"
+   }
+  ]
+ },
+ {
+  "name": "Singing River Smoke-O-Rama",
+  "kind": "Contest organizer · Athens, AL",
+  "note": "BBQ festival, March 27–28.",
+  "placements": [
+   {
+    "issue": "2026-03",
+    "issueLabel": "March 2026",
+    "page": 6,
+    "size": "Part page",
+    "image": "singing-river-smoke-o-rama-1.jpg"
+   }
+  ]
+ }
+]

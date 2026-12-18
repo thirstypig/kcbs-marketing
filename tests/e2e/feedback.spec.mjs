@@ -131,3 +131,40 @@ test('on a phone the panel steps aside while placing a pin, then returns', async
   await expect(panel).toBeVisible();
   expect(posts[0]).toMatchObject({ text: 'Phone pin', layout: 'phone' });
 });
+
+test('questions for the page appear in the panel, and Answer starts a "Q<n>: " comment', async ({ page }) => {
+  const posts = await mockWorker(page);
+  await page.goto('/advertisers/');
+  const tab = page.getByRole('button', { name: 'Feedback (0) · 5 questions' });
+  await expect(tab).toBeVisible();
+  await tab.click();
+  const qs = page.getByRole('region', { name: 'Questions for you' });
+  await expect(qs.getByRole('listitem')).toHaveCount(5);
+  await qs.getByRole('button', { name: 'Answer Q2' }).click();
+  const box = page.getByLabel('Comment on this page');
+  await expect(box).toHaveValue('Q2: ');
+  await box.pressSequentially('Home page and contest calendar');
+  await page.getByRole('button', { name: 'Add comment' }).click();
+  await expect.poll(() => posts.length).toBe(1);
+  expect(posts[0]).toEqual({ thread: '/advertisers/', text: 'Q2: Home page and contest calendar' });
+});
+
+test('pages without questions show no questions box', async ({ page }) => {
+  await mockWorker(page);
+  await page.goto('/compete/');
+  await page.getByRole('button', { name: 'Feedback (0)' }).click();
+  await expect(page.getByRole('region', { name: 'Questions for you' })).toBeHidden();
+});
+
+test('advertisers page lists every advertiser with its ad images', async ({ page }) => {
+  await mockWorker(page);
+  await page.goto('/advertisers/');
+  await expect(page.getByRole('heading', { level: 1, name: 'Advertisers in the Bullsheet' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 3 })).toHaveCount(14);
+  const imgs = page.locator('img[src^="/_review/ad-images/"]');
+  await expect(imgs).toHaveCount(19);
+  for (const img of await imgs.all()) {
+    await img.scrollIntoViewIfNeeded();
+    await expect.poll(() => img.evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
+  }
+});
