@@ -32,11 +32,21 @@ const blog = defineCollection({
     title: z.string().min(1),
     description: z.string().min(1),                 // card text + meta description
     author: z.string().min(1),                      // byline as printed
-    category: z.enum(['feature', 'science', 'column', 'recipe', 'announcement']),
+    category: z.enum(['feature', 'science', 'column', 'recipe', 'announcement', 'howto', 'history']),
     issue: z.string().regex(/^\d{4}-\d{2}$/),       // Bullsheet issue, e.g. 2026-11
     pages: z.string().optional(),                   // source pages in the PDF, for checking
     // Who at KCBS approved public use, and when. Required for anything in src/content/blog/.
     permission: z.string().nullable().default(null),
+    // Adapted articles (rewritten from one or more Bullsheet pieces, e.g. Kent Hayes's pilot)
+    // instead of a story in the writer's own words (Jimmy's decision, 2026-12-18). They are
+    // labeled as adapted, credit their sources, and need two more sign-offs before production.
+    adapted: z.object({
+      by: z.string().min(1),                          // who adapted it
+      sources: z.array(z.string().min(1)).min(1),     // Bullsheet citations: writer, title, edition, page
+      writerApproval: z.string().nullable().default(null),   // original writer(s) OK'd the adaptation
+      pitmasterReview: z.string().nullable().default(null),  // a KCBS pitmaster checked the cooking advice
+      notes: z.record(z.string(), z.string()).default({}),   // editorial notes, review site only
+    }).optional(),
   }),
 });
 
