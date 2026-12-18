@@ -18,7 +18,7 @@
 
 export const API = '/_review/api';
 export const MAX_TEXT = 2000;
-export const MAX_PER_THREAD = 500;
+export const MAX_PER_THREAD = 200; // soft cap: KV listing can lag, so reads are capped too
 export const LAYOUTS = ['desktop', 'phone'];
 
 // A thread is a site path: lowercase letters, digits and hyphens, slash-separated,
@@ -36,8 +36,11 @@ async function listComments(kv, thread) {
     const page = await kv.list({ prefix: commentPrefix(thread), cursor });
     names.push(...page.keys.map((k) => k.name));
     cursor = page.list_complete ? undefined : page.cursor;
-  } while (cursor && names.length < MAX_PER_THREAD + 1000);
-  const items = (await Promise.all(names.map((n) => kv.get(n, 'json')))).filter(Boolean);
+  } while (cursor && names.length < MAX_PER_THREAD * 3);
+  // Keys sort by time, so this keeps the newest. Never more than MAX_PER_THREAD reads,
+  // however many keys rapid posting manages to create.
+  const newest = names.sort().slice(-MAX_PER_THREAD);
+  const items = (await Promise.all(newest.map((n) => kv.get(n, 'json')))).filter(Boolean);
   const legacy = (await kv.get(legacyKey(thread), 'json')) || [];
   const seen = new Set(items.map((c) => c.id));
   return [...items, ...legacy.filter((c) => !seen.has(c.id))]
@@ -141,7 +144,7 @@ export async function handle(request, env, fetchImpl = fetch) {
     try { body = JSON.parse(raw); } catch { return json({ error: 'bad JSON' }, 400); }
     const { comment, error } = validateComment(body);
     if (error) return json({ error }, 400);
-    const existing = await env.COMMENTS.list({ prefix: commentPrefix(body.thread), limit: 1000 });
+    const existing = await env.COMMENTS.list({ prefix: commentPrefix(body.thread), limit: MAX_PER_THREAD });
     if (existing.keys.length >= MAX_PER_THREAD) return json({ error: 'this page has too many comments' }, 409);
     const saved = { id: crypto.randomUUID(), ...comment, email, createdAt: new Date().toISOString() };
     await env.COMMENTS.put(`${commentPrefix(body.thread)}${saved.createdAt}:${saved.id}`, JSON.stringify(saved));

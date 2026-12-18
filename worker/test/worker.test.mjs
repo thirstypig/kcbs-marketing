@@ -3,7 +3,7 @@
 //   node --test worker/test
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { handle, validThread, validateComment, verifyAccess, _resetCertCache, MAX_TEXT, legacyKey } from '../src/index.js';
+import { handle, validThread, validateComment, verifyAccess, _resetCertCache, MAX_TEXT, MAX_PER_THREAD, legacyKey } from '../src/index.js';
 
 const ORIGIN = 'https://marketing.thejudgetool.com';
 const TEAM = 'kcbs-review.cloudflareaccess.com';
@@ -37,13 +37,15 @@ function kv({ stale = false } = {}) {
   const parse = (v, t) => (v == null ? null : t === 'json' ? JSON.parse(v) : v);
   return {
     m,
-    get: async (k, t) => {
+    get: async function (k, t) {
+      this.gets++;
       if (!stale) return parse(m.get(k), t);
       if (!cached.has(k)) cached.set(k, m.get(k));
       return parse(cached.get(k), t);
     },
     put: async (k, v) => { m.set(k, v); },
-    list: async ({ prefix = '' } = {}) => ({ keys: [...m.keys()].filter((k) => k.startsWith(prefix)).sort().map((name) => ({ name })), list_complete: true }),
+    gets: 0,
+    list: async ({ prefix = '', limit = 1000 } = {}) => ({ keys: [...m.keys()].filter((k) => k.startsWith(prefix)).sort().slice(0, limit).map((name) => ({ name })), list_complete: true }),
   };
 }
 let env;
@@ -146,4 +148,17 @@ test('comments saved by the first version (one list per page) are still shown', 
   await req('/_review/api/comments', { method: 'POST', body: { thread: '/compete/', text: 'new' } });
   const { comments } = await (await req('/_review/api/comments?thread=/compete/')).json();
   assert.deepEqual(comments.map((c) => c.text), ['new', 'old pin']);
+});
+
+test('reads are capped: an over-full page loads only the newest comments', async () => {
+  for (let i = 0; i < MAX_PER_THREAD + 25; i++) {
+    const at = new Date(Date.UTC(2026, 11, 18, 0, 0, i)).toISOString();
+    env.COMMENTS.m.set(`c:/compete/:${at}:id${i}`, JSON.stringify({ id: `id${i}`, text: `n${i}`, email: 'a@b.c', createdAt: at }));
+  }
+  env.COMMENTS.gets = 0;
+  const { comments } = await (await req('/_review/api/comments?thread=/compete/')).json();
+  assert.equal(comments.length, MAX_PER_THREAD);
+  assert.equal(comments[0].text, `n${MAX_PER_THREAD + 24}`);
+  assert.ok(env.COMMENTS.gets <= MAX_PER_THREAD + 1, `gets: ${env.COMMENTS.gets}`);
+  assert.equal((await req('/_review/api/comments', { method: 'POST', body: { thread: '/compete/', text: 'one more' } })).status, 409);
 });

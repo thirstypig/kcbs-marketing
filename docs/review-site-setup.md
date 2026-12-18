@@ -42,8 +42,9 @@ Comments are stored by the Worker `kcbs-review` (source `worker/src/index.js`, s
   the person approves that deploy**. It is not part of "Deploy review site".
 - Tests never touch it: `npm test` (Worker, in-memory KV, made-up keys) and
   `npm run test:e2e` (browser tests with the Worker mocked). Both run on every pull request.
-- Known limit: two comments saved on the same page at the same instant could overwrite one
-  another (KV has no locking). Fine for a handful of reviewers.
+- Storage: one KV key per comment, never rewritten (KV reads can be ~60 s stale; a shared
+  list per page lost a comment in the first live test). Up to 200 comments per page; a page
+  shows its newest 200.
 
 ## Deploying
 
