@@ -17,7 +17,7 @@ paths below were correct on 2026-12-17 and may have moved since.
 | Deploy token | GitHub secret `CLOUDFLARE_API_TOKEN` | Account policy, Cloudflare Pages: Edit only. Expires after 1 year (Dec 2027): make a new one then. |
 | Login for previews | Access app "Review Site" (the one on `*.kcbs-review.pages.dev`) | Covers `*.kcbs-review.pages.dev` (every per-deploy address). Created by **Settings → General → Preview access → Restrict previews**. |
 | Login for the site | Access app "Review Site" (the one on `marketing.thejudgetool.com`) | Covers `marketing.thejudgetool.com` and `kcbs-review.pages.dev`. Session 24 hours. One-time PIN only. |
-| Who may sign in | Reusable Access policy "KCBS reviewers" | Allow, emails: jimmyc316@gmail.com, jimmychang316@gmail.com, and Patrick's address (added 2026-12-18). Used by both apps. |
+| Who may sign in | Reusable Access policy "KCBS reviewers" | Allow, emails: jimmychang316@gmail.com (Jimmy's only reviewer address; jimmyc316 removed 2026-12-18) and Patrick's address (added 2026-12-18). Used by both apps. |
 | Domain | Pages project → Custom domains | `marketing` is a **proxied** CNAME to `kcbs-review.pages.dev`. It must stay proxied (orange cloud), or the login is skipped. |
 
 Zero Trust team: `kcbs-review` (sign-in page at kcbs-review.cloudflareaccess.com).
