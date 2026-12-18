@@ -11,7 +11,7 @@
     "dev": "astro dev",
     "dev:review": "SITE_MODE=review astro dev",
     "build": "astro build && node scripts/check-production-dist.mjs dist",
-    "build:review": "SITE_MODE=review astro build && node scripts/check-review-dist.mjs dist",
+    "build:review": "SITE_MODE=review astro build && node scripts/write-review-headers.mjs dist && node scripts/check-review-dist.mjs dist",
     "compare:production": "bash scripts/compare-production.sh",
     "docs:pdf": "bash scripts/build-docs-pdf.sh",
     "preview": "astro preview",
