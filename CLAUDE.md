@@ -80,6 +80,9 @@ Rules for every session (Claude included):
 | `src/components/` | Nav, Footer, guide card, guides hero, email signup band. |
 | `src/styles/global.css` | All styles, carried over from the design prototype. |
 | `public/images/` | Photos (resized to max 1600 px) and the logo. |
+| `review/` | Review-site tools (Feedback tab). Copied to `dist/_review/` by the review build only. |
+| `worker/` | `kcbs-review` Worker: comments and pins (KV). Deployed by Claude via the Cloudflare MCP, after asking. |
+| `tests/e2e/` | Playwright tests for the review tools (Worker mocked). |
 
 ## Adding a guide
 
@@ -99,6 +102,8 @@ One codebase, two builds. `SITE_MODE=review` turns the review features on.
 | `npm run build:review` | review site: drafts, review tools, noindex, robots blocks all | `scripts/check-review-dist.mjs` fails on any page missing `noindex, nofollow` |
 | `npm run dev:review` | local review preview | — |
 | `npm run compare:production` | builds `main` and this branch | fails unless production output is identical |
+| `npm test` | kcbs-review Worker unit tests | in-memory KV, fake Access keys; never the real Worker |
+| `npm run test:e2e` | browser tests of the review tools | review build served locally, Worker mocked |
 
 - Review-only code checks `REVIEW` from `src/lib/site-mode.ts`. Production must never contain
   `data-site-mode="review"`, `/_review/`, draft banners, `data-review` or `PROPOSAL`.

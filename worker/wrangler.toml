@@ -1,0 +1,19 @@
+# kcbs-review Worker: comments and pins for the review site (source: worker/src/index.js).
+# Deployed by Claude through the Cloudflare MCP after the person approves; see
+# docs/review-site-setup.md. These values are identifiers, not secrets.
+name = "kcbs-review"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+preview_urls = false
+
+routes = [{ pattern = "marketing.thejudgetool.com/_review/api/*", zone_name = "thejudgetool.com" }]
+
+[[kv_namespaces]]
+binding = "COMMENTS"
+id = "TO_BE_FILLED_AT_FIRST_DEPLOY"
+
+[vars]
+ACCESS_TEAM_DOMAIN = "kcbs-review.cloudflareaccess.com"
+ACCESS_AUD = "TO_BE_FILLED_AT_FIRST_DEPLOY"
+SITE_ORIGIN = "https://marketing.thejudgetool.com"

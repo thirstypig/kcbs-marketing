@@ -22,6 +22,29 @@ paths below were correct on 2026-12-17 and may have moved since.
 
 Zero Trust team: `kcbs-review` (sign-in page at kcbs-review.cloudflareaccess.com).
 
+## Feedback tab and the kcbs-review Worker
+
+The purple **Feedback** tab (right edge, mid-height) lets signed-in reviewers comment on a
+page or pin a comment to a spot. Code: `review/feedback.js` and `review/feedback.css`, copied
+into `dist/_review/` by the review build only (the production leak guard fails on them).
+
+Comments are stored by the Worker `kcbs-review` (source `worker/src/index.js`, settings
+`worker/wrangler.toml`) in the KV namespace bound as `COMMENTS`, one list per page path.
+
+- It runs only at `marketing.thejudgetool.com/_review/api/*`, behind the same login. On
+  `kcbs-review.pages.dev` and on your own computer the tab says comments work only on
+  marketing.thejudgetool.com.
+- It checks the Cloudflare Access login token itself (signature, audience, issuer, expiry)
+  and takes the author's email from it. The browser can't choose who a comment is from.
+- Pins remember whether they were placed on desktop or phone and show only on that kind of
+  screen. The comment list shows everything.
+- Deploying it: Claude uploads `worker/src/index.js` through the Cloudflare MCP, **only after
+  the person approves that deploy**. It is not part of "Deploy review site".
+- Tests never touch it: `npm test` (Worker, in-memory KV, made-up keys) and
+  `npm run test:e2e` (browser tests with the Worker mocked). Both run on every pull request.
+- Known limit: two comments saved on the same page at the same instant could overwrite one
+  another (KV has no locking). Fine for a handful of reviewers.
+
 ## Deploying
 
 Merging a pull request does **not** change the review site. To publish what's on `main`:

@@ -1,0 +1,119 @@
+// Unit tests for the kcbs-review Worker. Never touch the real Worker or KV:
+// KV is an in-memory Map and Access's signing keys are made up here.
+//   node --test worker/test
+import { test, beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
+import { handle, validThread, validateComment, verifyAccess, _resetCertCache, MAX_TEXT } from '../src/index.js';
+
+const ORIGIN = 'https://marketing.thejudgetool.com';
+const TEAM = 'kcbs-review.cloudflareaccess.com';
+const AUD = 'test-aud-123';
+
+const { publicKey, privateKey } = await crypto.subtle.generateKey(
+  { name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
+  true, ['sign', 'verify'],
+);
+const jwk = { ...(await crypto.subtle.exportKey('jwk', publicKey)), kid: 'k1' };
+const fakeFetch = async (url) => {
+  assert.equal(url, `https://${TEAM}/cdn-cgi/access/certs`);
+  return new Response(JSON.stringify({ keys: [jwk] }));
+};
+
+const b64url = (buf) => Buffer.from(buf).toString('base64url');
+async function token(claims = {}, { key = privateKey, kid = 'k1' } = {}) {
+  const now = Math.floor(Date.now() / 1000);
+  const h = b64url(JSON.stringify({ alg: 'RS256', kid }));
+  const p = b64url(JSON.stringify({ aud: [AUD], iss: `https://${TEAM}`, email: 'Reviewer@Example.com', exp: now + 600, iat: now, ...claims }));
+  const sig = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, new TextEncoder().encode(`${h}.${p}`));
+  return `${h}.${p}.${b64url(sig)}`;
+}
+
+function kv() {
+  const m = new Map();
+  return { m, get: async (k, t) => (m.has(k) ? (t === 'json' ? JSON.parse(m.get(k)) : m.get(k)) : null), put: async (k, v) => { m.set(k, v); } };
+}
+let env;
+beforeEach(() => { _resetCertCache(); env = { COMMENTS: kv(), ACCESS_TEAM_DOMAIN: TEAM, ACCESS_AUD: AUD, SITE_ORIGIN: ORIGIN }; });
+
+const req = async (path, { method = 'GET', body, tok, origin = ORIGIN, type = 'application/json' } = {}) => {
+  const headers = { 'cf-access-jwt-assertion': tok ?? (await token()) };
+  if (method === 'POST') { headers.origin = origin; headers['content-type'] = type; }
+  return handle(new Request(`${ORIGIN}${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) }), env, fakeFetch);
+};
+
+test('thread ids: only site paths are accepted', () => {
+  for (const t of ['/', '/compete/', '/guides/kcbs-scoring/', '/blog/a-b-1/']) assert.ok(validThread(t), t);
+  for (const t of ['', 'compete', '/compete', '/Compete/', '/../', '/a b/', '/x/?y', 'comments:/', '/%2e%2e/', '//', null, 5, '/a/b/c/d/e/f/g/'])
+    assert.ok(!validThread(t), String(t));
+});
+
+test('comment validation', () => {
+  assert.equal(validateComment({ thread: '/', text: '   ' }).error, 'text is empty');
+  assert.ok(validateComment({ thread: '/', text: 'x'.repeat(MAX_TEXT + 1) }).error);
+  assert.equal(validateComment({ thread: '/x', text: 'hi' }).error, 'bad thread');
+  assert.deepEqual(validateComment({ thread: '/', text: '  hi  ' }).comment, { text: 'hi' });
+  assert.ok(validateComment({ thread: '/', text: 'hi', xPercent: 101, yPercent: 5, layout: 'phone' }).error);
+  assert.ok(validateComment({ thread: '/', text: 'hi', xPercent: 5, yPercent: 5 }).error, 'pin needs layout');
+  assert.ok(validateComment({ thread: '/', text: 'hi', xPercent: 5, yPercent: 5, layout: 'tablet' }).error);
+  assert.deepEqual(validateComment({ thread: '/', text: 'hi', xPercent: 12.3456, yPercent: 0, layout: 'desktop' }).comment,
+    { text: 'hi', xPercent: 12.35, yPercent: 0, layout: 'desktop' });
+});
+
+test('access token: valid one gives the lowercased email', async () => {
+  assert.equal(await verifyAccess(await token(), env, fakeFetch), 'reviewer@example.com');
+});
+
+test('access token: rejects forged, expired, wrong audience, wrong issuer, unknown key', async () => {
+  const other = await crypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign']);
+  const bad = [
+    await token({}, { key: other.privateKey }),
+    await token({ exp: Math.floor(Date.now() / 1000) - 5 }),
+    await token({ aud: ['someone-else'] }),
+    await token({ iss: 'https://evil.cloudflareaccess.com' }),
+    await token({}, { kid: 'nope' }),
+    'not.a.token', '', undefined,
+  ];
+  for (const t of bad) assert.equal(await verifyAccess(t, env, fakeFetch), null);
+});
+
+test('no token or bad token: 401, nothing stored', async () => {
+  const r = await req('/_review/api/comments', { method: 'POST', body: { thread: '/', text: 'hi' }, tok: 'x.y.z' });
+  assert.equal(r.status, 401);
+  assert.equal(env.COMMENTS.m.size, 0);
+});
+
+test('me returns the signed-in email', async () => {
+  const r = await req('/_review/api/me');
+  assert.deepEqual(await r.json(), { email: 'reviewer@example.com' });
+});
+
+test('post then list: newest first, author from the token not the body', async () => {
+  let r = await req('/_review/api/comments', { method: 'POST', body: { thread: '/compete/', text: 'first', email: 'faker@x.com' } });
+  assert.equal(r.status, 201);
+  const first = (await r.json()).comment;
+  assert.equal(first.email, 'reviewer@example.com');
+  r = await req('/_review/api/comments', { method: 'POST', body: { thread: '/compete/', text: 'second', xPercent: 50, yPercent: 20, layout: 'phone' } });
+  assert.equal(r.status, 201);
+  r = await req('/_review/api/comments?thread=/compete/');
+  const { comments } = await r.json();
+  assert.deepEqual(comments.map((c) => c.text), ['second', 'first']);
+  assert.equal(comments[0].layout, 'phone');
+  assert.ok(comments[0].id && comments[0].createdAt);
+  assert.deepEqual([...env.COMMENTS.m.keys()], ['comments:/compete/']);
+});
+
+test('threads are separate', async () => {
+  await req('/_review/api/comments', { method: 'POST', body: { thread: '/judge/', text: 'a' } });
+  const r = await req('/_review/api/comments?thread=/compete/');
+  assert.deepEqual((await r.json()).comments, []);
+});
+
+test('bad requests are refused', async () => {
+  assert.equal((await req('/_review/api/comments?thread=comments:x')).status, 400);
+  assert.equal((await req('/_review/api/comments', { method: 'POST', body: { thread: '/', text: 'hi' }, origin: 'https://evil.example' })).status, 403);
+  assert.equal((await req('/_review/api/comments', { method: 'POST', body: { thread: '/', text: 'hi' }, type: 'text/plain' })).status, 415);
+  assert.equal((await req('/_review/api/comments', { method: 'POST', body: { thread: '/', text: '' } })).status, 400);
+  assert.equal((await req('/_review/api/comments', { method: 'DELETE' })).status, 405);
+  assert.equal((await req('/_review/api/other')).status, 404);
+  assert.equal(env.COMMENTS.m.size, 0);
+});
