@@ -26,6 +26,16 @@ scope, stack, hosting, URLs, shipped features, open bugs, or next phases, update
 STATUS.md section and the Last updated date in the SAME commit as the change. Never leave
 STATUS.md stale after a push.
 
+## Change log ("What's changed", review site)
+
+Every PR that changes what reviewers can see (`src/`, `review/`, `public/`, `worker/`, `drafts/`)
+adds an entry at the top of `review/changelog.json`, shown at `/changes/`. Write it for KCBS
+reviewers, in plain words: `date` (Kansas City date, `YYYY-MM-DD`), `title`, optional `details`,
+`pages` it affects, `prs`. When a reviewer's comment led to the change, add
+`from: { thread: "/page/", comment: "<comment id>" }`: never their name or email (the repo is
+public); the page looks the author up behind sign-in. The Build check fails without an entry;
+for a change reviewers won't notice, add the PR label `no-changelog`.
+
 ## Ownership rules (from the board brief)
 
 - KCBS owns every account. This repo starts on a personal GitHub account and must be
@@ -88,6 +98,7 @@ Rules for every session (Claude included):
 | `src/content.config.ts` | Blog frontmatter schema. |
 | `public/images/` | Photos (resized to max 1600 px) and the logo. |
 | `review/` | Review-site tools: Feedback tab (`feedback.js`), Review tab (`review.js`, status rules in `status.js`), multiple-choice answers to reviewer questions (`answers.js`, rules in `questions-lib.js`, used by the Feedback panel and `/questions/` via `questions-page.js`). Copied to `dist/_review/` by the review build only. Approvers: `APPROVERS` in `worker/wrangler.toml`. |
+| `review/changelog.json` | The "What's changed" log at `/changes/` (review only, linked from the Review tab). One entry per PR; rules in `review/changelog-lib.js`. A bad file fails the review build. |
 | `review/questions.json` | Questions for reviewers, by page path (e.g. `"/advertisers/"`). Each question has a permanent `id`, `text` and 2–4 `choices` (one may be `suggested`). New id when a question's meaning changes. A bad file fails the review build. |
 | `src/pages/[reviewPage].astro` | Review-only pages (now: `/advertisers/`). Built only when `REVIEW`; data in `src/data/bullsheet-ads.json`, images in `drafts/images/ads/`. |
 | `worker/` | `kcbs-review` Worker: comments and pins (KV). Deployed by Claude via the Cloudflare MCP, after asking. |

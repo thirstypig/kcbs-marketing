@@ -85,6 +85,17 @@ comment)" is added to every question. A bad file fails the review build.
 - **Ids are permanent.** Reword freely; when a question or choice comes to mean something else,
   give it a new id. Answers to ids no longer in the file are set aside, not counted.
 
+## What's changed (change log)
+
+`/changes/` lists finished work by date, newest first; press a date to open or close it. Linked
+from the Review tab. Entries live in `review/changelog.json` (see CLAUDE.md for the format).
+
+- Each PR that changes the site adds an entry; the Build check fails otherwise. Label a PR
+  `no-changelog` when reviewers would notice nothing.
+- To credit a reviewer, store only the comment's page and id (`from`). Signed-in reviewers see
+  "From jane@…'s comment, Dec 19"; otherwise "From a reviewer's comment on <page>". Emails never
+  go in the repo.
+
 ## Deploying
 
 Merging a pull request does **not** change the review site. To publish what's on `main`:

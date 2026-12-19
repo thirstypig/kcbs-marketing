@@ -35,6 +35,7 @@ It is NOT the member portal (MemberLeap, mms.kcbs.us); it only links there, with
 - PR 16: prototype v19 imported (Organizers page, search, 97 review-only Bullsheet drafts, unreviewed de/ja/es translations); staging redeployed 2026-12-18.
 - PR 17: this STATUS.md and the rule to keep it current.
 - Review tab (review site): page status, recorded approvals by named approvers (jimmychang316 for now), Preview, /questions/ page.
+- "What's changed" page (review site, `/changes/`): finished work by date, collapsible, linked from the Review tab; backfilled for PRs 1–22; credits the reviewer comment behind a change (looked up behind sign-in). Every site PR must add an entry (Build check; label `no-changelog` to skip).
 - Reviewer questions are multiple choice (review site): pick an answer (one marked Suggested) plus an optional comment, in the Feedback panel or on /questions/; every answer shows who gave it; latest answer per person counts. 8 questions (Claude's draft choices, shipped as-is by Jimmy's call).
 
 
