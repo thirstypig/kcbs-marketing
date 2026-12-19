@@ -58,3 +58,19 @@ test('orphanedQuestions: answers to questions no longer in the file', () => {
   const out = orphanedQuestions([QQ], [ans('a', 'wait', 1), ans('b', 'x', 2, 'old-q')]);
   assert.deepEqual(out.map((x) => x.question), ['old-q']);
 });
+
+// ---- Final review fixes --------------------------------------------------------------
+
+test('tally: history stays visible when the latest answer points to a removed choice', () => {
+  const t = tally(QQ, [ans('a', 'launch', 1), ans('a', 'wait', 2), ans('a', 'gone', 3)]);
+  assert.deepEqual(t.orphaned.map((x) => x.id), ['a-3']);
+  assert.deepEqual(t.earlier.map((x) => x.id), ['a-2', 'a-1']);
+});
+
+test('checkQuestions also refuses bad page paths, more than 4 choices, and a non-true suggested', () => {
+  const four = [1, 2, 3, 4, 5].map((n) => ({ id: `c${n}`, label: `C${n}` }));
+  assert.ok(checkQuestions({ '/advertisers': [q('one')] }).length > 0, 'no trailing slash');
+  assert.ok(checkQuestions({ '/x/': [q('one', four)] }).length > 0, '5 choices');
+  assert.ok(checkQuestions({ '/x/': [q('one', [{ id: 'a', label: 'A', suggested: 'yes' }, { id: 'b', label: 'B' }])] }).length > 0, 'suggested "yes"');
+  assert.deepEqual(checkQuestions({ '/x/': [q('one', four.slice(0, 4))] }), []);
+});

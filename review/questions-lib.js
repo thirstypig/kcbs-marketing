@@ -7,6 +7,7 @@
 // choice that now MEANS something else gets a new id, so old answers aren't counted toward it.
 
 export const ID_RE = /^[a-z0-9-]{1,40}$/;
+const THREAD_RE = /^\/(?:[a-z0-9-]{1,80}\/){0,6}$/; // page paths, as the Worker accepts them
 export const OTHER = Object.freeze({ id: 'other', label: 'Something else (say in the comment)' });
 
 // Every problem in the file, as messages. Empty means valid.
@@ -15,6 +16,7 @@ export function checkQuestions(data) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) return ['the file must be an object of page paths'];
   const seen = new Set();
   for (const [page, list] of Object.entries(data)) {
+    if (!THREAD_RE.test(page)) errs.push(`"${page}": page path must start and end with "/", lowercase`);
     if (!Array.isArray(list)) { errs.push(`${page}: must be a list of questions`); continue; }
     list.forEach((q, i) => {
       const where = `${page} question ${i + 1}`;
@@ -24,7 +26,7 @@ export function checkQuestions(data) {
       else seen.add(q.id);
       if (typeof q.text !== 'string' || !q.text.trim()) errs.push(`${where}: text is empty`);
       const choices = Array.isArray(q.choices) ? q.choices : [];
-      if (choices.length < 2) errs.push(`${where}: needs at least 2 choices`);
+      if (choices.length < 2 || choices.length > 4) errs.push(`${where}: needs 2 to 4 choices`);
       const ids = new Set();
       for (const c of choices) {
         if (!c || typeof c.id !== 'string' || !ID_RE.test(c.id)) { errs.push(`${where}: bad choice id`); continue; }
@@ -32,6 +34,7 @@ export function checkQuestions(data) {
         if (ids.has(c.id)) errs.push(`${where}: duplicate choice id "${c.id}"`);
         ids.add(c.id);
         if (typeof c.label !== 'string' || !c.label.trim()) errs.push(`${where}: choice "${c.id}" has no label`);
+        if (c.suggested !== undefined && c.suggested !== true) errs.push(`${where}: choice "${c.id}": suggested must be true or left out`);
       }
       if (choices.filter((c) => c && c.suggested === true).length > 1) errs.push(`${where}: at most one suggested choice`);
     });
@@ -53,7 +56,7 @@ export function tally(question, answers) {
   const known = new Set(question.choices.map((c) => c.id));
   const current = [], earlier = [], orphaned = [], latestSeen = new Set(), counts = {};
   for (const a of mine) {
-    if (latestSeen.has(a.email)) { if (current.some((c) => c.email === a.email)) earlier.push(a); continue; }
+    if (latestSeen.has(a.email)) { earlier.push(a); continue; } // history, whatever their latest points to
     latestSeen.add(a.email);
     if (known.has(a.choice)) { current.push(a); counts[a.choice] = (counts[a.choice] || 0) + 1; }
     else orphaned.push(a);

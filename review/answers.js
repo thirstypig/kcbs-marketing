@@ -21,7 +21,7 @@ const el = (tag, props = {}, ...kids) => {
   n.append(...kids.filter(Boolean));
   return n;
 };
-const when = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }); };
+const when = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }); };
 
 async function getJson(path) {
   const r = await fetch(`${API}${path}`, { credentials: 'same-origin', headers: { accept: 'application/json' } });
@@ -67,6 +67,7 @@ export async function mountQuestions(container, { thread, questions }) {
       if (!picked) { msg.textContent = 'Pick an answer first.'; return; }
       const text = comment.value.trim();
       if (picked.value === 'other' && !text) { msg.textContent = 'Say what in the comment.'; comment.focus(); return; }
+      if (mine && mine.choice === picked.value && (mine.comment || '') === text) { msg.textContent = 'Already saved.'; return; }
       save.disabled = true;
       msg.textContent = 'Saving…';
       try {

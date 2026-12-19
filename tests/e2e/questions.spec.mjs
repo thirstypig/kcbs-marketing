@@ -141,3 +141,24 @@ test('Questions page: Worker unreachable, questions show read-only', async ({ pa
   await expect(page.getByRole('radio').first()).toBeDisabled();
   await expect(page.getByText('Answers work only on marketing.thejudgetool.com, after signing in.').first()).toBeVisible();
 });
+
+// ---- Final review fixes --------------------------------------------------------------
+
+test('saving the same answer again sends nothing and says so', async ({ page }) => {
+  const posts = await mockWorker(page, { answers: [ans(ME, 'ads-launch', 'wait', 1, { comment: 'board first' })] });
+  await page.goto('/advertisers/');
+  const q = question(await openFeedback(page), LAUNCH);
+  await q.getByRole('button', { name: 'Save answer' }).click();
+  await expect(q.getByText('Already saved.')).toBeVisible();
+  expect(posts).toHaveLength(0);
+  await q.getByLabel('Comment (optional)').fill('board first, then vote');
+  await q.getByRole('button', { name: 'Save answer' }).click();
+  await expect.poll(() => posts.length).toBe(1);
+});
+
+test('answers show the time, not just the date', async ({ page }) => {
+  await mockWorker(page, { answers: [ans('x@kcbs.us', 'ads-launch', 'wait', 4)] });
+  await page.goto('/advertisers/');
+  const q = question(await openFeedback(page), LAUNCH);
+  await expect(q.getByRole('list', { name: 'Answers' })).toContainText(/\d{1,2}:\d{2}/);
+});
