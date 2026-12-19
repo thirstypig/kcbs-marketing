@@ -61,7 +61,18 @@ html.kfb-placing, html.kfb-placing * { cursor: crosshair !important; }
 .kfb-qs { background: #f4eefa; border: 1px solid #d9c8ea; border-radius: 8px; padding: 10px 12px; margin: 0 0 12px; }
 .kfb-qs[hidden] { display: none; }
 .kfb-qs-title { font-weight: 800; color: #5b2a86; margin: 0 0 6px; font-size: 15px; }
-.kfb-qlist { margin: 0; padding-left: 20px; }
-.kfb-q { margin: 0 0 10px; }
-.kfb-qtext { margin: 0 0 4px; font-size: 14.5px; color: #1a1a1a; }
-.kfb-qbtn { padding: 4px 10px; font-size: 13px; }
+.kqa-q { border: 0; border-top: 1px solid #d9c8ea; margin: 0; padding: 10px 0 8px; min-width: 0; }
+.kqa-q:first-of-type { border-top: 0; padding-top: 0; }
+.kqa-text { font-weight: 700; font-size: 14.5px; color: #1a1a1a; padding: 0; margin: 0 0 6px; }
+.kqa-choices { display: grid; gap: 4px; margin: 0 0 6px; }
+.kqa-choice { display: flex; gap: 6px; align-items: baseline; font-size: 14px; cursor: pointer; }
+.kqa-sugg { font-size: 11px; font-weight: 700; color: #1f6b3a; background: #e3f2e8; border-radius: 999px; padding: 1px 7px; }
+.kqa-clabel { display: block; font-size: 12.5px; color: #555; margin: 2px 0; }
+.kqa-q textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 14px; }
+.kqa-actions { display: flex; gap: 8px; align-items: center; margin: 4px 0; }
+.kqa-save { padding: 4px 10px; font-size: 13px; }
+.kqa-msg, .kqa-status { margin: 0; font-size: 13px; color: #5b2a86; }
+.kqa-counts { margin: 4px 0 2px; font-size: 13px; font-weight: 600; color: #333; }
+.kqa-sub { margin: 6px 0 2px; font-size: 12px; font-weight: 700; color: #777; }
+.kqa-list { list-style: none; margin: 0; padding: 0; font-size: 13px; color: #444; }
+.kqa-row { margin: 2px 0; overflow-wrap: anywhere; }

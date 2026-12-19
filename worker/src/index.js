@@ -12,6 +12,10 @@
 //   POST /_review/api/status                <- { thread, action, version?, note? }
 //        action: ready | changes | approve. Only emails in APPROVERS may approve;
 //        approve needs the page version (16 hex). Entries are never edited or deleted.
+//   GET  /_review/api/answers?thread=/x/    -> { answers: [...] }   newest first
+//   POST /_review/api/answers               <- { thread, question, choice, comment? }
+//        Answers to reviewer questions (review/questions.json). Each person's newest answer
+//        counts; the browser works that out. Choice "other" needs a comment.
 //
 // Storage: KV namespace bound as COMMENTS. One key per comment:
 //   "c:<thread>:<newestFirst>:<id>" -> JSON comment
@@ -19,6 +23,7 @@
 //   "a:<thread>:<newestFirst>:<id>" -> JSON approval. Kept apart, and outside the per-page cap,
 //        so a flood of ready/changes clicks can neither push an approval out of the list nor
 //        stop an approver from approving. Only named approvers can write here.
+//   "q:<thread>:<newestFirst>:<id>" -> JSON answer to a reviewer question (append-only, capped)
 // <newestFirst> is a reverse timestamp, so KV's alphabetical listing returns newest first.
 // Never one shared list per page: KV reads can be up to ~60 s stale, so read-modify-write
 // of a list silently loses comments saved close together (this happened, 2026-12-18).
@@ -40,7 +45,9 @@ export const legacyKey = (t) => `comments:${t}`;
 export const commentPrefix = (t) => `c:${t}:`;  // thread ids never contain ":"
 export const statusPrefix = (t) => `s:${t}:`;
 export const approvalPrefix = (t) => `a:${t}:`;
+export const answerPrefix = (t) => `q:${t}:`;
 export const ACTIONS = ['ready', 'changes', 'approve'];
+const ID_RE = /^[a-z0-9-]{1,40}$/; // question and choice ids, as in review/questions-lib.js
 const VERSION_RE = /^[0-9a-f]{16}$/;
 
 export const isApprover = (email, env) =>
@@ -110,6 +117,25 @@ export function validateStatus(input) {
   return { entry };
 }
 
+// Checks an answer. Returns { answer } or { error }. The Worker doesn't read questions.json;
+// the page ignores answers to ids it doesn't know.
+export function validateAnswer(input) {
+  if (!input || typeof input !== 'object') return { error: 'body must be a JSON object' };
+  const { thread, question, choice, comment } = input;
+  if (!validThread(thread)) return { error: 'bad thread' };
+  if (typeof question !== 'string' || !ID_RE.test(question)) return { error: 'bad question' };
+  if (typeof choice !== 'string' || !ID_RE.test(choice)) return { error: 'bad choice' };
+  const answer = { thread, question, choice };
+  if (comment !== undefined) {
+    if (typeof comment !== 'string') return { error: 'comment must be text' };
+    const clean = comment.trim();
+    if (clean.length > MAX_TEXT) return { error: `comment longer than ${MAX_TEXT} characters` };
+    if (clean) answer.comment = clean;
+  }
+  if (choice === 'other' && !answer.comment) return { error: 'say what in the comment' };
+  return { answer };
+}
+
 // ---- Access token check -------------------------------------------------------------
 
 const b64urlBytes = (s) => {
@@ -161,6 +187,7 @@ export async function handle(request, env, fetchImpl = fetch) {
   if (route === '/me' && request.method === 'GET') return json({ email, approver: isApprover(email, env) });
 
   if (route === '/status') return handleStatus(request, env, url, email);
+  if (route === '/answers') return handleAnswers(request, env, url, email);
   if (route !== '/comments') return json({ error: 'not found' }, 404);
 
   if (request.method === 'GET') {
@@ -218,6 +245,29 @@ async function handleStatus(request, env, url, email) {
     const saved = { id: crypto.randomUUID(), ...entry, email, createdAt: new Date().toISOString() };
     await env.COMMENTS.put(`${prefix}${newestFirst(Date.parse(saved.createdAt))}:${saved.id}`, JSON.stringify(saved));
     return json({ entry: saved }, 201);
+  }
+  return json({ error: 'method not allowed' }, 405);
+}
+
+async function handleAnswers(request, env, url, email) {
+  if (request.method === 'GET') {
+    const thread = url.searchParams.get('thread');
+    if (!validThread(thread)) return json({ error: 'bad thread' }, 400);
+    const answers = (await listNewest(env.COMMENTS, answerPrefix(thread)))
+      .sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0));
+    return json({ answers });
+  }
+  if (request.method === 'POST') {
+    const { body, refusal } = await readPost(request, env);
+    if (refusal) return refusal;
+    const { answer, error } = validateAnswer(body);
+    if (error) return json({ error }, 400);
+    const prefix = answerPrefix(answer.thread);
+    const existing = await env.COMMENTS.list({ prefix, limit: MAX_PER_THREAD });
+    if (existing.keys.length >= MAX_PER_THREAD) return json({ error: 'this page has too many answers' }, 409);
+    const saved = { id: crypto.randomUUID(), ...answer, email, createdAt: new Date().toISOString() };
+    await env.COMMENTS.put(`${prefix}${newestFirst(Date.parse(saved.createdAt))}:${saved.id}`, JSON.stringify(saved));
+    return json({ answer: saved }, 201);
   }
   return json({ error: 'method not allowed' }, 405);
 }

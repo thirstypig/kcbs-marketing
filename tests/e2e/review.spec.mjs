@@ -143,32 +143,6 @@ test('worker unavailable: says where status works; Preview still works', async (
   await expect(page.getByRole('button', { name: 'Show review tools' })).toBeVisible();
 });
 
-// ---- Questions page ----------------------------------------------------------------
-import questions from '../../review/questions.json' with { type: 'json' };
-
-test('questions page lists every question, linking each page', async ({ page }) => {
-  await mockWorker(page);
-  await page.goto('/questions/');
-  for (const [path, qs] of Object.entries(questions)) {
-    await expect(page.locator(`a[href="${path}"]`).first()).toBeVisible();
-    for (const q of qs) await expect(page.getByText(q, { exact: true })).toBeVisible();
-  }
-});
-
-test('answers appear under their question, as text', async ({ page }) => {
-  await page.route('**/_review/api/comments?thread=%2Fblog%2F', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ comments: [
-    { id: '1', text: 'Q2: Yes, clear <b>x</b>', email: 'a@kcbs.us', createdAt: '2026-12-18T15:00:00Z' },
-    { id: '2', text: 'Hello', email: 'b@kcbs.us', createdAt: '2026-12-18T14:00:00Z' },
-  ] }) }));
-  await page.route('**/_review/api/comments?thread=%2Fadvertisers%2F', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ comments: [] }) }));
-  await page.goto('/questions/');
-  const q2 = page.locator('[data-thread="/blog/"][data-q="2"]');
-  await expect(q2).toContainText('Yes, clear <b>x</b>');
-  await expect(q2).toContainText('a@kcbs.us');
-  await expect(page.locator('[data-thread="/blog/"][data-q="1"]')).not.toContainText('Hello');
-  await expect(page.getByText('Hello')).toHaveCount(0);
-});
-
 // ---- Final review fixes --------------------------------------------------------------
 
 test('a failed change request keeps the typed note', async ({ page }) => {

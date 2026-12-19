@@ -68,8 +68,22 @@ block them). The author always comes from the login token.
   A later import that changes the page shows "Changed since approval". A later change request
   shows as a flag but doesn't cancel the approval. Approving publishes nothing.
 - **Preview** hides every review tool and banner for the browser tab; "Show review tools" brings
-  them back. **/questions/** lists every reviewer question with its answers.
+  them back.
 - Deploy the Worker **before** the site: the tab calls `/_review/api/status`.
+
+## Reviewer questions (multiple choice)
+
+Questions live in `review/questions.json`, by page path: each has an `id`, `text` and 2–4
+`choices` (`id`, `label`, optional `suggested: true`, at most one). "Something else (say in the
+comment)" is added to every question. A bad file fails the review build.
+
+- Reviewers answer in the Feedback panel on that page, or on **/questions/** (all pages). Same answers
+  in both.
+- Answers are stored by the Worker (`/_review/api/answers`, `q:` keys, append-only, 200 per page).
+  The email comes from the login token. Each person's newest answer counts; older ones show as
+  "Earlier answers".
+- **Ids are permanent.** Reword freely; when a question or choice comes to mean something else,
+  give it a new id. Answers to ids no longer in the file are set aside, not counted.
 
 ## Deploying
 

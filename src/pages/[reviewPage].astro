@@ -5,6 +5,14 @@ import Layout from '../layouts/Layout.astro';
 import { REVIEW } from '../lib/site-mode';
 import ads from '../data/bullsheet-ads.json';
 import questions from '../../review/questions.json';
+import { checkQuestions } from '../../review/questions-lib.js';
+
+// A bad review/questions.json fails the review build. Change a question's or choice's id when its
+// meaning changes, so old answers aren't counted toward the new meaning.
+if (REVIEW) {
+  const errs = checkQuestions(questions);
+  if (errs.length) throw new Error(`review/questions.json: ${errs.join('; ')}`);
+}
 
 export function getStaticPaths() {
   return REVIEW ? [{ params: { reviewPage: 'advertisers' } }, { params: { reviewPage: 'questions' } }] : [];
@@ -63,22 +71,16 @@ const total = ads.reduce((n, a) => n + a.placements.length, 0);
   <div class="sec" data-review="questions"><div class="wrap"><div style="max-width:860px;margin:0 auto;">
     <p class="review-banner">Review site only. This page is not part of the public site.</p>
     <h1>Questions for reviewers</h1>
-    <p>Every question we've asked, by page. To answer, open the page, then the Feedback tab, and press <strong>Answer</strong> under the question. Answers appear here with who gave them.</p>
+    <p>Every question we've asked, by page. Pick an answer, add a comment if you like, and press <strong>Save answer</strong>. The same questions are in the Feedback tab on each page. Everyone sees every answer and who gave it; your latest answer is the one that counts.</p>
     {Object.entries(questions).map(([path, qs]) => (
-      <section style="border-top:1px solid #e3e5ea;padding:18px 0;">
+      <section data-thread={path} style="border-top:1px solid #e3e5ea;padding:18px 0;">
         <h2 style="margin-bottom:8px;"><a href={path}>{pageName(path)}</a></h2>
-        <ol style="padding-left:22px;">
-          {(qs as string[]).map((q, i) => (
-            <li data-thread={path} data-q={String(i + 1)} style="margin-bottom:14px;">
-              <p style="margin:0 0 4px;font-weight:600;">{q}</p>
-              <ul class="kq-answers" style="list-style:none;padding:0;margin:0;color:var(--grey);"></ul>
-            </li>
-          ))}
-        </ol>
+        <div class="kqa">
+          <ol style="padding-left:22px;">{(qs as { text: string }[]).map((q) => <li>{q.text}</li>)}</ol>
+        </div>
       </section>
     ))}
-    <p class="kq-status" role="status" style="color:var(--grey);"></p>
-  </div></div></div>
-  <script is:inline src="/_review/questions-page.js" defer></script>
+      </div></div></div>
+  <script is:inline type="module" src="/_review/questions-page.js"></script>
 </Layout>
 )}
