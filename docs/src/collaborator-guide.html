@@ -42,7 +42,7 @@
   <li>It tells search engines not to list it (a <code>noindex</code> tag on every page), so it doesn't compete with kcbs.us on Google.</li>
 </ul>
 <h3>The review tools</h3>
-<p>The purple <strong>Feedback</strong> tab on the right edge. Reviewers leave comments, or drop a pin on an exact spot of a page. Every comment carries the reviewer's email address. On pages with questions for KCBS (listed in <code>review/questions.json</code>), the panel shows them, and reviewers answer with a comment starting "Q1: ". Comments are stored by the small <code>kcbs-review</code> Worker on Cloudflare, so they work only on the staging site, not on your own computer.</p>
+<p>The purple <strong>Feedback</strong> tab on the right edge. Reviewers leave comments, or drop a pin on an exact spot of a page. Every comment carries the reviewer's email address. On pages with questions for KCBS (listed in <code>review/questions.json</code>), the panel shows them, and reviewers answer by picking one of the choices (one may be marked Suggested) plus an optional comment. The same questions and answers are on <code>/questions/</code>. Each person's latest answer counts. Comments are stored by the small <code>kcbs-review</code> Worker on Cloudflare, so they work only on the staging site, not on your own computer.</p>
 <p>The green <strong>Review</strong> tab under it shows each page's status (Draft, Ready for review, Changes requested, Approved, Changed since approval) and its history. Anyone can mark a page ready or request changes; only the approvers named in <code>worker/wrangler.toml</code> (<code>APPROVERS</code>) can approve, and only the English pages and guides. An approval records the page's version, so when a new prototype import changes the page it shows "Changed since approval". <strong>Preview</strong> hides all review tools and banners; <code>/questions/</code> lists every question with its answers.</p>
 <h3>Two builds from one codebase</h3>
 <table>
@@ -111,7 +111,7 @@ npm run dev:review     # the review version, with draft blog posts</pre>
   <li><strong>Describe the change in plain words.</strong> For example:
     <ul>
       <li>"Import the new prototype, ~/Downloads/kcbs-complete-site-v20.html." (any change to a page or guide)</li>
-      <li>"Add the question 'Which photo should lead the Judge page?' to the Judge page's Feedback panel."</li>
+      <li>"Add the question 'Which photo should lead the Judge page?' to the Judge page, with these choices: …" Every question and choice has a permanent id. Reword freely; if a question or choice comes to <em>mean</em> something else, give it a new id so old answers aren't counted toward it.</li>
       <li>"Move the Bullsheet draft about the 2026 American Royal to published, with KCBS's permission from Gabriella's email of 5 January."</li>
     </ul></li>
   <li><strong>Claude prepares the work:</strong> it updates <code>main</code>, creates a branch named <code>yourname/short-description</code>, edits the files (or runs the import), and runs <code>npm run build</code> to check them. If the change affects where the project stands, it updates <code>STATUS.md</code> in the same commit.</li>
@@ -172,7 +172,7 @@ npm run dev:review     # the review version, with draft blog posts</pre>
   <tr><td><code>src/layouts/Layout.astro</code></td><td>The page frame around every page: nav, footer, logos, review tools (shared: warn first)</td></tr>
   <tr><td><code>src/styles/site.css</code></td><td>Our styling additions on top of the prototype's (shared: warn first)</td></tr>
   <tr><td><code>public/images/</code></td><td>Our photos and the official logos</td></tr>
-  <tr><td><code>review/</code></td><td>The Feedback tab, and <code>questions.json</code>: the questions shown to reviewers, by page</td></tr>
+  <tr><td><code>review/</code></td><td>The Feedback tab, and <code>questions.json</code>: the questions shown to reviewers, by page, with their choices</td></tr>
   <tr><td><code>worker/</code></td><td>The <code>kcbs-review</code> Worker that stores comments (deployed only after asking Jimmy)</td></tr>
   <tr><td><code>scripts/</code>, <code>.github/</code>, <code>.claude/</code>, <code>.githooks/</code></td><td>The checks and automation (shared: warn first)</td></tr>
   <tr><td><code>docs/</code></td><td>These guides, and how the staging site is set up (<code>review-site-setup.md</code>)</td></tr>
