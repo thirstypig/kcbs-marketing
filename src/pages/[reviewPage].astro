@@ -6,21 +6,27 @@ import { REVIEW } from '../lib/site-mode';
 import ads from '../data/bullsheet-ads.json';
 import questions from '../../review/questions.json';
 import { checkQuestions } from '../../review/questions-lib.js';
+import changelog from '../../review/changelog.json';
+import { checkChangelog, byDate } from '../../review/changelog-lib.js';
 
 // A bad review/questions.json fails the review build. Change a question's or choice's id when its
 // meaning changes, so old answers aren't counted toward the new meaning.
 if (REVIEW) {
   const errs = checkQuestions(questions);
   if (errs.length) throw new Error(`review/questions.json: ${errs.join('; ')}`);
+  const logErrs = checkChangelog(changelog);
+  if (logErrs.length) throw new Error(`review/changelog.json: ${logErrs.join('; ')}`);
 }
 
 export function getStaticPaths() {
-  return REVIEW ? [{ params: { reviewPage: 'advertisers' } }, { params: { reviewPage: 'questions' } }] : [];
+  return REVIEW ? [{ params: { reviewPage: 'advertisers' } }, { params: { reviewPage: 'questions' } }, { params: { reviewPage: 'changes' } }] : [];
 }
 const { reviewPage } = Astro.params;
 // Questions page: a readable name for each page that has questions.
 const pageName = (path: string) => (path === '/' ? 'Home' : path.replace(/^\/|\/$/g, '').split('/').map((w) => w[0].toUpperCase() + w.slice(1).replace(/-/g, ' ')).join(' / '));
 const total = ads.reduce((n, a) => n + a.placements.length, 0);
+// Change log page: "Friday, December 18, 2026" for a Kansas City date.
+const longDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 ---
 {reviewPage === 'advertisers' && (
 <Layout title="Advertisers in the Bullsheet | KCBS review" description="Review only: advertisers in recent Bullsheet issues, and open questions about ads on the new site." active="">
@@ -82,5 +88,43 @@ const total = ads.reduce((n, a) => n + a.placements.length, 0);
     ))}
       </div></div></div>
   <script is:inline type="module" src="/_review/questions-page.js"></script>
+</Layout>
+)}
+{reviewPage === 'changes' && (
+<Layout title="What's changed | KCBS review" description="Review only: what has been done and finished on the new site, by date.">
+  <div class="sec kch" data-review="changes"><div class="wrap"><div style="max-width:860px;margin:0 auto;">
+    <p class="review-banner">Review site only. This page is not part of the public site.</p>
+    <h1>What's changed</h1>
+    <p>Everything finished on the new site, newest first. Press a date to open or close it.</p>
+    {byDate(changelog).map((g, i) => (
+      <details class="kch-date" open={i === 0}>
+        <summary><h2 class="kch-day">{longDate(g.date)}</h2> <span class="kch-n">({g.entries.length})</span></summary>
+        <ul class="kch-list">
+          {g.entries.map((x) => (
+            <li class="kch-entry">
+              <p class="kch-title">{x.title}</p>
+              {x.details && <p class="kch-details">{x.details}</p>}
+              {x.pages && <p class="kch-pages">See: {x.pages.map((p, k) => <>{k > 0 && ', '}<a href={p}>{pageName(p)}</a></>)}</p>}
+              {x.from && <p class="kch-from" data-thread={x.from.thread} data-comment={x.from.comment}>From a reviewer's comment on {pageName(x.from.thread)}</p>}
+            </li>
+          ))}
+        </ul>
+      </details>
+    ))}
+  </div></div></div>
+  <style is:inline>
+    .kch-date { border-top: 1px solid #e3e5ea; padding: 10px 0; }
+    .kch-date > summary { cursor: pointer; list-style: none; display: flex; align-items: baseline; gap: 8px; }
+    .kch-date > summary::-webkit-details-marker { display: none; }
+    .kch-date > summary::before { content: '▸'; display: inline-block; width: 1em; transition: transform .15s; color: var(--grey); }
+    .kch-date[open] > summary::before { transform: rotate(90deg); }
+    .kch-day { display: inline; font-size: 1.15rem; margin: 0; }
+    .kch-n { color: var(--grey); font-size: .9rem; }
+    .kch-list { list-style: none; padding: 0 0 0 1.4em; margin: 8px 0 0; }
+    .kch-entry { margin: 0 0 14px; }
+    .kch-title { font-weight: 700; margin: 0; }
+    .kch-details, .kch-pages, .kch-from { margin: 2px 0 0; }
+    .kch-pages, .kch-from { font-size: .9rem; color: var(--grey); }
+  </style>
 </Layout>
 )}

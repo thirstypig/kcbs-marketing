@@ -1,0 +1,17 @@
+[
+  { "date": "2026-12-18", "title": "New \"What's changed\" page", "details": "This page: everything finished, by date. Linked from the Review tab.", "pages": ["/changes/"], "prs": [23] },
+  { "date": "2026-12-18", "title": "Reviewer questions are now multiple choice", "details": "Pick an answer (one is marked Suggested), add a comment if you like, and save. Everyone sees who answered; your latest answer counts. Answer in the Feedback tab or on the Questions page.", "pages": ["/questions/", "/advertisers/", "/blog/"], "prs": [22] },
+  { "date": "2026-12-18", "title": "Review tab: page status and approvals", "details": "Each page shows where it stands (Draft, Ready for review, Changes requested, Approved). Preview hides the review tools so you see the page as the public will. The Questions page lists every question.", "pages": ["/judge/", "/questions/"], "prs": [21] },
+  { "date": "2026-12-18", "title": "Patrick's design, version 19, is on the preview site", "details": "New Organizers page, site search, 97 Bullsheet stories as drafts, and German, Japanese and Spanish versions (not yet checked by fluent speakers).", "pages": ["/", "/organizers/"], "prs": [16] },
+  { "date": "2026-12-18", "title": "Advertisers page and questions in the Feedback tab", "details": "A preview-only page showing who advertises in The Bullsheet, with questions about ads on the new site.", "pages": ["/advertisers/"], "prs": [15] },
+  { "date": "2026-12-18", "title": "Bullsheet stories: adapted articles and photos (drafts)", "details": "Five articles adapted by Kent Hayes from The Bullsheet, and the issues' photos in the story drafts. Drafts stay off the public site until KCBS gives permission.", "pages": ["/blog/"], "prs": [13, 14] },
+  { "date": "2026-12-18", "title": "Fixed: comments saved close together could be lost", "prs": [12] },
+  { "date": "2026-12-18", "title": "Feedback tab: comments and pins", "details": "Comment on any page, or pin a comment to an exact spot. Every comment shows who wrote it.", "pages": ["/"], "prs": [10] },
+  { "date": "2026-12-18", "title": "Official KCBS logo in the menu and footer", "pages": ["/"], "prs": [8] },
+  { "date": "2026-12-18", "title": "Behind the scenes", "details": "Sign-in page renamed \"Review Site\", guides updated to match the site, a status file for planning, one reviewer address for Jimmy, and setup records.", "prs": [9, 11, 17, 18, 19, 20] },
+  { "date": "2026-12-17", "title": "Preview site behind an email sign-in code", "details": "Only invited people can open it; search engines are told not to list it.", "prs": [7] },
+  { "date": "2026-12-17", "title": "Guides for reviewers and collaborators (PDF)", "prs": [6] },
+  { "date": "2026-12-17", "title": "Two versions of the site: public and preview", "details": "Drafts and review tools appear only on this preview. A check stops any of it from reaching the public site.", "prs": [4] },
+  { "date": "2026-12-17", "title": "Blog section, with a permission rule", "details": "No Bullsheet story goes public without KCBS's written permission.", "pages": ["/blog/"], "prs": [3] },
+  { "date": "2026-12-17", "title": "Behind the scenes", "details": "A check on every change, safety checks for two people working at once, and notes for moving to kcbs.us.", "prs": [1, 2, 5] }
+]

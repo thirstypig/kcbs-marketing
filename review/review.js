@@ -166,7 +166,8 @@ if (!window.__kcbsReview) {
     body.append(
       el('div', { class: 'krv-row krv-tools' },
         el('button', { type: 'button', class: 'krv-btn', text: 'Preview', onclick: () => setPreview(true) }),
-        el('a', { class: 'krv-link', href: '/questions/', text: 'Questions for reviewers →' })));
+        el('a', { class: 'krv-link', href: '/questions/', text: 'Questions for reviewers →' }),
+        el('a', { class: 'krv-link', href: '/changes/', text: "What's changed →" })));
     if (state === 'ready') { const h = history(); if (h) body.append(h); }
     tabLabel = state === 'ready' ? `Review · ${STATE_LABEL[s.state]}` : 'Review';
     placeTab();
