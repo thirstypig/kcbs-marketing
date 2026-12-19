@@ -52,6 +52,25 @@ Comments are stored by the Worker `kcbs-review` (source `worker/src/index.js`, s
   list per page lost a comment in the first live test). Up to 200 comments per page; a page
   shows its newest 200.
 
+## Review tab (status and approvals)
+
+The green **Review** tab, under Feedback, shows a page's status (Draft, Ready for review,
+Changes requested, Approved, Changed since approval) and its history. Code: `review/review.js`,
+rules in `review/status.js`. The Worker stores each click as its own entry (`s:` keys) and
+approvals apart (`a:` keys, outside the 200-per-page cap, so a flood of clicks can't hide or
+block them). The author always comes from the login token.
+
+- **Who may approve:** `APPROVERS` in `worker/wrangler.toml` (comma-separated). To add an
+  approver: add the email there **and** to the "KCBS reviewers" Access policy, then redeploy the
+  Worker (Claude, after asking).
+- **What can be approved:** the 8 English pages and 17 guides. An approval records the page's
+  version (`<meta name="kcbs-page-version">`, a fingerprint of the page's own imported content).
+  A later import that changes the page shows "Changed since approval". A later change request
+  shows as a flag but doesn't cancel the approval. Approving publishes nothing.
+- **Preview** hides every review tool and banner for the browser tab; "Show review tools" brings
+  them back. **/questions/** lists every reviewer question with its answers.
+- Deploy the Worker **before** the site: the tab calls `/_review/api/status`.
+
 ## Deploying
 
 Merging a pull request does **not** change the review site. To publish what's on `main`:

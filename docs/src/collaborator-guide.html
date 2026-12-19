@@ -41,9 +41,9 @@
   <li>It shows what the public site never will: the Bullsheet blog drafts (red DRAFT banner), the German, Japanese and Spanish pages (Unreviewed translation banner), and the review-only Advertisers page.</li>
   <li>It tells search engines not to list it (a <code>noindex</code> tag on every page), so it doesn't compete with kcbs.us on Google.</li>
 </ul>
-<h3>The review tool</h3>
-<p>There is one: the purple <strong>Feedback</strong> tab on the right edge. Reviewers leave comments, or drop a pin on an exact spot of a page. Every comment carries the reviewer's email address. On pages with questions for KCBS (listed in <code>review/questions.json</code>), the panel shows them, and reviewers answer with a comment starting "Q1: ". Comments are stored by the small <code>kcbs-review</code> Worker on Cloudflare, so they work only on the staging site, not on your own computer.</p>
-<p class="small">Planned but not built: a Review tab with page status and approvals, a Questions page, and a Preview button that hides the tools. Until then, approvals arrive by email or in a comment.</p>
+<h3>The review tools</h3>
+<p>The purple <strong>Feedback</strong> tab on the right edge. Reviewers leave comments, or drop a pin on an exact spot of a page. Every comment carries the reviewer's email address. On pages with questions for KCBS (listed in <code>review/questions.json</code>), the panel shows them, and reviewers answer with a comment starting "Q1: ". Comments are stored by the small <code>kcbs-review</code> Worker on Cloudflare, so they work only on the staging site, not on your own computer.</p>
+<p>The green <strong>Review</strong> tab under it shows each page's status (Draft, Ready for review, Changes requested, Approved, Changed since approval) and its history. Anyone can mark a page ready or request changes; only the approvers named in <code>worker/wrangler.toml</code> (<code>APPROVERS</code>) can approve, and only the English pages and guides. An approval records the page's version, so when a new prototype import changes the page it shows "Changed since approval". <strong>Preview</strong> hides all review tools and banners; <code>/questions/</code> lists every question with its answers.</p>
 <h3>Two builds from one codebase</h3>
 <table>
   <tr><th>Command</th><th>Builds</th><th>Safety check</th></tr>

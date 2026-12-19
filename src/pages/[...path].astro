@@ -1,6 +1,7 @@
 ---
 // Every page imported from the design prototype (src/prototype/pages.json), in each language.
 // Which pages build in production vs the review site: src/lib/prototype.ts.
+import { createHash } from 'node:crypto';
 import Layout from '../layouts/Layout.astro';
 import PostCard from '../components/PostCard.astro';
 import { protoPages, dropMissingLinks, LANG_NAME, type ProtoPage } from '../lib/prototype';
@@ -22,9 +23,13 @@ const isBlogIndex = page.kind === 'blog' && page.lang === 'en';
 // The prototype's blog list shows its own (draft) posts: on production only our published list shows.
 const html = isBlogIndex && !REVIEW ? '' : dropMissingLinks(page.html, built);
 const ourPosts = isBlogIndex ? posts : [];
+// Review tab: the page's version is a fingerprint of its own imported content (not the shared
+// nav, footer or styles), so only a change to this page marks its approval stale.
+const pageVersion = REVIEW ? createHash('sha256').update(page.html).digest('hex').slice(0, 16) : undefined;
+const approvable = page.lang === 'en' && (page.kind === 'page' || page.kind === 'guide');
 const source = page.kind === 'post' ? (/<p class="postmeta">([\s\S]*?)<\/p>/.exec(page.html)?.[1] || '').replace(/<[^>]+>/g, '').replace(/\s*·\s*Last reviewed.*$/, '') : '';
 ---
-<Layout title={page.base === 'home' ? 'Kansas City Barbeque Society | KCBS' : `${page.title} | KCBS`} description={page.description} lang={page.lang} base={page.base}>
+<Layout title={page.base === 'home' ? 'Kansas City Barbeque Society | KCBS' : `${page.title} | KCBS`} description={page.description} lang={page.lang} base={page.base} pageVersion={pageVersion} approvable={approvable}>
   {REVIEW && (page.lang !== 'en' || page.kind === 'post') && (
     <div class="wrap" style="padding-top:18px;">
       {page.lang !== 'en' && (

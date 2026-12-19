@@ -5,17 +5,26 @@
 // (Cf-Access-Jwt-Assertion); this Worker verifies it itself and takes the reviewer's
 // email from it, so a comment's author can't be faked from the browser.
 //
-//   GET  /_review/api/me                    -> { email }
+//   GET  /_review/api/me                    -> { email, approver }
 //   GET  /_review/api/comments?thread=/x/   -> { comments: [...] }  newest first
 //   POST /_review/api/comments              <- { thread, text, xPercent?, yPercent?, layout? }
+//   GET  /_review/api/status?thread=/x/     -> { entries: [...] }   newest first
+//   POST /_review/api/status                <- { thread, action, version?, note? }
+//        action: ready | changes | approve. Only emails in APPROVERS may approve;
+//        approve needs the page version (16 hex). Entries are never edited or deleted.
 //
 // Storage: KV namespace bound as COMMENTS. One key per comment:
 //   "c:<thread>:<newestFirst>:<id>" -> JSON comment
+//   "s:<thread>:<newestFirst>:<id>" -> JSON status entry: ready / changes (same append-only pattern)
+//   "a:<thread>:<newestFirst>:<id>" -> JSON approval. Kept apart, and outside the per-page cap,
+//        so a flood of ready/changes clicks can neither push an approval out of the list nor
+//        stop an approver from approving. Only named approvers can write here.
 // <newestFirst> is a reverse timestamp, so KV's alphabetical listing returns newest first.
 // Never one shared list per page: KV reads can be up to ~60 s stale, so read-modify-write
 // of a list silently loses comments saved close together (this happened, 2026-12-18).
 // Legacy keys "comments:<thread>" (a JSON array, first deploy only) are still read.
-// Settings (wrangler.toml [vars]): ACCESS_TEAM_DOMAIN, ACCESS_AUD, SITE_ORIGIN.
+// Settings (wrangler.toml [vars]): ACCESS_TEAM_DOMAIN, ACCESS_AUD, SITE_ORIGIN,
+// APPROVERS (comma-separated emails, case-insensitive).
 
 export const API = '/_review/api';
 export const MAX_TEXT = 2000;
@@ -29,14 +38,25 @@ const THREAD_RE = /^\/(?:[a-z0-9-]{1,80}\/){0,6}$/;
 export const validThread = (t) => typeof t === 'string' && THREAD_RE.test(t);
 export const legacyKey = (t) => `comments:${t}`;
 export const commentPrefix = (t) => `c:${t}:`;  // thread ids never contain ":"
+export const statusPrefix = (t) => `s:${t}:`;
+export const approvalPrefix = (t) => `a:${t}:`;
+export const ACTIONS = ['ready', 'changes', 'approve'];
+const VERSION_RE = /^[0-9a-f]{16}$/;
+
+export const isApprover = (email, env) =>
+  String(env.APPROVERS || '').split(',').map((a) => a.trim().toLowerCase()).filter(Boolean).includes(email);
 const NEWEST_FIRST_BASE = 9_999_999_999_999; // ms; good until the year 2286
 export const newestFirst = (ms) => String(NEWEST_FIRST_BASE - ms).padStart(13, '0');
 
+// One listing call: keys list newest first, so this is always the newest MAX_PER_THREAD,
+// and never more reads than that, however many keys rapid posting manages to create.
+async function listNewest(kv, prefix) {
+  const page = await kv.list({ prefix, limit: MAX_PER_THREAD });
+  return (await Promise.all(page.keys.map((k) => kv.get(k.name, 'json')))).filter(Boolean);
+}
+
 async function listComments(kv, thread) {
-  // One listing call: keys list newest first, so this is always the newest MAX_PER_THREAD,
-  // and never more reads than that, however many keys rapid posting manages to create.
-  const page = await kv.list({ prefix: commentPrefix(thread), limit: MAX_PER_THREAD });
-  const items = (await Promise.all(page.keys.map((k) => kv.get(k.name, 'json')))).filter(Boolean);
+  const items = await listNewest(kv, commentPrefix(thread));
   const legacy = (await kv.get(legacyKey(thread), 'json')) || [];
   const seen = new Set(items.map((c) => c.id));
   return [...items, ...legacy.filter((c) => !seen.has(c.id))]
@@ -69,6 +89,25 @@ export function validateComment(input) {
     comment.layout = layout;
   }
   return { comment };
+}
+
+// Checks a status entry. Returns { entry } or { error }. Approver rights are checked by the caller.
+export function validateStatus(input) {
+  if (!input || typeof input !== 'object') return { error: 'body must be a JSON object' };
+  const { thread, action, version, note } = input;
+  if (!validThread(thread)) return { error: 'bad thread' };
+  if (!ACTIONS.includes(action)) return { error: 'action must be ready, changes or approve' };
+  if (version !== undefined && !(typeof version === 'string' && VERSION_RE.test(version))) return { error: 'bad version' };
+  if (action === 'approve' && version === undefined) return { error: 'approve needs the page version' };
+  const entry = { thread, action };
+  if (version !== undefined) entry.version = version;
+  if (note !== undefined) {
+    if (typeof note !== 'string') return { error: 'note must be text' };
+    const clean = note.trim();
+    if (clean.length > MAX_TEXT) return { error: `note longer than ${MAX_TEXT} characters` };
+    if (clean) entry.note = clean;
+  }
+  return { entry };
 }
 
 // ---- Access token check -------------------------------------------------------------
@@ -119,8 +158,9 @@ export async function handle(request, env, fetchImpl = fetch) {
   if (!email) return json({ error: 'sign in required' }, 401);
 
   const route = url.pathname.slice(API.length);
-  if (route === '/me' && request.method === 'GET') return json({ email });
+  if (route === '/me' && request.method === 'GET') return json({ email, approver: isApprover(email, env) });
 
+  if (route === '/status') return handleStatus(request, env, url, email);
   if (route !== '/comments') return json({ error: 'not found' }, 404);
 
   if (request.method === 'GET') {
@@ -130,14 +170,8 @@ export async function handle(request, env, fetchImpl = fetch) {
   }
 
   if (request.method === 'POST') {
-    // Same-origin only: blocks another site from posting with a reviewer's login.
-    const origin = request.headers.get('origin');
-    if (origin !== env.SITE_ORIGIN) return json({ error: 'wrong origin' }, 403);
-    if (!(request.headers.get('content-type') || '').startsWith('application/json')) return json({ error: 'send JSON' }, 415);
-    const raw = await request.text();
-    if (raw.length > 8192) return json({ error: 'too large' }, 413);
-    let body;
-    try { body = JSON.parse(raw); } catch { return json({ error: 'bad JSON' }, 400); }
+    const { body, refusal } = await readPost(request, env);
+    if (refusal) return refusal;
     const { comment, error } = validateComment(body);
     if (error) return json({ error }, 400);
     const existing = await env.COMMENTS.list({ prefix: commentPrefix(body.thread), limit: MAX_PER_THREAD });
@@ -147,6 +181,44 @@ export async function handle(request, env, fetchImpl = fetch) {
     return json({ comment: saved }, 201);
   }
 
+  return json({ error: 'method not allowed' }, 405);
+}
+
+// Same-origin JSON POST body, or a refusal response.
+async function readPost(request, env) {
+  // Same-origin only: blocks another site from posting with a reviewer's login.
+  if (request.headers.get('origin') !== env.SITE_ORIGIN) return { refusal: json({ error: 'wrong origin' }, 403) };
+  if (!(request.headers.get('content-type') || '').startsWith('application/json')) return { refusal: json({ error: 'send JSON' }, 415) };
+  const raw = await request.text();
+  if (raw.length > 8192) return { refusal: json({ error: 'too large' }, 413) };
+  try { return { body: JSON.parse(raw) }; } catch { return { refusal: json({ error: 'bad JSON' }, 400) }; }
+}
+
+async function handleStatus(request, env, url, email) {
+  if (request.method === 'GET') {
+    const thread = url.searchParams.get('thread');
+    if (!validThread(thread)) return json({ error: 'bad thread' }, 400);
+    const [marks, approvals] = await Promise.all([
+      listNewest(env.COMMENTS, statusPrefix(thread)), listNewest(env.COMMENTS, approvalPrefix(thread))]);
+    const entries = [...marks, ...approvals].sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0));
+    return json({ entries });
+  }
+  if (request.method === 'POST') {
+    const { body, refusal } = await readPost(request, env);
+    if (refusal) return refusal;
+    const { entry, error } = validateStatus(body);
+    if (error) return json({ error }, 400);
+    const approve = entry.action === 'approve';
+    if (approve && !isApprover(email, env)) return json({ error: 'only named approvers can approve' }, 403);
+    const prefix = (approve ? approvalPrefix : statusPrefix)(entry.thread);
+    if (!approve) {
+      const existing = await env.COMMENTS.list({ prefix, limit: MAX_PER_THREAD });
+      if (existing.keys.length >= MAX_PER_THREAD) return json({ error: 'this page has too many status entries' }, 409);
+    }
+    const saved = { id: crypto.randomUUID(), ...entry, email, createdAt: new Date().toISOString() };
+    await env.COMMENTS.put(`${prefix}${newestFirst(Date.parse(saved.createdAt))}:${saved.id}`, JSON.stringify(saved));
+    return json({ entry: saved }, 201);
+  }
   return json({ error: 'method not allowed' }, 405);
 }
 

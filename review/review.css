@@ -1,0 +1,57 @@
+/* KCBS review site: Review tab. Review build only (see review/review.js). */
+.krv, .krv *, .krv-show { box-sizing: border-box; font-family: 'Hanken Grotesk', system-ui, sans-serif; }
+
+/* Collapsed tab: right edge, just under the Feedback tab (review.js sets its top). */
+.krv-tab {
+  position: fixed; right: 0; top: calc(50% + 110px); z-index: 2147483000;
+  transform: rotate(180deg); writing-mode: vertical-rl;
+  background: #1f6b3a; color: #fff; border: 0; border-radius: 0 8px 8px 0;
+  padding: 16px 9px; font-size: 14px; font-weight: 700; letter-spacing: .04em; cursor: pointer;
+  box-shadow: 0 2px 10px rgba(0,0,0,.25);
+}
+.krv-tab:hover { background: #17552e; }
+.krv-tab:focus-visible, .krv button:focus-visible, .krv a:focus-visible, .krv textarea:focus-visible, .krv-show:focus-visible { outline: 3px solid #f2b200; outline-offset: 2px; }
+
+.krv-panel {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 2147483002;
+  width: min(380px, 100vw); background: #fff; color: #1a1a1a;
+  border-left: 4px solid #1f6b3a; box-shadow: -6px 0 24px rgba(0,0,0,.18);
+  display: flex; flex-direction: column; padding: 14px 16px; overflow-y: auto; font-size: 15px;
+}
+.krv-panel[hidden] { display: none; }
+.krv-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.krv-title { font-weight: 800; font-size: 18px; color: #1f6b3a; }
+.krv-close { background: none; border: 0; font-size: 28px; line-height: 1; cursor: pointer; color: #333; padding: 2px 8px; }
+
+.krv-state { border: 1px solid #d5d9e0; border-left: 5px solid #8a8f99; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+.krv-state-ready { border-left-color: #2563eb; }
+.krv-state-changes { border-left-color: #c0392b; }
+.krv-state-approved { border-left-color: #1f6b3a; }
+.krv-state-changed { border-left-color: #b7791f; }
+.krv-label { font-weight: 800; font-size: 17px; margin: 0 0 4px; }
+.krv-sub { color: #4a4f59; font-size: 13px; margin: 2px 0; }
+.krv-note { margin: 6px 0 2px; white-space: pre-wrap; }
+.krv-flag { background: #fdecea; border-radius: 6px; padding: 8px 10px; margin-top: 8px; }
+.krv-flag-title { color: #a12a1f; font-weight: 800; margin: 0; }
+.krv-h { font-weight: 800; margin: 16px 0 4px; }
+.krv-history { list-style: none; padding: 0; margin: 0; }
+.krv-history li { border-top: 1px solid #e3e5ea; padding: 6px 0; }
+.krv label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+.krv textarea { width: 100%; font-size: 15px; padding: 8px; border: 1px solid #8a8f99; border-radius: 6px; resize: vertical; color: #1a1a1a; background: #fff; }
+.krv-row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
+.krv-tools { margin-top: 14px; padding-top: 10px; border-top: 1px solid #e3e5ea; }
+.krv-btn { border: 1px solid #1f6b3a; background: #fff; color: #1f6b3a; border-radius: 6px; padding: 7px 12px; font-size: 14px; font-weight: 700; cursor: pointer; }
+.krv-primary { background: #1f6b3a; color: #fff; }
+.krv-link { color: #1f6b3a; font-weight: 700; font-size: 14px; }
+.krv-msg { font-size: 14px; color: #4a4f59; margin-top: 8px; }
+
+/* Preview: every review tool and review banner hidden; one button brings them back. */
+.krv-show {
+  display: none; position: fixed; right: 12px; bottom: 12px; z-index: 2147483003;
+  background: #1f6b3a; color: #fff; border: 0; border-radius: 999px; padding: 8px 14px;
+  font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,.25);
+}
+html.kcbs-preview .krv-show { display: block; }
+html.kcbs-preview .kfb, html.kcbs-preview .kfb-layer, html.kcbs-preview .krv,
+html.kcbs-preview .review-banner, html.kcbs-preview [data-review="draft"],
+html.kcbs-preview .draft-flag { display: none !important; }

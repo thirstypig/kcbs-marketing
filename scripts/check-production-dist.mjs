@@ -14,6 +14,8 @@ export const MARKERS = [
   ['PROPOSAL', 'proposal tag'],
   ['class="draft-flag"', "prototype's draft flag"],
   ['Unreviewed translation', 'translation banner'],
+  ['kcbs-page-version', 'review page version'],
+  ['kcbs-approvable', 'review approvable flag'],
 ];
 
 export function checkProductionDist(dir, draftsDir = 'drafts/blog') {

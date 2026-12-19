@@ -16,7 +16,7 @@
     "docs:pdf": "bash scripts/build-docs-pdf.sh",
     "preview": "astro preview",
     "check": "astro check",
-    "test": "node --test 'worker/test/*.test.mjs'",
+    "test": "node --test 'worker/test/*.test.mjs' 'tests/unit/*.test.mjs'",
     "test:e2e": "playwright test"
   },
   "dependencies": {

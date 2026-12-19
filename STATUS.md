@@ -34,6 +34,7 @@ It is NOT the member portal (MemberLeap, mms.kcbs.us); it only links there, with
 - PRs 13–15: Kent Hayes's adapted articles, Bullsheet photos, advertisers page and reviewer questions (all review-only).
 - PR 16: prototype v19 imported (Organizers page, search, 97 review-only Bullsheet drafts, unreviewed de/ja/es translations); staging redeployed 2026-12-18.
 - PR 17: this STATUS.md and the rule to keep it current.
+- Review tab (review site): page status, recorded approvals by named approvers (jimmychang316 for now), Preview, /questions/ page.
 
 
 ## In progress
@@ -46,7 +47,7 @@ It is NOT the member portal (MemberLeap, mms.kcbs.us); it only links there, with
 - Email signup posts to a placeholder (no provider chosen).
 - No blog post has KCBS permission yet, so the production blog is empty.
 - Translations are unchecked by fluent speakers.
-- Review tab, page approvals, Questions page and Preview button were planned but never built; approvals arrive by email or comment.
+- Approvers: only Jimmy so far. KCBS approvers are added when named (Worker setting + sign-in list).
 - Since PR 16, guide edits made in the repo are lost at the next import; change the prototype instead.
 
 

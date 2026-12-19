@@ -12,8 +12,12 @@ interface Props {
   lang?: Lang;
   /** The prototype page id without its language (e.g. "compete", "guide-glossary"), for the language picker. */
   base?: string;
+  /** Review build only: fingerprint of the page's own content, for the Review tab's approvals. */
+  pageVersion?: string;
+  /** Review build only: the Review tab offers Approve on this page (English pages and guides). */
+  approvable?: boolean;
 }
-const { title, description, lang = 'en', base = 'home' } = Astro.props;
+const { title, description, lang = 'en', base = 'home', pageVersion, approvable = false } = Astro.props;
 const { nav, footer } = chromeFor(lang, base, Astro.url.pathname, await builtUrls());
 
 const org = {
@@ -43,8 +47,13 @@ const org = {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script type="application/ld+json" set:html={JSON.stringify(org)} />
+  {REVIEW && pageVersion && <meta name="kcbs-page-version" content={pageVersion}>}
+  {REVIEW && approvable && <meta name="kcbs-approvable" content="true">}
   {REVIEW && <link rel="stylesheet" href="/_review/feedback.css">}
   {REVIEW && <script is:inline src="/_review/feedback.js" defer></script>}
+  {REVIEW && <link rel="stylesheet" href="/_review/review.css">}
+  {REVIEW && <script is:inline>try{if(sessionStorage.getItem('kcbs-preview')==='1')document.documentElement.classList.add('kcbs-preview')}catch(e){}</script>}
+  {REVIEW && <script is:inline type="module" src="/_review/review.js"></script>}
 </head>
 <body>
   <div class="brandbar"></div>

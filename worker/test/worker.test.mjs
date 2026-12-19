@@ -49,7 +49,7 @@ function kv({ stale = false } = {}) {
   };
 }
 let env;
-beforeEach(() => { _resetCertCache(); env = { COMMENTS: kv(), ACCESS_TEAM_DOMAIN: TEAM, ACCESS_AUD: AUD, SITE_ORIGIN: ORIGIN }; });
+beforeEach(() => { _resetCertCache(); env = { COMMENTS: kv(), ACCESS_TEAM_DOMAIN: TEAM, ACCESS_AUD: AUD, SITE_ORIGIN: ORIGIN, APPROVERS: ' JimmyChang316@gmail.com , boss@kcbs.us' }; });
 
 const req = async (path, { method = 'GET', body, tok, origin = ORIGIN, type = 'application/json' } = {}) => {
   const headers = { 'cf-access-jwt-assertion': tok ?? (await token()) };
@@ -100,7 +100,12 @@ test('no token or bad token: 401, nothing stored', async () => {
 
 test('me returns the signed-in email', async () => {
   const r = await req('/_review/api/me');
-  assert.deepEqual(await r.json(), { email: 'reviewer@example.com' });
+  assert.deepEqual(await r.json(), { email: 'reviewer@example.com', approver: false });
+});
+
+test('me reports approver (APPROVERS with spaces and capitals still matches)', async () => {
+  const r = await req('/_review/api/me', { tok: await token({ email: 'jimmychang316@gmail.com' }) });
+  assert.deepEqual(await r.json(), { email: 'jimmychang316@gmail.com', approver: true });
 });
 
 test('post then list: newest first, author from the token not the body', async () => {
@@ -169,4 +174,91 @@ test('newest-first keys sort newest first', () => {
   const a = newestFirst(Date.UTC(2026, 0, 1)), b = newestFirst(Date.UTC(2027, 0, 1));
   assert.equal(a.length, 13); assert.equal(b.length, 13);
   assert.ok(b < a);
+});
+
+// ---- Page status -------------------------------------------------------------------
+
+const V = '0123456789abcdef';
+const approverTok = () => token({ email: 'JimmyChang316@gmail.com' });
+
+test('status: anyone can mark ready and request changes', async () => {
+  let r = await req('/_review/api/status', { method: 'POST', body: { thread: '/judge/', action: 'ready' } });
+  assert.equal(r.status, 201);
+  assert.equal((await r.json()).entry.email, 'reviewer@example.com');
+  r = await req('/_review/api/status', { method: 'POST', body: { thread: '/judge/', action: 'changes', note: ' Fix fee ' } });
+  assert.equal(r.status, 201);
+  const e = (await r.json()).entry;
+  assert.equal(e.note, 'Fix fee');
+  assert.equal(e.action, 'changes');
+  assert.equal(e.thread, '/judge/');
+  assert.ok(e.id && e.createdAt);
+});
+
+test('status: only approvers approve', async () => {
+  let r = await req('/_review/api/status', { method: 'POST', body: { thread: '/judge/', action: 'approve', version: V } });
+  assert.equal(r.status, 403);
+  assert.equal(env.COMMENTS.m.size, 0);
+  r = await req('/_review/api/status', { method: 'POST', body: { thread: '/judge/', action: 'approve', version: V }, tok: await approverTok() });
+  assert.equal(r.status, 201);
+  const e = (await r.json()).entry;
+  assert.equal(e.email, 'jimmychang316@gmail.com');
+  assert.equal(e.version, V);
+});
+
+test('status: approve needs a valid version', async () => {
+  const tok = await approverTok();
+  for (const version of [undefined, 'XYZ', '0123456789ABCDEF', '0123456789abcde']) {
+    const r = await req('/_review/api/status', { method: 'POST', body: { thread: '/judge/', action: 'approve', version }, tok });
+    assert.equal(r.status, 400, String(version));
+  }
+  assert.equal(env.COMMENTS.m.size, 0);
+});
+
+test('status: author comes from the token, never the body', async () => {
+  const r = await req('/_review/api/status', { method: 'POST', body: { thread: '/judge/', action: 'ready', email: 'faker@x.com' } });
+  assert.equal((await r.json()).entry.email, 'reviewer@example.com');
+});
+
+test('status: bad input refused', async () => {
+  const bad = [
+    [{ thread: '/judge/', action: 'publish' }, 400],
+    [{ thread: '/judge/', action: 'changes', note: 'x'.repeat(MAX_TEXT + 1) }, 400],
+    [{ thread: '/judge/', action: 'changes', note: 5 }, 400],
+    [{ thread: '../x', action: 'ready' }, 400],
+    [{ thread: '/judge/', action: 'ready', version: 'nothex' }, 400],
+  ];
+  for (const [body, status] of bad) assert.equal((await req('/_review/api/status', { method: 'POST', body })).status, status, JSON.stringify(body).slice(0, 60));
+  assert.equal((await req('/_review/api/status', { method: 'POST', body: { thread: '/judge/', action: 'ready' }, origin: 'https://evil.example' })).status, 403);
+  assert.equal((await req('/_review/api/status?thread=nope')).status, 400);
+  assert.equal(env.COMMENTS.m.size, 0);
+});
+
+test('status: newest first, one key per entry, separate from comments', async () => {
+  for (const action of ['ready', 'changes', 'ready']) {
+    await req('/_review/api/status', { method: 'POST', body: { thread: '/judge/', action, note: action } });
+    await new Promise((r) => setTimeout(r, 3));
+  }
+  const { entries } = await (await req('/_review/api/status?thread=/judge/')).json();
+  assert.deepEqual(entries.map((e) => e.action), ['ready', 'changes', 'ready']);
+  assert.ok(entries[0].createdAt > entries[2].createdAt);
+  assert.equal(env.COMMENTS.m.size, 3);
+  assert.ok([...env.COMMENTS.m.keys()].every((k) => k.startsWith('s:/judge/:')));
+  assert.deepEqual((await (await req('/_review/api/comments?thread=/judge/')).json()).comments, []);
+});
+
+test('status: a flood of ready clicks can neither bury nor block an approval', async () => {
+  const tok = await approverTok();
+  await req('/_review/api/status', { method: 'POST', body: { thread: '/judge/', action: 'approve', version: V }, tok });
+  for (let i = 0; i < MAX_PER_THREAD; i++) {
+    const ms = Date.UTC(2027, 0, 1, 0, 0, 0, i);
+    env.COMMENTS.m.set(`s:/judge/:${newestFirst(ms)}:r${i}`, JSON.stringify({ id: `r${i}`, thread: '/judge/', action: 'ready', email: 'x@y.z', createdAt: new Date(ms).toISOString() }));
+  }
+  assert.equal((await req('/_review/api/status', { method: 'POST', body: { thread: '/judge/', action: 'ready' } })).status, 409);
+  let { entries } = await (await req('/_review/api/status?thread=/judge/')).json();
+  assert.ok(entries.some((e) => e.action === 'approve'), 'approval still listed');
+  const r = await req('/_review/api/status', { method: 'POST', body: { thread: '/judge/', action: 'approve', version: V }, tok });
+  assert.equal(r.status, 201, 'approver not blocked by the cap');
+  ({ entries } = await (await req('/_review/api/status?thread=/judge/')).json());
+  assert.equal(entries.filter((e) => e.action === 'approve').length, 2);
+  assert.ok(entries[0].createdAt >= entries[1].createdAt, 'still newest first');
 });

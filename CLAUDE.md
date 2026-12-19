@@ -87,7 +87,7 @@ Rules for every session (Claude included):
 | `src/content/blog/*.md` | Published blog posts (approved Bullsheet stories). Drafts: `drafts/blog/` (review build only). |
 | `src/content.config.ts` | Blog frontmatter schema. |
 | `public/images/` | Photos (resized to max 1600 px) and the logo. |
-| `review/` | Review-site tools (Feedback tab). Copied to `dist/_review/` by the review build only. |
+| `review/` | Review-site tools: Feedback tab (`feedback.js`), Review tab (`review.js`, status rules in `status.js`), Questions page answers (`questions-page.js`). Copied to `dist/_review/` by the review build only. Approvers: `APPROVERS` in `worker/wrangler.toml`. |
 | `review/questions.json` | Questions for reviewers, by page path (e.g. `"/advertisers/"`). Shown in the Feedback panel; answers are comments starting "Q1: ". |
 | `src/pages/[reviewPage].astro` | Review-only pages (now: `/advertisers/`). Built only when `REVIEW`; data in `src/data/bullsheet-ads.json`, images in `drafts/images/ads/`. |
 | `worker/` | `kcbs-review` Worker: comments and pins (KV). Deployed by Claude via the Cloudflare MCP, after asking. |
