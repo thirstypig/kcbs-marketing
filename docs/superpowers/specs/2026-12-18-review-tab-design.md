@@ -114,8 +114,10 @@ comments:
   forced "Ready first" step)*.
 - Saved entry: `{ id, thread, action, version, note?, email, createdAt }`. `email` comes only from
   the verified token, as for comments.
-- Storage: one KV key per entry, `s:<thread>:<newestFirst>:<id>`, the same append-only pattern as
-  comments (KV reads can be ~60 s stale; never read-modify-write a shared list).
+- Storage: one KV key per entry, the same append-only pattern as comments (KV reads can be ~60 s
+  stale; never read-modify-write a shared list). Ready/changes entries: `s:<thread>:<newestFirst>:<id>`,
+  capped at 200 per page. Approvals: `a:<thread>:<newestFirst>:<id>`, kept apart and outside the cap,
+  so a flood of other clicks can't bury or block them (as built in PR 21).
 - `APPROVERS` is a comma-separated, case-insensitive list in `[vars]`.
 - The Worker trusts the `version` the page sends *(Claude's call: only approvers can approve, and
   they are trusted; checking it would mean the Worker fetching and hashing the page)*.

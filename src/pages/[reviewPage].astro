@@ -86,7 +86,7 @@ const longDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('e
         </div>
       </section>
     ))}
-      </div></div></div>
+  </div></div></div>
   <script is:inline type="module" src="/_review/questions-page.js"></script>
 </Layout>
 )}
@@ -116,7 +116,7 @@ const longDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('e
     .kch-date { border-top: 1px solid #e3e5ea; padding: 10px 0; }
     .kch-date > summary { cursor: pointer; list-style: none; display: flex; align-items: baseline; gap: 8px; }
     .kch-date > summary::-webkit-details-marker { display: none; }
-    .kch-date > summary::before { content: '▸'; display: inline-block; width: 1em; transition: transform .15s; color: var(--grey); }
+    .kch-date > summary::before { content: '▸' / ''; display: inline-block; width: 1em; transition: transform .15s; color: var(--grey); }
     .kch-date[open] > summary::before { transform: rotate(90deg); }
     .kch-day { display: inline; font-size: 1.15rem; margin: 0; }
     .kch-n { color: var(--grey); font-size: .9rem; }

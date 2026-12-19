@@ -172,3 +172,22 @@ test('a question with no answers shows no stray text, and says when and why it w
   await expect(q.getByText('Asked December 18, 2026')).toBeVisible();
   await expect(q.getByText(/^Why we ask: /)).toBeVisible();
 });
+
+test('after Save, focus stays on the question', async ({ page }) => {
+  await mockWorker(page);
+  await page.goto('/questions/');
+  const q = question(page.locator('section[data-thread]'), LAUNCH);
+  await q.getByRole('radio', { name: /^Sell at launch/ }).check();
+  await q.getByRole('button', { name: 'Save answer' }).click();
+  await expect(q.getByText('Saved.')).toBeVisible();
+  expect(await q.evaluate((f) => f.contains(document.activeElement))).toBe(true);
+});
+
+test('/questions/ keeps the question list and says so when questions.json fails', async ({ page }) => {
+  await mockWorker(page);
+  await page.route('**/_review/questions.json', (r) => r.fulfill({ status: 500, body: 'oops' }));
+  await page.goto('/questions/');
+  const first = page.locator('section[data-thread]').first();
+  await expect(first.getByRole('listitem').first()).toBeVisible();
+  await expect(page.getByText("The answer forms couldn't load. Reload the page to try again.").first()).toBeVisible();
+});

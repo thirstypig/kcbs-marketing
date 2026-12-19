@@ -134,7 +134,8 @@
     try {
       const r = await fetch(`${API}/comments?thread=${encodeURIComponent(thread)}`, { credentials: 'same-origin', headers: { accept: 'application/json' } });
       if (!r.ok || !(r.headers.get('content-type') || '').includes('application/json')) throw new Error(String(r.status));
-      comments = (await r.json()).comments || [];
+      const list = (await r.json())?.comments;
+      comments = Array.isArray(list) ? list : [];
       state = 'ready';
     } catch { state = 'unavailable'; }
     render();

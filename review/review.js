@@ -62,7 +62,7 @@ if (!window.__kcbsReview) {
   // ---- Elements -----------------------------------------------------------------------
   const root = el('div', { class: 'krv', 'data-review': 'review' });
   const tab = el('button', { type: 'button', class: 'krv-tab', 'aria-controls': 'krv-panel', 'aria-expanded': 'false', text: 'Review' });
-  const panel = el('aside', { class: 'krv-panel', id: 'krv-panel', 'aria-label': 'Review this page', hidden: '' });
+  const panel = el('aside', { class: 'krv-panel', id: 'krv-panel', 'aria-label': 'Review this page', tabindex: '-1', hidden: '' });
   const closeBtn = el('button', { type: 'button', class: 'krv-close', 'aria-label': 'Close review', text: '×' });
   const body = el('div', { class: 'krv-body' });
   panel.append(el('div', { class: 'krv-head' }, el('span', { class: 'krv-title', text: 'Review' }), closeBtn), body);
@@ -135,7 +135,8 @@ if (!window.__kcbsReview) {
     if (approvable && me?.approver && (s.state !== 'approved' || s.flags.length)) {
       row.append(el('button', { type: 'button', class: 'krv-btn krv-primary', text: s.state === 'approved' ? 'Approve again' : 'Approve this page', onclick: () => { mode = 'confirm'; render(); } }));
     }
-    if (s.state !== 'ready') row.append(el('button', { type: 'button', class: 'krv-btn', text: 'Ready for review', onclick: () => send({ action: 'ready' }) }));
+    // An approval stands until the page changes, so "ready" would mean nothing on an approved page.
+    if (s.state !== 'ready' && s.state !== 'approved') row.append(el('button', { type: 'button', class: 'krv-btn', text: 'Ready for review', onclick: () => send({ action: 'ready' }) }));
     row.append(el('button', { type: 'button', class: 'krv-btn', text: 'Request changes', onclick: () => { mode = 'changes'; message = ''; render(); } }));
     wrap.append(row);
     if (!approvable) wrap.append(el('p', { class: 'krv-sub', text: 'Only the English pages and guides can be approved here.' }));
@@ -183,10 +184,15 @@ if (!window.__kcbsReview) {
     try {
       const [m, st] = await Promise.all([getJson('/me'), getJson(`/status?thread=${encodeURIComponent(thread)}`)]);
       me = m;
-      entries = st.entries || [];
+      entries = Array.isArray(st?.entries) ? st.entries : [];
       state = 'ready';
     } catch { state = 'unavailable'; }
     render();
+  }
+  let clearTimer = 0;
+  function clearSoon() {
+    clearTimeout(clearTimer);
+    clearTimer = setTimeout(() => { if (message === 'Saved.') { message = ''; render(); } }, 4000);
   }
   async function send(body) {
     if (busy) return;
@@ -202,9 +208,12 @@ if (!window.__kcbsReview) {
       // Show it now: KV listings can lag up to a minute behind a write.
       entries = [data.entry, ...entries];
       mode = null; message = 'Saved.'; draft = '';
+      clearSoon();
     } catch (err) { message = `Not saved: ${err.message}`; }
     busy = false;
     render();
+    // The clicked button was re-rendered away; keep keyboard users in the panel.
+    if (!panel.hidden && !panel.contains(document.activeElement)) panel.focus();
   }
 
   // ---- Open / close -------------------------------------------------------------------
