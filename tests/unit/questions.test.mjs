@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { checkQuestions, questionsFor, tally, orphanedQuestions, OTHER, ID_RE } from '../../review/questions-lib.js';
 
 const real = JSON.parse(readFileSync(new URL('../../review/questions.json', import.meta.url), 'utf8'));
-const q = (id, choices = [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }], extra = {}) => ({ id, text: `Question ${id}?`, choices, ...extra });
+const q = (id, choices = [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }], extra = {}) => ({ id, text: `Question ${id}?`, asked: '2026-12-18', why: 'Because.', choices, ...extra });
 
 test('the real questions.json is valid, with 8 questions', () => {
   assert.deepEqual(checkQuestions(real), []);
@@ -73,4 +73,15 @@ test('checkQuestions also refuses bad page paths, more than 4 choices, and a non
   assert.ok(checkQuestions({ '/x/': [q('one', four)] }).length > 0, '5 choices');
   assert.ok(checkQuestions({ '/x/': [q('one', [{ id: 'a', label: 'A', suggested: 'yes' }, { id: 'b', label: 'B' }])] }).length > 0, 'suggested "yes"');
   assert.deepEqual(checkQuestions({ '/x/': [q('one', four.slice(0, 4))] }), []);
+});
+
+test('every question says when it was asked and why', () => {
+  for (const qs of Object.values(real)) for (const x of qs) {
+    assert.match(x.asked, /^\d{4}-\d{2}-\d{2}$/, x.id);
+    assert.ok(x.why && x.why.trim().length > 20, x.id);
+  }
+  const page = (extra) => ({ '/blog/': [q('x', undefined, extra)] });
+  assert.deepEqual(checkQuestions(page({})), []);
+  for (const bad of [{ asked: undefined }, { asked: '18 Dec' }, { asked: '2026-02-30' }, { why: undefined }, { why: '  ' }])
+    assert.ok(checkQuestions(page(bad)).length > 0, JSON.stringify(bad));
 });

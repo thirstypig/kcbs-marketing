@@ -99,7 +99,7 @@ Rules for every session (Claude included):
 | `public/images/` | Photos (resized to max 1600 px) and the logo. |
 | `review/` | Review-site tools: Feedback tab (`feedback.js`), Review tab (`review.js`, status rules in `status.js`), multiple-choice answers to reviewer questions (`answers.js`, rules in `questions-lib.js`, used by the Feedback panel and `/questions/` via `questions-page.js`). Copied to `dist/_review/` by the review build only. Approvers: `APPROVERS` in `worker/wrangler.toml`. |
 | `review/changelog.json` | The "What's changed" log at `/changes/` (review only, linked from the Review tab). One entry per PR; rules in `review/changelog-lib.js`. A bad file fails the review build. |
-| `review/questions.json` | Questions for reviewers, by page path (e.g. `"/advertisers/"`). Each question has a permanent `id`, `text` and 2–4 `choices` (one may be `suggested`). New id when a question's meaning changes. A bad file fails the review build. |
+| `review/questions.json` | Questions for reviewers, by page path (e.g. `"/advertisers/"`). Each question has a permanent `id`, `text`, `asked` (date asked, YYYY-MM-DD), `why` (why we ask) and 2–4 `choices` (one may be `suggested`). New id when a question's meaning changes. A bad file fails the review build. |
 | `src/pages/[reviewPage].astro` | Review-only pages (now: `/advertisers/`). Built only when `REVIEW`; data in `src/data/bullsheet-ads.json`, images in `drafts/images/ads/`. |
 | `worker/` | `kcbs-review` Worker: comments and pins (KV). Deployed by Claude via the Cloudflare MCP, after asking. |
 | `tests/e2e/` | Playwright tests: review tools, languages, search, blog (Worker mocked). |

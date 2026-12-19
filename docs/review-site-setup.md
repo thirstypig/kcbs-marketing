@@ -73,7 +73,8 @@ block them). The author always comes from the login token.
 
 ## Reviewer questions (multiple choice)
 
-Questions live in `review/questions.json`, by page path: each has an `id`, `text` and 2–4
+Questions live in `review/questions.json`, by page path: each has an `id`, `text`, `asked`
+(the date asked, `YYYY-MM-DD`), `why` (one or two sentences on why we ask) and 2–4
 `choices` (`id`, `label`, optional `suggested: true`, at most one). "Something else (say in the
 comment)" is added to every question. A bad file fails the review build.
 

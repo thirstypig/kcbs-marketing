@@ -64,6 +64,8 @@ html.kfb-placing, html.kfb-placing * { cursor: crosshair !important; }
 .kqa-q { border: 0; border-top: 1px solid #d9c8ea; margin: 0; padding: 10px 0 8px; min-width: 0; }
 .kqa-q:first-of-type { border-top: 0; padding-top: 0; }
 .kqa-text { font-weight: 700; font-size: 14.5px; color: #1a1a1a; padding: 0; margin: 0 0 6px; }
+.kqa-asked { font-size: 12px; color: #6b6f78; margin: -2px 0 4px; }
+.kqa-why { font-size: 13px; color: #3d4048; margin: 0 0 8px; line-height: 1.45; }
 .kqa-choices { display: grid; gap: 4px; margin: 0 0 6px; }
 .kqa-choice { display: flex; gap: 6px; align-items: baseline; font-size: 14px; cursor: pointer; }
 .kqa-sugg { font-size: 11px; font-weight: 700; color: #1f6b3a; background: #e3f2e8; border-radius: 999px; padding: 1px 7px; }

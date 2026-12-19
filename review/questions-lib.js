@@ -11,6 +11,12 @@ const THREAD_RE = /^\/(?:[a-z0-9-]{1,80}\/){0,6}$/; // page paths, as the Worker
 export const OTHER = Object.freeze({ id: 'other', label: 'Something else (say in the comment)' });
 
 // Every problem in the file, as messages. Empty means valid.
+const validDate = (d) => {
+  if (typeof d !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
+  const t = new Date(`${d}T12:00:00Z`);
+  return !isNaN(t) && t.toISOString().startsWith(d);
+};
+
 export function checkQuestions(data) {
   const errs = [];
   if (!data || typeof data !== 'object' || Array.isArray(data)) return ['the file must be an object of page paths'];
@@ -25,6 +31,8 @@ export function checkQuestions(data) {
       else if (seen.has(q.id)) errs.push(`${where}: duplicate id "${q.id}"`);
       else seen.add(q.id);
       if (typeof q.text !== 'string' || !q.text.trim()) errs.push(`${where}: text is empty`);
+      if (!validDate(q.asked)) errs.push(`${where}: asked must be the date asked, YYYY-MM-DD`);
+      if (typeof q.why !== 'string' || !q.why.trim()) errs.push(`${where}: why is empty (say why we ask)`);
       const choices = Array.isArray(q.choices) ? q.choices : [];
       if (choices.length < 2 || choices.length > 4) errs.push(`${where}: needs 2 to 4 choices`);
       const ids = new Set();
