@@ -1,7 +1,9 @@
 # KCBS marketing site
 
 Public marketing site for the Kansas City Barbeque Society. Static Astro site. Staging runs on
-Cloudflare Pages; production (kcbs.us) is planned for GitHub Pages. Two people build it, both using Claude Code. The MemberLeap member portal
+Cloudflare Pages; production (kcbs.us) is planned for GitHub Pages. Two people build it, both using Claude Code.
+**Patrick (the prototype's designer) owns the project; Jimmy helps** (Jimmy, 2026-12-18): in anything
+written for Patrick or reviewers, present it that way. The accounts are a separate matter (see Ownership rules). The MemberLeap member portal
 (mms.kcbs.us, join, events) is NOT part of this repo; we only link to it.
 
 ## Where it runs
@@ -122,7 +124,7 @@ One codebase, two builds. `SITE_MODE=review` turns the review features on.
 | `npm run dev:review` | local review preview | — |
 | `npm run compare:production` | builds `main` and this branch | fails unless production output is identical |
 | `npm test` | kcbs-review Worker unit tests | in-memory KV, fake Access keys; never the real Worker |
-| `npm run test:e2e` | browser tests of the review tools | review build served locally, Worker mocked |
+| `npm run test:e2e` | browser tests of the review tools | review build served by `scripts/serve-dist.py` (not `python -m http.server`: its 5-connection queue dropped files at random), Worker mocked |
 
 - Review-only code checks `REVIEW` from `src/lib/site-mode.ts`. Production must never contain
   `data-site-mode="review"`, `/_review/`, draft banners, `data-review` or `PROPOSAL`.
@@ -179,5 +181,7 @@ stuck (this happened on staging, 2026-12-17).
 ## Open items
 
 - Email signup form (in the prototype's guides hub) posts to a placeholder. Pick an email provider.
-- Invite the collaborator (Settings → Collaborators), then set required approvals to 1.
+- Invite Patrick on GitHub (planned Monday 2026-12-21), then set required approvals to 1.
+- Approvers: only Jimmy can approve so far. Add Patrick and KCBS approvers when named (`APPROVERS` + Access list).
+- Decide production hosting for kcbs.us (GitHub Pages as planned, or Cloudflare like staging) before launch work.
 - Repo transfer to a KCBS GitHub organization.
