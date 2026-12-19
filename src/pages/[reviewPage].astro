@@ -5,6 +5,14 @@ import Layout from '../layouts/Layout.astro';
 import { REVIEW } from '../lib/site-mode';
 import ads from '../data/bullsheet-ads.json';
 import questions from '../../review/questions.json';
+import { checkQuestions } from '../../review/questions-lib.js';
+
+// A bad review/questions.json fails the review build. Change a question's or choice's id when its
+// meaning changes, so old answers aren't counted toward the new meaning.
+if (REVIEW) {
+  const errs = checkQuestions(questions);
+  if (errs.length) throw new Error(`review/questions.json: ${errs.join('; ')}`);
+}
 
 export function getStaticPaths() {
   return REVIEW ? [{ params: { reviewPage: 'advertisers' } }, { params: { reviewPage: 'questions' } }] : [];
@@ -68,9 +76,9 @@ const total = ads.reduce((n, a) => n + a.placements.length, 0);
       <section style="border-top:1px solid #e3e5ea;padding:18px 0;">
         <h2 style="margin-bottom:8px;"><a href={path}>{pageName(path)}</a></h2>
         <ol style="padding-left:22px;">
-          {(qs as string[]).map((q, i) => (
+          {(qs as { text: string }[]).map((q, i) => (
             <li data-thread={path} data-q={String(i + 1)} style="margin-bottom:14px;">
-              <p style="margin:0 0 4px;font-weight:600;">{q}</p>
+              <p style="margin:0 0 4px;font-weight:600;">{q.text}</p>
               <ul class="kq-answers" style="list-style:none;padding:0;margin:0;color:var(--grey);"></ul>
             </li>
           ))}

@@ -1,13 +1,47 @@
 {
   "/advertisers/": [
-    "Should the new site sell sponsor spots at launch, or wait until after launch?",
-    "Which pages should carry a sponsor spot: the home page, blog posts, guides, or the contest calendar?",
-    "Should a Bullsheet ad come with a website spot as a bundle, or be sold separately?",
-    "Most Bullsheet advertisers are contest organizers. Would a featured listing on the contest calendar serve them better than a banner?",
-    "Who at KCBS sells and approves website ads? And must an advertiser agree before their Bullsheet ad appears on the website?"
+    { "id": "ads-launch", "text": "Should the new site sell sponsor spots at launch, or wait until after launch?",
+      "choices": [
+        { "id": "launch", "label": "Sell at launch" },
+        { "id": "wait", "label": "Wait until after launch", "suggested": true },
+        { "id": "board", "label": "Decide at the board meeting" } ] },
+    { "id": "ads-pages", "text": "Which pages should carry a sponsor spot?",
+      "choices": [
+        { "id": "blog-calendar", "label": "Blog posts and contest calendar", "suggested": true },
+        { "id": "all", "label": "All four (home, blog, guides, calendar)" },
+        { "id": "home", "label": "Home page only" },
+        { "id": "none", "label": "None for now" } ] },
+    { "id": "ads-bundle", "text": "Should a Bullsheet ad come with a website spot as a bundle, or be sold separately?",
+      "choices": [
+        { "id": "bundle-plus", "label": "Bundle, with a website-only option", "suggested": true },
+        { "id": "bundle", "label": "Bundle only" },
+        { "id": "separate", "label": "Separately only" } ] },
+    { "id": "ads-calendar", "text": "Most Bullsheet advertisers are contest organizers. Would a featured listing on the contest calendar serve them better than a banner?",
+      "choices": [
+        { "id": "listing", "label": "Featured listing", "suggested": true },
+        { "id": "banner", "label": "Banner" },
+        { "id": "both", "label": "Offer both" } ] },
+    { "id": "ads-owner", "text": "Who at KCBS sells and approves website ads?",
+      "choices": [
+        { "id": "marketing", "label": "Marketing staff" },
+        { "id": "director", "label": "Executive director" },
+        { "id": "committee", "label": "A board committee" } ] },
+    { "id": "ads-consent", "text": "Must an advertiser agree before their Bullsheet ad appears on the website?",
+      "choices": [
+        { "id": "ask", "label": "Yes, ask each advertiser first", "suggested": true },
+        { "id": "contract", "label": "No, the Bullsheet contract covers it" },
+        { "id": "check", "label": "Check the contract first" } ] }
   ],
   "/blog/": [
-    "Bullsheet photos are credited \"Photo: The Bullsheet, month year\". Is that the credit KCBS wants, or should each photo name its photographer?",
-    "Some stories are \"adapted from The Bullsheet\" (rewritten, with the original writer credited). Is that label clear to readers?"
+    { "id": "blog-credit", "text": "Bullsheet photos are credited \"Photo: The Bullsheet, month year\". Is that the credit KCBS wants?",
+      "choices": [
+        { "id": "keep", "label": "Keep \"Photo: The Bullsheet, month year\"", "suggested": true },
+        { "id": "photographer", "label": "Name the photographer when known" },
+        { "id": "editor", "label": "Ask the Bullsheet editor" } ] },
+    { "id": "blog-adapted", "text": "Some stories are \"Adapted from The Bullsheet\" (rewritten, with the original writer credited). Is that label clear to readers?",
+      "choices": [
+        { "id": "clear", "label": "Yes, it's clear", "suggested": true },
+        { "id": "clearer", "label": "Needs clearer wording" },
+        { "id": "dont", "label": "Don't publish adapted stories" } ] }
   ]
 }
