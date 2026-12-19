@@ -262,3 +262,45 @@ test('status: a flood of ready clicks can neither bury nor block an approval', a
   assert.equal(entries.filter((e) => e.action === 'approve').length, 2);
   assert.ok(entries[0].createdAt >= entries[1].createdAt, 'still newest first');
 });
+
+// ---- Answers to reviewer questions ------------------------------------------------------
+
+const answer = (body, opts) => req('/_review/api/answers', { method: 'POST', body, ...opts });
+
+test('answers: post then list, author from the token not the body', async () => {
+  let r = await answer({ thread: '/advertisers/', question: 'ads-launch', choice: 'wait', comment: '  board first  ', email: 'x@evil.com' });
+  assert.equal(r.status, 201);
+  const a = (await r.json()).answer;
+  assert.equal(a.email, 'reviewer@example.com');
+  assert.equal(a.comment, 'board first');
+  r = await answer({ thread: '/advertisers/', question: 'ads-launch', choice: 'launch' }, { tok: await token({ email: 'b@kcbs.us' }) });
+  assert.equal(r.status, 201);
+  assert.ok(!('comment' in (await r.json()).answer));
+  const { answers } = await (await req('/_review/api/answers?thread=/advertisers/')).json();
+  assert.deepEqual(answers.map((x) => x.email), ['b@kcbs.us', 'reviewer@example.com']);
+  assert.ok([...env.COMMENTS.m.keys()].every((k) => k.startsWith('q:/advertisers/:')));
+});
+
+test('answers: bad input refused, nothing stored', async () => {
+  const ok = { thread: '/advertisers/', question: 'ads-launch', choice: 'wait' };
+  for (const bad of [{ ...ok, thread: 'nope' }, { ...ok, question: 'Ads Launch' }, { ...ok, choice: '' }, { ...ok, choice: 'other' },
+    { ...ok, choice: 'other', comment: '   ' }, { ...ok, comment: 'x'.repeat(MAX_TEXT + 1) }, { ...ok, comment: 5 }])
+    assert.equal((await answer(bad)).status, 400, JSON.stringify(bad).slice(0, 80));
+  assert.equal((await answer(ok, { origin: 'https://evil.example' })).status, 403);
+  assert.equal((await req('/_review/api/answers?thread=/advertisers/', { tok: 'junk' })).status, 401);
+  assert.equal(env.COMMENTS.m.size, 0);
+  assert.equal((await answer({ ...ok, choice: 'other', comment: 'Ask the board' })).status, 201);
+});
+
+test('answers: a full page refuses more (409)', async () => {
+  for (let i = 0; i < MAX_PER_THREAD; i++) env.COMMENTS.m.set(`q:/blog/:${newestFirst(Date.UTC(2026, 11, 18, 0, 0, 0, i))}:id${i}`, JSON.stringify({ id: `id${i}` }));
+  assert.equal((await answer({ thread: '/blog/', question: 'blog-credit', choice: 'keep' })).status, 409);
+});
+
+test('answers: two saved close together are both kept, even with stale KV reads', async () => {
+  env.COMMENTS = kv({ stale: true });
+  await answer({ thread: '/blog/', question: 'blog-credit', choice: 'keep' });
+  await answer({ thread: '/blog/', question: 'blog-credit', choice: 'editor' });
+  const { answers } = await (await req('/_review/api/answers?thread=/blog/')).json();
+  assert.deepEqual(answers.map((a) => a.choice).sort(), ['editor', 'keep']);
+});
