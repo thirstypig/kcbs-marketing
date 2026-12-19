@@ -213,3 +213,25 @@ test('the Review tab stays on screen on a short phone', async ({ page }) => {
   expect(box.y + box.height, 'clear of the bottom edge').toBeLessThanOrEqual(560 - 8);
   expect(box.width, 'one column of text, not squeezed into two').toBeLessThanOrEqual(40);
 });
+
+// ---- Small fixes (2026-12-18) -----------------------------------------------------------
+test('an approved page offers no "Ready for review"', async ({ page }) => {
+  await page.goto('/judge/');
+  const v = await versionOf(page);
+  await mockWorker(page, { entries: [{ id: 'a', action: 'approve', version: v, email: 'jimmychang316@gmail.com', createdAt: ago(10) }] });
+  await page.reload();
+  const panel = await openReview(page);
+  await expect(panel.getByText('Approved', { exact: true })).toBeVisible();
+  await expect(panel.getByRole('button', { name: 'Request changes' })).toBeVisible();
+  await expect(panel.getByRole('button', { name: 'Ready for review' })).toHaveCount(0);
+});
+
+test('after a click, focus stays in the panel, and "Saved." clears after a few seconds', async ({ page }) => {
+  await mockWorker(page);
+  await page.goto('/judge/');
+  const panel = await openReview(page);
+  await panel.getByRole('button', { name: 'Ready for review' }).click();
+  await expect(panel.getByText('Saved.')).toBeVisible();
+  expect(await panel.evaluate((p) => p.contains(document.activeElement))).toBe(true);
+  await expect(panel.getByText('Saved.')).toHaveCount(0, { timeout: 8000 });
+});

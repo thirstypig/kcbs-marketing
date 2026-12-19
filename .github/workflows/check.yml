@@ -21,11 +21,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Change log entry (the review site's "What's changed" page)
-        if: ${{ !contains(github.event.pull_request.labels.*.name, 'no-changelog') }}
-        run: node scripts/check-changelog.mjs
-        env:
-          BASE_REF: origin/${{ github.base_ref }}
       - name: Production build + leak guard
         run: npm run build
       - name: Review build + noindex check
@@ -34,3 +29,9 @@ jobs:
         run: npm test
       - name: Browser tests (review tools, Worker mocked)
         run: npx playwright install --with-deps chromium && npm run test:e2e
+      - name: Change log entry (the review site's "What's changed" page)
+        # Last, so a missing entry doesn't hide the build and test results.
+        if: ${{ !contains(github.event.pull_request.labels.*.name, 'no-changelog') }}
+        run: node scripts/check-changelog.mjs
+        env:
+          BASE_REF: origin/${{ github.base_ref }}

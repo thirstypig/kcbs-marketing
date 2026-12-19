@@ -84,6 +84,7 @@ export async function mountQuestions(container, { thread, questions }) {
         answers = [data.answer, ...answers];
         renderQuestion(q, fs);
         fs.querySelector('.kqa-msg').textContent = 'Saved.';
+        fs.querySelector('.kqa-save').focus(); // the old button is gone; keep keyboard users in place
       } catch (e) {
         // Keep the pick and the typed comment so nothing is lost.
         msg.textContent = `Not saved: ${e.message}`;

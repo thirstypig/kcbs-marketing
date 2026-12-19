@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { needsEntry } from '../../scripts/check-changelog.mjs';
+import { needsEntry, addsEntry } from '../../scripts/check-changelog.mjs';
 
 const run = (...files) => spawnSync('node', ['scripts/check-changelog.mjs', '--files', files.join(',')], { encoding: 'utf8' });
 
@@ -21,4 +21,13 @@ test('the check fails a site change without a log entry, and passes with one', (
   assert.match(bad.stderr, /review\/changelog\.json/);
   assert.equal(run('review/review.js', 'review/changelog.json').status, 0);
   assert.equal(run('docs/a.md').status, 0);
+});
+
+test('addsEntry: the log must gain a new entry, not just be touched', () => {
+  const a = { date: '2026-12-18', title: 'A' }, b = { date: '2026-12-18', title: 'B' };
+  assert.equal(addsEntry([a], [b, a]), true);
+  assert.equal(addsEntry([], [a]), true);
+  assert.equal(addsEntry([a], [a]), false, 'unchanged (whitespace only)');
+  assert.equal(addsEntry([a, b], [b]), false, 'only removed one');
+  assert.equal(addsEntry([a], [{ ...a, details: 'more' }]), true, 'an edited entry counts');
 });

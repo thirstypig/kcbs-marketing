@@ -87,3 +87,32 @@ test('credit: an email with markup is shown as text', async ({ page }) => {
   await expect(page.locator('.kch-from').first()).toHaveText("From <b>x</b>@kcbs.us's comment, Dec 19");
   await expect(page.locator('.kch-from b')).toHaveCount(0);
 });
+
+test.describe('in Tokyo', () => {
+  test.use({ timezoneId: 'Asia/Tokyo' });
+  test('credit: the date is the Kansas City date, wherever the reader is', async ({ page }) => {
+    await withCredit(page, '/judge/', 'c1');
+    // 10:30 pm on Dec 19 in Kansas City is already Dec 20 in Tokyo.
+    await mockWorker(page, { comments: { '/judge/': [{ ...jane, createdAt: '2026-12-20T04:30:00.000Z' }] } });
+    await page.goto('/changes/');
+    await expect(page.locator('.kch-from').first()).toHaveText("From jane@kcbs.us's comment, Dec 19");
+  });
+});
+
+test('credit: a malformed Worker reply raises no error', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await withCredit(page, '/judge/', 'c1');
+  await page.route('**/_review/api/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"comments":{}}' }));
+  await page.goto('/changes/');
+  await page.waitForTimeout(300);
+  await expect(page.locator('.kch-from').first()).toHaveText("From a reviewer's comment on Judge");
+  expect(errors).toEqual([]);
+});
+
+test('the date caret is decoration, not read aloud', async ({ page }) => {
+  await mockWorker(page);
+  await page.goto('/changes/');
+  const content = await page.locator('details.kch-date > summary').first().evaluate((s) => getComputedStyle(s, '::before').content);
+  expect(content).toContain('/');
+});

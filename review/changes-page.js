@@ -2,13 +2,15 @@
 // The change log (review/changelog.json) stores only the page and comment id, because the repo is
 // public; the email comes from the Worker, behind sign-in. Anything missing keeps the generic line.
 const API = '/_review/api';
-const day = (iso) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+// Kansas City dates, like the rest of the change log, wherever the reader is.
+const day = (iso) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/Chicago' });
 
 async function commentsFor(thread) {
   try {
     const r = await fetch(`${API}/comments?thread=${encodeURIComponent(thread)}`, { credentials: 'same-origin' });
     if (!r.ok || !(r.headers.get('content-type') || '').includes('application/json')) return [];
-    return (await r.json()).comments || [];
+    const list = (await r.json())?.comments;
+    return Array.isArray(list) ? list : [];
   } catch { return []; }
 }
 
