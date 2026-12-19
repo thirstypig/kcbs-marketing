@@ -7,7 +7,7 @@ export default defineConfig({
   timeout: 30_000,
   use: { baseURL: 'http://127.0.0.1:4329', ...devices['Desktop Chrome'] },
   webServer: {
-    command: 'npm run build:review && python3 -m http.server 4329 --bind 127.0.0.1 --directory dist',
+    command: 'npm run build:review && python3 scripts/serve-dist.py 4329 dist',
     url: 'http://127.0.0.1:4329/',
     reuseExistingServer: false,
     stdout: 'ignore',

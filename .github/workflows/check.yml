@@ -6,17 +6,26 @@ name: Build check
 on:
   pull_request:
     branches: [main]
+    # labeled/unlabeled: adding or removing the no-changelog label re-runs the check.
+    types: [opened, synchronize, reopened, labeled, unlabeled]
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the change log check compares with main
       - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Change log entry (the review site's "What's changed" page)
+        if: ${{ !contains(github.event.pull_request.labels.*.name, 'no-changelog') }}
+        run: node scripts/check-changelog.mjs
+        env:
+          BASE_REF: origin/${{ github.base_ref }}
       - name: Production build + leak guard
         run: npm run build
       - name: Review build + noindex check
