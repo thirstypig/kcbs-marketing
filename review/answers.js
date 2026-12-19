@@ -21,6 +21,8 @@ const el = (tag, props = {}, ...kids) => {
   n.append(...kids.filter(Boolean));
   return n;
 };
+// "2026-12-18" -> "December 18, 2026" (a calendar date, so no time zone shift).
+const askedOn = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 const when = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }); };
 
 async function getJson(path) {
@@ -90,8 +92,11 @@ export async function mountQuestions(container, { thread, questions }) {
     });
 
     const counts = q.choices.filter((c) => t.counts[c.id]).map((c) => `${c.label}: ${t.counts[c.id]}`).join(' · ');
-    fs.replaceChildren(
+    // filter(Boolean): replaceChildren would print a null as the text "null".
+    fs.replaceChildren(...[
       el('legend', { class: 'kqa-text', text: q.text }),
+      q.asked ? el('p', { class: 'kqa-asked', text: `Asked ${askedOn(q.asked)}` }) : null,
+      q.why ? el('p', { class: 'kqa-why', text: `Why we ask: ${q.why}` }) : null,
       el('div', { class: 'kqa-choices' }, ...choices),
       el('label', { class: 'kqa-clabel', for: comment.id, text: 'Comment (optional)' }), comment,
       el('div', { class: 'kqa-actions' }, save, msg),
@@ -101,7 +106,7 @@ export async function mountQuestions(container, { thread, questions }) {
       t.earlier.length ? list('Earlier answers', t.earlier.map((a) => row(q, a))) : null,
       t.orphaned.length ? el('p', { class: 'kqa-sub', text: 'Answers to an earlier version of this question' }) : null,
       t.orphaned.length ? list('Answers to an earlier version of this question', t.orphaned.map((a) => row(null, a))) : null,
-    );
+    ].filter(Boolean));
   }
 
   container.replaceChildren();

@@ -1,32 +1,44 @@
 {
   "/advertisers/": [
     { "id": "ads-launch", "text": "Should the new site sell sponsor spots at launch, or wait until after launch?",
+      "asked": "2026-12-18",
+      "why": "KCBS already sells banner spots on today's website. Selling at launch keeps that income going; waiting lets the new site settle first and gives time to set prices and rules.",
       "choices": [
         { "id": "launch", "label": "Sell at launch" },
         { "id": "wait", "label": "Wait until after launch", "suggested": true },
         { "id": "board", "label": "Decide at the board meeting" } ] },
     { "id": "ads-pages", "text": "Which pages should carry a sponsor spot?",
+      "asked": "2026-12-18",
+      "why": "Sponsor spots on every page bring in more, but can make the site feel busy for people deciding whether to join or judge. We need to know where KCBS is comfortable placing them.",
       "choices": [
         { "id": "blog-calendar", "label": "Blog posts and contest calendar", "suggested": true },
         { "id": "all", "label": "All four (home, blog, guides, calendar)" },
         { "id": "home", "label": "Home page only" },
         { "id": "none", "label": "None for now" } ] },
     { "id": "ads-bundle", "text": "Should a Bullsheet ad come with a website spot as a bundle, or be sold separately?",
+      "asked": "2026-12-18",
+      "why": "Most website advertisers already buy Bullsheet ads. A bundle is simpler to sell; separate prices let someone buy only what they want.",
       "choices": [
         { "id": "bundle-plus", "label": "Bundle, with a website-only option", "suggested": true },
         { "id": "bundle", "label": "Bundle only" },
         { "id": "separate", "label": "Separately only" } ] },
     { "id": "ads-calendar", "text": "Most Bullsheet advertisers are contest organizers. Would a featured listing on the contest calendar serve them better than a banner?",
+      "asked": "2026-12-18",
+      "why": "Contest organizers want people to find their contest. A highlighted calendar listing may do that better than a banner, and it fits the page people already use.",
       "choices": [
         { "id": "listing", "label": "Featured listing", "suggested": true },
         { "id": "banner", "label": "Banner" },
         { "id": "both", "label": "Offer both" } ] },
     { "id": "ads-owner", "text": "Who at KCBS sells and approves website ads?",
+      "asked": "2026-12-18",
+      "why": "Someone has to say yes to each ad and keep the spots up to date. Without a named owner, ads go out of date or nobody sells them.",
       "choices": [
         { "id": "marketing", "label": "Marketing staff" },
         { "id": "director", "label": "Executive director" },
         { "id": "committee", "label": "A board committee" } ] },
     { "id": "ads-consent", "text": "Must an advertiser agree before their Bullsheet ad appears on the website?",
+      "asked": "2026-12-18",
+      "why": "The advertisers page shows ads from The Bullsheet. Putting them on the website may go beyond what the advertiser agreed to, so we want to be sure before any ad appears.",
       "choices": [
         { "id": "ask", "label": "Yes, ask each advertiser first", "suggested": true },
         { "id": "contract", "label": "No, the Bullsheet contract covers it" },
@@ -34,11 +46,15 @@
   ],
   "/blog/": [
     { "id": "blog-credit", "text": "Bullsheet photos are credited \"Photo: The Bullsheet, month year\". Is that the credit KCBS wants?",
+      "asked": "2026-12-18",
+      "why": "Blog stories reuse photos from The Bullsheet. The credit tells readers where a photo came from, and some photographers may expect their own name.",
       "choices": [
         { "id": "keep", "label": "Keep \"Photo: The Bullsheet, month year\"", "suggested": true },
         { "id": "photographer", "label": "Name the photographer when known" },
         { "id": "editor", "label": "Ask the Bullsheet editor" } ] },
     { "id": "blog-adapted", "text": "Some stories are \"Adapted from The Bullsheet\" (rewritten, with the original writer credited). Is that label clear to readers?",
+      "asked": "2026-12-18",
+      "why": "Some stories are rewritten from Bullsheet articles rather than copied word for word. Readers and the original writers should be able to tell the difference.",
       "choices": [
         { "id": "clear", "label": "Yes, it's clear", "suggested": true },
         { "id": "clearer", "label": "Needs clearer wording" },

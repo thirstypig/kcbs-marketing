@@ -162,3 +162,13 @@ test('answers show the time, not just the date', async ({ page }) => {
   const q = question(await openFeedback(page), LAUNCH);
   await expect(q.getByRole('list', { name: 'Answers' })).toContainText(/\d{1,2}:\d{2}/);
 });
+
+test('a question with no answers shows no stray text, and says when and why it was asked', async ({ page }) => {
+  await mockWorker(page);
+  await page.goto('/questions/');
+  const q = question(page.locator('section[data-thread]'), LAUNCH);
+  await expect(q.getByText('No answers yet.')).toBeVisible();
+  await expect(q).not.toContainText('null');
+  await expect(q.getByText('Asked December 18, 2026')).toBeVisible();
+  await expect(q.getByText(/^Why we ask: /)).toBeVisible();
+});
