@@ -46,3 +46,44 @@ test('/changes/: every linked page exists on the review site', async ({ page, re
     expect((await request.get(p)).status(), p).toBe(200);
   }
 });
+
+// Credit lines: no real entry has `from` yet, so add one to the served page.
+async function withCredit(page, thread, comment) {
+  await page.route('**/changes/', async (route) => {
+    const res = await route.fetch();
+    const html = (await res.text()).replace('<ul class="kch-list">',
+      `<ul class="kch-list"><li class="kch-entry"><p class="kch-title">Test entry</p><p class="kch-from" data-thread="${thread}" data-comment="${comment}">From a reviewer's comment on Judge</p></li>`);
+    await route.fulfill({ response: res, body: html });
+  });
+}
+const jane = { id: 'c1', text: 'Fee is wrong', email: 'jane@kcbs.us', createdAt: '2026-12-19T15:00:00.000Z' };
+
+test('credit: signed in, the comment is found, so the writer and date show', async ({ page }) => {
+  await withCredit(page, '/judge/', 'c1');
+  await mockWorker(page, { comments: { '/judge/': [jane] } });
+  await page.goto('/changes/');
+  await expect(page.locator('.kch-from').first()).toHaveText("From jane@kcbs.us's comment, Dec 19");
+});
+
+test('credit: unknown comment id or no Worker, so it stays "a reviewer"', async ({ page }) => {
+  await withCredit(page, '/judge/', 'gone');
+  await mockWorker(page, { comments: { '/judge/': [jane] } });
+  await page.goto('/changes/');
+  await page.waitForTimeout(300);
+  await expect(page.locator('.kch-from').first()).toHaveText("From a reviewer's comment on Judge");
+
+  const p2 = await page.context().newPage();
+  await withCredit(p2, '/judge/', 'c1');
+  await mockWorker(p2, { available: false });
+  await p2.goto('/changes/');
+  await p2.waitForTimeout(300);
+  await expect(p2.locator('.kch-from').first()).toHaveText("From a reviewer's comment on Judge");
+});
+
+test('credit: an email with markup is shown as text', async ({ page }) => {
+  await withCredit(page, '/judge/', 'c1');
+  await mockWorker(page, { comments: { '/judge/': [{ ...jane, email: '<b>x</b>@kcbs.us' }] } });
+  await page.goto('/changes/');
+  await expect(page.locator('.kch-from').first()).toHaveText("From <b>x</b>@kcbs.us's comment, Dec 19");
+  await expect(page.locator('.kch-from b')).toHaveCount(0);
+});
