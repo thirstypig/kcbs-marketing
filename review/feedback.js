@@ -154,31 +154,20 @@
   }
 
   // ---- Questions for reviewers --------------------------------------------------------
-  // Answers are ordinary comments that start with "Q<n>: ", so they need nothing new in the Worker.
+  // Multiple-choice answers, shared with the Questions page: see answers.js and questions-lib.js.
   function renderQuestions() {
     qBox.replaceChildren();
     qBox.hidden = !questions.length;
     if (!questions.length) return;
-    qBox.append(el('p', { class: 'kfb-qs-title', text: 'Questions for you' }));
-    const ol = el('ol', { class: 'kfb-qlist' });
-    questions.forEach((q, i) => {
-      const answer = el('button', { type: 'button', class: 'kfb-btn kfb-qbtn', text: `Answer Q${i + 1}` });
-      answer.addEventListener('click', () => {
-        textarea.value = `Q${i + 1}: `;
-        textarea.focus();
-        textarea.setSelectionRange(textarea.value.length, textarea.value.length);
-      });
-      ol.append(el('li', { class: 'kfb-q' }, el('p', { class: 'kfb-qtext', text: q }), answer));
-    });
-    qBox.append(ol);
+    const body = el('div', { class: 'kqa' });
+    qBox.append(el('p', { class: 'kfb-qs-title', text: 'Questions for you' }), body);
+    import('/_review/answers.js').then((m) => m.mountQuestions(body, { thread, questions })).catch(() => {});
   }
   async function loadQuestions() {
     try {
-      const r = await fetch('/_review/questions.json', { headers: { accept: 'application/json' } });
+      const [r, lib] = await Promise.all([fetch('/_review/questions.json', { headers: { accept: 'application/json' } }), import('/_review/questions-lib.js')]);
       if (!r.ok) return;
-      const all = await r.json();
-      const qs = all && Array.isArray(all[thread]) ? all[thread] : [];
-      questions = qs.filter((q) => typeof q === 'string' && q.trim());
+      questions = lib.questionsFor(await r.json(), thread);
     } catch { questions = []; }
     renderQuestions();
     render();
