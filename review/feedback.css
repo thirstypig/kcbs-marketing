@@ -61,9 +61,6 @@ html.kfb-placing, html.kfb-placing * { cursor: crosshair !important; }
 .kfb-qs { background: #f4eefa; border: 1px solid #d9c8ea; border-radius: 8px; padding: 10px 12px; margin: 0 0 12px; }
 .kfb-qs[hidden] { display: none; }
 .kfb-qs-title { font-weight: 800; color: #5b2a86; margin: 0 0 6px; font-size: 15px; }
-.kfb-qlist { margin: 0; padding-left: 20px; }
-.kfb-q { margin: 0 0 10px; }
-.kfb-qtext { margin: 0 0 4px; font-size: 14.5px; color: #1a1a1a; }
 .kqa-q { border: 0; border-top: 1px solid #d9c8ea; margin: 0; padding: 10px 0 8px; min-width: 0; }
 .kqa-q:first-of-type { border-top: 0; padding-top: 0; }
 .kqa-text { font-weight: 700; font-size: 14.5px; color: #1a1a1a; padding: 0; margin: 0 0 6px; }

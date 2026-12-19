@@ -107,3 +107,37 @@ test('answer text is shown as text, never as HTML', async ({ page }) => {
   await expect(q.getByText('<img src=x onerror="window.__xss=1">', { exact: false })).toBeVisible();
   expect(await page.evaluate(() => window.__xss)).toBeUndefined();
 });
+
+// ---- Questions page ------------------------------------------------------------------
+import data from '../../review/questions.json' with { type: 'json' };
+
+test('Questions page: every question, grouped under a link to its page', async ({ page }) => {
+  await mockWorker(page);
+  await page.goto('/questions/');
+  for (const [path, qs] of Object.entries(data)) {
+    const section = page.locator(`section[data-thread="${path}"]`);
+    await expect(section.locator(`h2 a[href="${path}"]`)).toBeVisible();
+    for (const q of qs) await expect(section.getByRole('group', { name: q.text })).toBeVisible();
+  }
+  await expect(page.locator('section[data-thread]').getByRole('group')).toHaveCount(8);
+});
+
+test('Questions page: saving posts with that page as the thread; existing answers show who gave them', async ({ page }) => {
+  const posts = await mockWorker(page, { answers: [{ ...ans('a@kcbs.us', 'blog-credit', 'keep', 1), thread: '/blog/' }] });
+  await page.goto('/questions/');
+  const q = page.getByRole('group', { name: /^Bullsheet photos are credited/ });
+  await expect(q.getByText('a@kcbs.us')).toBeVisible();
+  await q.getByRole('radio', { name: 'Ask the Bullsheet editor' }).check();
+  await q.getByRole('button', { name: 'Save answer' }).click();
+  await expect.poll(() => posts.length).toBe(1);
+  expect(posts[0]).toEqual({ thread: '/blog/', question: 'blog-credit', choice: 'editor' });
+  await expect(q.getByText(`Keep "Photo: The Bullsheet, month year": 1 · Ask the Bullsheet editor: 1`)).toBeVisible();
+});
+
+test('Questions page: Worker unreachable, questions show read-only', async ({ page }) => {
+  await mockWorker(page, { available: false });
+  await page.goto('/questions/');
+  await expect(page.locator('section[data-thread]').getByRole('group')).toHaveCount(8);
+  await expect(page.getByRole('radio').first()).toBeDisabled();
+  await expect(page.getByText('Answers work only on marketing.thejudgetool.com, after signing in.').first()).toBeVisible();
+});
