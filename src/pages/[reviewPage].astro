@@ -9,6 +9,8 @@ import { checkQuestions } from '../../review/questions-lib.js';
 import changelog from '../../review/changelog.json';
 import { checkChangelog, byDate } from '../../review/changelog-lib.js';
 
+// review/questions.json lists the questions on /questions/. The live questions and answers are in
+// Nodding (its admin); keep the two in step when a question is added or changed.
 // A bad review/questions.json fails the review build. Change a question's or choice's id when its
 // meaning changes, so old answers aren't counted toward the new meaning.
 if (REVIEW) {
@@ -33,7 +35,7 @@ const longDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('e
   <div class="sec" data-review="advertisers"><div class="wrap"><div style="max-width:1000px;margin:0 auto;">
     <p style="background:var(--red-tint);border-left:4px solid var(--red);padding:10px 14px;border-radius:8px;font-weight:600;">
       Review site only. This page is not part of the public site. It collects the outside advertisers in recent Bullsheet
-      issues so the committee can decide how ads should work on the new site. Open the Feedback tab to answer the questions.
+      issues so the committee can decide how ads should work on the new site. Open the Feedback tab and choose Questions to answer them.
     </p>
     <p class="eyebrow red">For the committee</p>
     <h1>Advertisers in the Bullsheet</h1>
@@ -73,21 +75,19 @@ const longDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('e
 </Layout>
 )}
 {reviewPage === 'questions' && (
-<Layout title="Questions for reviewers | KCBS review" description="Review only: every question for reviewers, by page, with the answers given so far.">
+<Layout title="Questions for reviewers | KCBS review" description="Review only: every question for reviewers, by page.">
   <div class="sec" data-review="questions"><div class="wrap"><div style="max-width:860px;margin:0 auto;">
     <p class="review-banner">Review site only. This page is not part of the public site.</p>
     <h1>Questions for reviewers</h1>
-    <p>Every question we've asked, by page. Pick an answer, add a comment if you like, and press <strong>Save answer</strong>. The same questions are in the Feedback tab on each page. Everyone sees every answer and who gave it; your latest answer is the one that counts.</p>
+    <p>Every question we've asked, by page. To answer, open the page, press the <strong>Feedback</strong> tab and choose <strong>Questions</strong>. Everyone sees every answer and who gave it; your latest answer is the one that counts.</p>
     {Object.entries(questions).map(([path, qs]) => (
-      <section data-thread={path} style="border-top:1px solid #e3e5ea;padding:18px 0;">
+      <section data-questions-for={path} style="border-top:1px solid #e3e5ea;padding:18px 0;">
         <h2 style="margin-bottom:8px;"><a href={path}>{pageName(path)}</a></h2>
-        <div class="kqa">
-          <ol style="padding-left:22px;">{(qs as { text: string }[]).map((q) => <li>{q.text}</li>)}</ol>
-        </div>
+        <ol style="padding-left:22px;">{(qs as { text: string }[]).map((q) => <li>{q.text}</li>)}</ol>
+        <p><a href={path}>Answer on the {pageName(path)} page</a></p>
       </section>
     ))}
   </div></div></div>
-  <script is:inline type="module" src="/_review/questions-page.js"></script>
 </Layout>
 )}
 {reviewPage === 'changes' && (

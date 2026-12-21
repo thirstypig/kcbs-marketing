@@ -14,12 +14,12 @@ async function mockWorker(page, { comments = {}, available = true } = {}) {
 }
 const dates = [...new Set(log.map((x) => x.date))];
 
-test("the Review tab links to What's changed", async ({ page }) => {
+test("every review page links to What's changed and the Questions page", async ({ page }) => {
   await mockWorker(page);
   await page.goto('/judge/');
-  await page.getByRole('button', { name: /^Review/ }).click();
-  const link = page.getByRole('complementary', { name: 'Review this page' }).getByRole('link', { name: "What's changed →" });
-  await expect(link).toHaveAttribute('href', '/changes/');
+  const links = page.locator('[data-review="links"]');
+  await expect(links.getByRole('link', { name: "What's changed" })).toHaveAttribute('href', '/changes/');
+  await expect(links.getByRole('link', { name: 'Questions for reviewers' })).toHaveAttribute('href', '/questions/');
 });
 
 test('/changes/: one caret per date, only the newest open, each opens on click', async ({ page }) => {

@@ -20,82 +20,55 @@ paths below were correct on 2026-12-17 and may have moved since.
 | Who may sign in | Reusable Access policy "KCBS reviewers" | Allow, emails: jimmychang316@gmail.com (Jimmy's only reviewer address; jimmyc316 removed 2026-12-18) and Patrick's address (added 2026-12-18). Used by both apps. |
 | Domain | Pages project → Custom domains | `marketing` is a **proxied** CNAME to `kcbs-review.pages.dev`. It must stay proxied (orange cloud), or the login is skipped. |
 
-Zero Trust team: `kcbs-review` (sign-in page at kcbs-review.cloudflareaccess.com).
+Zero Trust team: `marketingbbq` (sign-in page at marketingbbq.cloudflareaccess.com; renamed
+from `kcbs-review` on 2026-12-20).
 
 The sign-in page names no one (decided 2026-12-18): organization name and both app names are
 "Review Site", footer "Private preview. Access by invitation only.", no logo. Keep KCBS out of
-these names. The address `kcbs-review.cloudflareaccess.com` still shows in the browser; renaming
-the team means changing `ACCESS_TEAM_DOMAIN` in `worker/wrangler.toml` and redeploying the
-Worker at the same time, or comments stop working. Left as is until the repo moves to KCBS.
+these names.
 
-## Feedback tab and the kcbs-review Worker
+## Review tools: Nodding (since 2026-12-21)
 
-The purple **Feedback** tab (right edge, mid-height) lets signed-in reviewers comment on a
-page or pin a comment to a spot. Code: `review/feedback.js` and `review/feedback.css`, copied
-into `dist/_review/` by the review build only (the production leak guard fails on them).
+The comments, pins, bug reports, questions and approvals come from **Nodding**, a shared review
+tool at `nodding.pasadenaworks.com`. The review build adds one tag to every page
+(`src/layouts/Layout.astro`); the production build has none, and its leak guard would catch one.
 
-Comments are stored by the Worker `kcbs-review` (source `worker/src/index.js`, settings
-`worker/wrangler.toml`) in the KV namespace bound as `COMMENTS`, one list per page path.
+```html
+<script src="https://nodding.pasadenaworks.com/v1/nodding.js" data-site="judgetool-marketing" defer></script>
+```
 
-- It runs only at `marketing.thejudgetool.com/_review/api/*`, behind the same login. On
-  `kcbs-review.pages.dev` and on your own computer the tab says comments work only on
-  marketing.thejudgetool.com.
-- It checks the Cloudflare Access login token itself (signature, audience, issuer, expiry)
-  and takes the author's email from it. The browser can't choose who a comment is from.
-- Pins remember whether they were placed on desktop or phone and show only on that kind of
-  screen. The comment list shows everything.
-- Deploying it: Claude uploads `worker/src/index.js` through the Cloudflare MCP, **only after
-  the person approves that deploy**. It is not part of "Deploy review site".
-- Tests never touch it: `npm test` (Worker, in-memory KV, made-up keys) and
-  `npm run test:e2e` (browser tests with the Worker mocked). Both run on every pull request.
-- Storage: one KV key per comment, never rewritten (KV reads can be ~60 s stale; a shared
-  list per page lost a comment in the first live test). Up to 200 comments per page; a page
-  shows its newest 200.
+- **Sign-in:** Nodding has its own email-link sign-in (30 days), separate from the Access code that
+  guards the site. Reviewers do both; the reviewer guide explains it.
+- **Reviewers, approvers, questions and pages to approve** are set in the Nodding admin
+  (`nodding.pasadenaworks.com/admin`, Jimmy). Adding a reviewer means adding them there **and** to
+  the "KCBS reviewers" Access policy.
+- **Page version:** each page carries `<meta name="nodding-version">`, a fingerprint of the page's
+  own imported content. An approval records it, so a later import that changes the page shows
+  "Changed since approval". Approving publishes nothing.
+- **Questions:** `review/questions.json` is the list shown on `/questions/` (a bad file still fails
+  the review build). The live questions and answers are in Nodding: when you add or change a
+  question, change it in the Nodding admin too. Ids are permanent there as well.
+- Every review page links to `/changes/` and `/questions/` at the bottom (review build only).
+- Tests never contact Nodding: `npm run test:e2e` replaces its script with an empty one.
 
-## Review tab (status and approvals)
+## The old kcbs-review Worker (retiring)
 
-The green **Review** tab, under Feedback, shows a page's status (Draft, Ready for review,
-Changes requested, Approved, Changed since approval) and its history. Code: `review/review.js`,
-rules in `review/status.js`. The Worker stores each click as its own entry (`s:` keys) and
-approvals apart (`a:` keys, outside the 200-per-page cap, so a flood of clicks can't hide or
-block them). The author always comes from the login token.
-
-- **Who may approve:** `APPROVERS` in `worker/wrangler.toml` (comma-separated). To add an
-  approver: add the email there **and** to the "KCBS reviewers" Access policy, then redeploy the
-  Worker (Claude, after asking).
-- **What can be approved:** the 8 English pages and 17 guides. An approval records the page's
-  version (`<meta name="kcbs-page-version">`, a fingerprint of the page's own imported content).
-  A later import that changes the page shows "Changed since approval". A later change request
-  shows as a flag but doesn't cancel the approval. Approving publishes nothing.
-- **Preview** hides every review tool and banner for the browser tab; "Show review tools" brings
-  them back.
-- Deploy the Worker **before** the site: the tab calls `/_review/api/status`.
-
-## Reviewer questions (multiple choice)
-
-Questions live in `review/questions.json`, by page path: each has an `id`, `text`, `asked`
-(the date asked, `YYYY-MM-DD`), `why` (one or two sentences on why we ask) and 2–4
-`choices` (`id`, `label`, optional `suggested: true`, at most one). "Something else (say in the
-comment)" is added to every question. A bad file fails the review build.
-
-- Reviewers answer in the Feedback panel on that page, or on **/questions/** (all pages). Same answers
-  in both.
-- Answers are stored by the Worker (`/_review/api/answers`, `q:` keys, append-only, 200 per page).
-  The email comes from the login token. Each person's newest answer counts; older ones show as
-  "Earlier answers".
-- **Ids are permanent.** Reword freely; when a question or choice comes to mean something else,
-  give it a new id. Answers to ids no longer in the file are set aside, not counted.
+Before Nodding, a small Worker (`kcbs-review`, source `worker/`, KV namespace bound as
+`COMMENTS`) stored comments, status marks, approvals and answers at
+`marketing.thejudgetool.com/_review/api/*`. Its data (one comment) was copied into Nodding on
+2026-12-21. It stays up, read-only, for two weeks after the switch; then Jimmy decides whether
+to delete it. Don't delete the Worker or its KV namespace without that decision.
 
 ## What's changed (change log)
 
 `/changes/` lists finished work by date, newest first; press a date to open or close it. Linked
-from the Review tab. Entries live in `review/changelog.json` (see CLAUDE.md for the format).
+from the bottom of every review page. Entries live in `review/changelog.json` (see CLAUDE.md for the format).
 
 - Each PR that changes the site adds an entry; the Build check fails otherwise. Label a PR
   `no-changelog` when reviewers would notice nothing.
-- To credit a reviewer, store only the comment's page and id (`from`). Signed-in reviewers see
-  "From jane@…'s comment, Dec 19"; otherwise "From a reviewer's comment on <page>". Emails never
-  go in the repo.
+- To credit a reviewer, store only the comment's page and id (`from`). The page shows "From a
+  reviewer's comment on <page>". (While the old Worker is up, comments made in it can still show
+  the author's email.) Emails never go in the repo.
 
 ## Deploying
 

@@ -99,12 +99,12 @@ Rules for every session (Claude included):
 | `src/content/blog/*.md` | Published blog posts (approved Bullsheet stories). Drafts: `drafts/blog/` (review build only). |
 | `src/content.config.ts` | Blog frontmatter schema. |
 | `public/images/` | Photos (resized to max 1600 px) and the logo. |
-| `review/` | Review-site tools: Feedback tab (`feedback.js`), Review tab (`review.js`, status rules in `status.js`), multiple-choice answers to reviewer questions (`answers.js`, rules in `questions-lib.js`, used by the Feedback panel and `/questions/` via `questions-page.js`). Copied to `dist/_review/` by the review build only. Approvers: `APPROVERS` in `worker/wrangler.toml`. |
-| `review/changelog.json` | The "What's changed" log at `/changes/` (review only, linked from the Review tab). One entry per PR; rules in `review/changelog-lib.js`. A bad file fails the review build. |
+| `review/` | `questions.json` (the list on `/questions/`; live questions and answers are in Nodding, keep both in step) and `questions-lib.js` (its build check). Review tools come from Nodding (one tag in `src/layouts/Layout.astro`, review build only); reviewers, approvers and pages to approve are set in the Nodding admin. See `docs/review-site-setup.md`. |
+| `review/changelog.json` | The "What's changed" log at `/changes/` (review only, linked at the bottom of every review page). One entry per PR; rules in `review/changelog-lib.js`. A bad file fails the review build. |
 | `review/questions.json` | Questions for reviewers, by page path (e.g. `"/advertisers/"`). Each question has a permanent `id`, `text`, `asked` (date asked, YYYY-MM-DD), `why` (why we ask) and 2–4 `choices` (one may be `suggested`). New id when a question's meaning changes. A bad file fails the review build. |
 | `src/pages/[reviewPage].astro` | Review-only pages (now: `/advertisers/`). Built only when `REVIEW`; data in `src/data/bullsheet-ads.json`, images in `drafts/images/ads/`. |
-| `worker/` | `kcbs-review` Worker: comments and pins (KV). Deployed by Claude via the Cloudflare MCP, after asking. |
-| `tests/e2e/` | Playwright tests: review tools, languages, search, blog (Worker mocked). |
+| `worker/` | Old `kcbs-review` Worker (KV), replaced by Nodding 2026-12-21; read-only for two weeks, then Jimmy decides. Never delete it or its KV without that. Deployed by Claude via the Cloudflare MCP, after asking. |
+| `tests/e2e/` | Playwright tests: Nodding tag and page versions, /questions/, /changes/, languages, search, blog (Nodding and the Worker mocked). |
 
 ## Changing a page or guide
 
@@ -124,7 +124,7 @@ One codebase, two builds. `SITE_MODE=review` turns the review features on.
 | `npm run dev:review` | local review preview | — |
 | `npm run compare:production` | builds `main` and this branch | fails unless production output is identical |
 | `npm test` | kcbs-review Worker unit tests | in-memory KV, fake Access keys; never the real Worker |
-| `npm run test:e2e` | browser tests of the review tools | review build served by `scripts/serve-dist.py` (not `python -m http.server`: its 5-connection queue dropped files at random), Worker mocked |
+| `npm run test:e2e` | browser tests of the review site | review build served by `scripts/serve-dist.py` (not `python -m http.server`: its 5-connection queue dropped files at random), Nodding and the old Worker mocked |
 
 - Review-only code checks `REVIEW` from `src/lib/site-mode.ts`. Production must never contain
   `data-site-mode="review"`, `/_review/`, draft banners, `data-review` or `PROPOSAL`.
