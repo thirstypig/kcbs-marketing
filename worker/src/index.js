@@ -183,6 +183,9 @@ export async function handle(request, env, fetchImpl = fetch) {
   const email = await verifyAccess(request.headers.get('cf-access-jwt-assertion'), env, fetchImpl);
   if (!email) return json({ error: 'sign in required' }, 401);
 
+  // Read-only since the move to Nodding (2026-12-21): reads still work, every write is refused.
+  if (env.READ_ONLY === 'true' && request.method !== 'GET') return json({ error: 'read-only: reviews have moved to Nodding' }, 403);
+
   const route = url.pathname.slice(API.length);
   if (route === '/me' && request.method === 'GET') return json({ email, approver: isApprover(email, env) });
 
