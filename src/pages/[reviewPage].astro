@@ -38,7 +38,7 @@ const longDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('e
       issues so the committee can decide how ads should work on the new site. Open the Feedback tab and choose Questions to answer them.
     </p>
     <p class="eyebrow red">For the committee</p>
-    <h1>Advertisers in the Bullsheet</h1>
+    <h1 style="margin-bottom:14px;">Advertisers in the Bullsheet</h1>
     <p>
       {ads.length} outside advertisers bought {total} ads in the March, September, October, November and December 2026 issues
       (December had none). KCBS's own promotions (Awards Banquet, Outfitters, judging classes, the Foundation) are not listed.
@@ -78,18 +78,21 @@ const longDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('e
 <Layout title="Questions for reviewers | KCBS review" description="Review only: every question for reviewers, by page.">
   <div class="sec" data-review="questions"><div class="wrap"><div style="max-width:860px;margin:0 auto;">
     <p class="review-banner">Review site only. This page is not part of the public site.</p>
-    <h1>Questions for reviewers</h1>
+    <h1 style="margin-bottom:14px;">Questions for reviewers</h1>
     <p>Every question we've asked, by page. To answer, open the page, press the <strong>Feedback</strong> tab and choose <strong>Questions</strong>. Everyone sees every answer and who gave it; your latest answer is the one that counts.</p>
     {Object.entries(questions).map(([path, qs]) => (
       <section data-questions-for={path} style="border-top:1px solid #e3e5ea;padding:18px 0;">
-        <h2 style="margin-bottom:8px;"><a href={path}>{pageName(path)}</a></h2>
+        <h2 style="margin-bottom:12px;">{pageName(path)}</h2>
+        <p style="margin:0 0 18px;"><a class="btn btn-navy" href={path}>Answer on the {pageName(path)} page</a></p>
         <ol style="padding-left:22px;">{(qs as { text: string; asked: string; why: string }[]).map((q) => (
-          <li style="margin-bottom:12px;">
-            {q.text}
-            <p style="font-size:14px;color:var(--grey);margin:2px 0 0;">Asked {longDate(q.asked)}. Why we ask: {q.why}</p>
+          <li style="margin-bottom:22px;">
+            <strong>{q.text}</strong>
+            <p style="font-size:16px;margin:4px 0 0;">Why we ask: {q.why}</p>
+            <p style="font-size:14px;color:var(--grey);margin:4px 0 0;">Asked {longDate(q.asked)}</p>
           </li>
         ))}</ol>
-        <p><a href={path}>Answer on the {pageName(path)} page</a></p>
+        {/* A long list gets the button again at the end, so nobody has to scroll back up. */}
+        {(qs as unknown[]).length > 3 && <p style="margin:0;"><a class="btn btn-navy" href={path}>Answer on the {pageName(path)} page</a></p>}
       </section>
     ))}
   </div></div></div>
@@ -99,7 +102,7 @@ const longDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('e
 <Layout title="What's changed | KCBS review" description="Review only: what has been done and finished on the new site, by date.">
   <div class="sec kch" data-review="changes"><div class="wrap"><div style="max-width:860px;margin:0 auto;">
     <p class="review-banner">Review site only. This page is not part of the public site.</p>
-    <h1>What's changed</h1>
+    <h1 style="margin-bottom:14px;">What's changed</h1>
     <p>Everything finished on the new site, newest first. Press a date to open or close it.</p>
     {byDate(changelog).map((g, i) => (
       <details class="kch-date" open={i === 0}>
@@ -118,14 +121,15 @@ const longDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('e
     ))}
   </div></div></div>
   <style is:inline>
-    .kch-date { border-top: 1px solid #e3e5ea; padding: 10px 0; }
-    .kch-date > summary { cursor: pointer; list-style: none; display: flex; align-items: baseline; gap: 8px; }
+    .kch-date { border-top: 1px solid #e3e5ea; }
+    .kch-date > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; padding: 16px 0; }
+    .kch-date > summary:hover .kch-day { color: var(--navy); }
     .kch-date > summary::-webkit-details-marker { display: none; }
-    .kch-date > summary::before { content: '▸' / ''; display: inline-block; width: 1em; transition: transform .15s; color: var(--grey); }
+    .kch-date > summary::before { content: '▸' / ''; flex: none; width: 24px; height: 24px; font-size: 24px; line-height: 24px; text-align: center; transition: transform .15s; color: var(--navy); }
     .kch-date[open] > summary::before { transform: rotate(90deg); }
     .kch-day { display: inline; font-size: 1.15rem; margin: 0; }
     .kch-n { color: var(--grey); font-size: .9rem; }
-    .kch-list { list-style: none; padding: 0 0 0 1.4em; margin: 8px 0 0; }
+    .kch-list { list-style: none; padding: 0 0 10px 32px; margin: 0; }
     .kch-entry { margin: 0 0 14px; }
     .kch-title { font-weight: 700; margin: 0; }
     .kch-details, .kch-pages, .kch-from { margin: 2px 0 0; }

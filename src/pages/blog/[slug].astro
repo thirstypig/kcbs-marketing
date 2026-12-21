@@ -41,7 +41,7 @@ const join = 'https://www.kcbs.us/join_now.php?utm_source=kcbs_marketing_site&ut
     ) : (
     <p class="sourced">
       Originally published in The Bullsheet, the members' magazine of the Kansas City Barbeque Society, {issueLabel(d.issue)}.
-      © Kansas City Barbeque Society.{!isDraft(post) && ' Reprinted with permission.'}
+      © Kansas City Barbeque Society.{!isDraft(post) && ' Reprinted with permission.'}{' '}
       Members get every issue in full. <a href={join} target="_blank" rel="noopener">Join KCBS</a>.
     </p>
     )}
@@ -55,7 +55,7 @@ const join = 'https://www.kcbs.us/join_now.php?utm_source=kcbs_marketing_site&ut
     )}
   </article></div></div>
   {more.length > 0 && (
-    <div class="sec tight"><div class="wrap"><div style="max-width:760px;margin:0 auto;">
+    <div class="sec tight"><div class="wrap"><div style="max-width:760px;">
       <div class="shead" style="margin-bottom:14px;"><p class="eyebrow red">More {CATEGORY_LABEL[d.category].toLowerCase()} stories</p></div>
       <div class="grid g3">{more.map((p) => <PostCard post={p} />)}</div>
     </div></div></div>
