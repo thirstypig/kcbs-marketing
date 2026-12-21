@@ -35,6 +35,7 @@ For people who might compete, judge, organize, join or partner with KCBS: explai
 - PRs 27–29: review tools switched to Nodding, live 2026-12-21; Access team renamed `marketingbbq`; old Worker read-only.
 - PR 31: Bullsheet photos removed from our story drafts.
 - PR 32: Nodding review fixes (leak guard catches Nodding; tests never contact it).
+- PR 35: design review fixes on /questions/, /changes/ and blog drafts.
 
 
 ## In progress
