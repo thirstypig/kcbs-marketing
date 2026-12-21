@@ -32,8 +32,11 @@ test('the Questions page lists every question and links to the page where it is 
   await page.goto('/questions/');
   const ads = page.locator('section[data-questions-for="/advertisers/"]');
   await expect(ads.locator('li')).toHaveCount(6);
-  await expect(ads.getByRole('link', { name: 'Answer on the Advertisers page' })).toHaveAttribute('href', '/advertisers/');
+  const answer = ads.getByRole('link', { name: 'Answer on the Advertisers page' });
+  await expect(answer).toHaveCount(2); // above and below a long list
+  for (const a of await answer.all()) await expect(a).toHaveAttribute('href', '/advertisers/');
   await expect(page.locator('section[data-questions-for="/blog/"] li')).toHaveCount(1);
-  await expect(ads.getByText('Asked Friday, December 18, 2026. Why we ask:')).toHaveCount(6);
+  await expect(ads.getByText('Asked Friday, December 18, 2026')).toHaveCount(6);
+  await expect(ads.getByText('Why we ask:')).toHaveCount(6);
   await expect(page.locator('[data-review="questions"] :is(form, input, button)')).toHaveCount(0);
 });
