@@ -304,3 +304,21 @@ test('answers: two saved close together are both kept, even with stale KV reads'
   const { answers } = await (await req('/_review/api/answers?thread=/blog/')).json();
   assert.deepEqual(answers.map((a) => a.choice).sort(), ['editor', 'keep']);
 });
+
+test('read-only (after the move to Nodding): every write is refused and nothing is stored; reads still work', async () => {
+  await req('/_review/api/comments', { method: 'POST', body: { thread: '/', text: 'before' } });
+  env.READ_ONLY = 'true';
+  const before = env.COMMENTS.m.size;
+  for (const [path, body] of [
+    ['/_review/api/comments', { thread: '/', text: 'after' }],
+    ['/_review/api/status', { thread: '/', action: 'ready' }],
+    ['/_review/api/answers', { thread: '/advertisers/', question: 'ads-launch', choice: 'wait' }],
+  ]) {
+    const r = await req(path, { method: 'POST', body });
+    assert.equal(r.status, 403);
+    assert.match((await r.json()).error, /read-only/);
+  }
+  assert.equal(env.COMMENTS.m.size, before);
+  const list = await (await req('/_review/api/comments?thread=/')).json();
+  assert.deepEqual(list.comments.map((c) => c.text), ['before']);
+});
