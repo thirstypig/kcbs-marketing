@@ -5,9 +5,6 @@ author: "Ed Gash"
 category: feature
 issue: "2026-11"
 pages: "32-34"
-photos:  # from the Bullsheet PDF; files in drafts/images/blog/narrow-lanes-and-high-scores/
-  - { file: "01.jpg", alt: "Picnic tables on a grassy contest site" }
-  - { file: "02.jpg", alt: "Cooks gathered under a tent at night" }
 ---
 
 Smoke on the Waters was a fixture on the UK BBQ calendar from 2018. But as so many organisers have found since 2020, smaller team numbers made it hard to keep events going, and after the 2023 contest, we assumed we had seen the last of it.

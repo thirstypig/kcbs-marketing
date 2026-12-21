@@ -64,6 +64,7 @@ For people who might compete, judge, organize, join or partner with KCBS: explai
 
 ## Decisions changed recently
 
+- 2026-12-21: the 58 Bullsheet photos added to our own story drafts (PR 14) are removed; Patrick's prototype photos stay. The photo-credit question goes with them (7 questions left).
 - 2026-12-21: Nodding replaces the custom review tools; approvers, reviewers and live questions are set in the Nodding admin.
 - 2026-12-18: Patrick owns the project; Jimmy helps.
 - 2026-12-18: every reviewer question carries the date asked and why we ask; every site PR adds a "What's changed" entry.

@@ -6,9 +6,9 @@ import { checkQuestions, questionsFor, tally, orphanedQuestions, OTHER, ID_RE } 
 const real = JSON.parse(readFileSync(new URL('../../review/questions.json', import.meta.url), 'utf8'));
 const q = (id, choices = [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }], extra = {}) => ({ id, text: `Question ${id}?`, asked: '2026-12-18', why: 'Because.', choices, ...extra });
 
-test('the real questions.json is valid, with 8 questions', () => {
+test('the real questions.json is valid, with 7 questions', () => {
   assert.deepEqual(checkQuestions(real), []);
-  assert.equal(Object.values(real).flat().length, 8);
+  assert.equal(Object.values(real).flat().length, 7);
 });
 
 test('bad question files are refused, one problem each', () => {

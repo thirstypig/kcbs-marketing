@@ -5,9 +5,6 @@ author: "Remus Powers PhB"
 category: column
 issue: "2026-09"
 pages: "31-32"
-photos:  # from the Bullsheet PDF; files in drafts/images/blog/remus-says-do-you-sauce-it/
-  - { file: "01.jpg", alt: "A burger made with a glazed doughnut bun" }
-  - { file: "02.jpg", alt: "A glass bowl of barbecue sauce" }
 ---
 
 "Welcome to Horatio's Pig Pit Bar-B-Q! How many in your party?" the hostess asked him. "Just me," Plato replied. He wondered if Horatio's was snooty and pricey, but he had heard that the barbecue is excellent. He was eager to try it.

@@ -5,9 +5,6 @@ author: "Ardie Davis"
 category: feature
 issue: "2026-10"
 pages: "47-49"
-photos:  # from the Bullsheet PDF; files in drafts/images/blog/do-this-do-that-american-royal/
-  - { file: "01.jpg", alt: "Winners on stage at the American Royal holding a large check" }
-  - { file: "02.jpg", alt: "A crowd of cooks gathered at the American Royal" }
 ---
 
 If you haven't already done it, there's still time to make a list of what to do, spend & learn at the 46th Annual American Royal World Series of Barbecue! This year is also the 125th Anniversary of the American Royal. We asked a few past participants to share some tips about how to maximize fun by planning ahead. Here's what they said:

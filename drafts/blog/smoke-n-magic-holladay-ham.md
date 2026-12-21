@@ -5,8 +5,6 @@ author: "Bre Via"
 category: recipe
 issue: "2026-12"
 pages: "46-47"
-photos:  # from the Bullsheet PDF; files in drafts/images/blog/smoke-n-magic-holladay-ham/
-  - { file: "01.jpg", alt: "A glazed holiday ham on a festive table" }
 ---
 
 The holidays are almost here, and few things bring people together like a table full of good food and the people we love. Whether you're hosting a big family gathering or a cozy dinner for a few, a beautifully glazed ham makes the meal feel special. This Holladay Glazed Ham is sweet, savory, and perfectly caramelized, with a rich glaze that turns golden in the oven and fills your home with an irresistible aroma. It's easy to prepare, feeds a crowd, and leaves plenty of leftovers for sandwiches the next day. So gather your loved ones, pour something warm to drink, and make this ham the centerpiece of your holiday celebration.
