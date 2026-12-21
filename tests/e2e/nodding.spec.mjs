@@ -1,14 +1,9 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './base.mjs';
 
 // The review tools now come from Nodding (one script tag). These tests run against the review
-// build served locally; Nodding itself is never contacted (its script is replaced by an empty one).
+// build served locally; base.mjs keeps every test from contacting Nodding itself.
 const NODDING = 'https://nodding.pasadenaworks.com/v1/nodding.js';
 const meta = (page, name) => page.locator(`meta[name="${name}"]`);
-
-test.beforeEach(async ({ page }) => {
-  await page.route('https://nodding.pasadenaworks.com/**', (route) =>
-    route.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
-});
 
 test('every review page loads Nodding for this site, and not the old review kit', async ({ page }) => {
   const requested = [];
@@ -39,5 +34,6 @@ test('the Questions page lists every question and links to the page where it is 
   await expect(ads.locator('li')).toHaveCount(6);
   await expect(ads.getByRole('link', { name: 'Answer on the Advertisers page' })).toHaveAttribute('href', '/advertisers/');
   await expect(page.locator('section[data-questions-for="/blog/"] li')).toHaveCount(1);
+  await expect(ads.getByText('Asked Friday, December 18, 2026. Why we ask:')).toHaveCount(6);
   await expect(page.locator('[data-review="questions"] :is(form, input, button)')).toHaveCount(0);
 });

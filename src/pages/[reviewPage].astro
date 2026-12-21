@@ -27,7 +27,7 @@ const { reviewPage } = Astro.params;
 // Questions page: a readable name for each page that has questions.
 const pageName = (path: string) => (path === '/' ? 'Home' : path.replace(/^\/|\/$/g, '').split('/').map((w) => w[0].toUpperCase() + w.slice(1).replace(/-/g, ' ')).join(' / '));
 const total = ads.reduce((n, a) => n + a.placements.length, 0);
-// Change log page: "Friday, December 18, 2026" for a Kansas City date.
+// Change log and Questions pages: "Friday, December 18, 2026" for a Kansas City date.
 const longDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 ---
 {reviewPage === 'advertisers' && (
@@ -83,7 +83,12 @@ const longDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('e
     {Object.entries(questions).map(([path, qs]) => (
       <section data-questions-for={path} style="border-top:1px solid #e3e5ea;padding:18px 0;">
         <h2 style="margin-bottom:8px;"><a href={path}>{pageName(path)}</a></h2>
-        <ol style="padding-left:22px;">{(qs as { text: string }[]).map((q) => <li>{q.text}</li>)}</ol>
+        <ol style="padding-left:22px;">{(qs as { text: string; asked: string; why: string }[]).map((q) => (
+          <li style="margin-bottom:12px;">
+            {q.text}
+            <p style="font-size:14px;color:var(--grey);margin:2px 0 0;">Asked {longDate(q.asked)}. Why we ask: {q.why}</p>
+          </li>
+        ))}</ol>
         <p><a href={path}>Answer on the {pageName(path)} page</a></p>
       </section>
     ))}
@@ -104,8 +109,8 @@ const longDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('e
             <li class="kch-entry">
               <p class="kch-title">{x.title}</p>
               {x.details && <p class="kch-details">{x.details}</p>}
-              {x.pages && <p class="kch-pages">See: {x.pages.map((p, k) => <>{k > 0 && ', '}<a href={p}>{pageName(p)}</a></>)}</p>}
-              {x.from && <p class="kch-from" data-thread={x.from.thread} data-comment={x.from.comment}>From a reviewer's comment on {pageName(x.from.thread)}</p>}
+              {(x.pages?.length ?? 0) > 0 && <p class="kch-pages">See: {x.pages.map((p, k) => <>{k > 0 && ', '}<a href={p}>{pageName(p)}</a></>)}</p>}
+              {x.from && <p class="kch-from">From a reviewer's comment on {pageName(x.from.thread)}</p>}
             </li>
           ))}
         </ul>
@@ -126,6 +131,5 @@ const longDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('e
     .kch-details, .kch-pages, .kch-from { margin: 2px 0 0; }
     .kch-pages, .kch-from { font-size: .9rem; color: var(--grey); }
   </style>
-  <script is:inline type="module" src="/_review/changes-page.js"></script>
 </Layout>
 )}

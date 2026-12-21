@@ -14,8 +14,8 @@ export const MARKERS = [
   ['PROPOSAL', 'proposal tag'],
   ['class="draft-flag"', "prototype's draft flag"],
   ['Unreviewed translation', 'translation banner'],
-  ['kcbs-page-version', 'review page version'],
-  ['kcbs-approvable', 'review approvable flag'],
+  ['nodding.pasadenaworks.com', 'Nodding review script'],
+  ['nodding-version', 'review page version'],
 ];
 
 export function checkProductionDist(dir, draftsDir = 'drafts/blog') {
