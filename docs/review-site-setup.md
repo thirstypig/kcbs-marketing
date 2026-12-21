@@ -67,8 +67,7 @@ from the bottom of every review page. Entries live in `review/changelog.json` (s
 - Each PR that changes the site adds an entry; the Build check fails otherwise. Label a PR
   `no-changelog` when reviewers would notice nothing.
 - To credit a reviewer, store only the comment's page and id (`from`). The page shows "From a
-  reviewer's comment on <page>". (While the old Worker is up, comments made in it can still show
-  the author's email.) Emails never go in the repo.
+  reviewer's comment on <page>", never who wrote it. Emails never go in the repo.
 
 ## Deploying
 

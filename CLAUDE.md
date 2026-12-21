@@ -35,7 +35,7 @@ adds an entry at the top of `review/changelog.json`, shown at `/changes/`. Write
 reviewers, in plain words: `date` (Kansas City date, `YYYY-MM-DD`), `title`, optional `details`,
 `pages` it affects, `prs`. When a reviewer's comment led to the change, add
 `from: { thread: "/page/", comment: "<comment id>" }`: never their name or email (the repo is
-public); the page looks the author up behind sign-in. The Build check fails without an entry;
+public); the page says only "From a reviewer's comment". The Build check fails without an entry;
 for a change reviewers won't notice, add the PR label `no-changelog`.
 
 ## Ownership rules (from the board brief)

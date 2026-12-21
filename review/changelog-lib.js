@@ -3,8 +3,8 @@
 //
 // Entry: { date: "YYYY-MM-DD" (Kansas City date), title, details?, pages?: ["/path/"],
 //          from?: { thread: "/path/", comment: "<comment id>" }, prs?: [number] }
-// `from` names the reviewer comment that led to the change. Only the id is stored: the repo is
-// public, so the page looks up who wrote it from the Worker, behind sign-in.
+// `from` names the reviewer comment that led to the change (its page and id). The page says only
+// "From a reviewer's comment on <page>": the repo is public, so never store who wrote it.
 
 const PATH_RE = /^\/(?:[a-z0-9-]{1,80}\/){0,6}$/; // page paths, as the Worker accepts them
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;

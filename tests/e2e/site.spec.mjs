@@ -1,10 +1,6 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './base.mjs';
 
 // Pages imported from the design prototype (scripts/import-prototype.mjs), review build.
-test.beforeEach(async ({ page }) => {
-  await page.route('**/_review/api/**', (r) => r.fulfill({ contentType: 'application/json', body: '{"comments":[]}' }));
-});
-
 test('language picker keeps you on the same page, and translations carry a banner', async ({ page }) => {
   await page.goto('/compete/');
   await page.locator('details.langpick summary').click();

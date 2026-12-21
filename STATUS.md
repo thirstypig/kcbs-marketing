@@ -39,6 +39,8 @@ For people who might compete, judge, organize, join or partner with KCBS: explai
 - PR 27: Cloudflare Access team renamed to `marketingbbq`.
 - PR 28: review tools switched to Nodding (replaces the Feedback and Review tabs from PRs 1–12, 21 and 22); deployed to staging 2026-12-21.
 - PR 29: old `kcbs-review` Worker made read-only (live 2026-12-21).
+- PR 31: Bullsheet photos removed from our story drafts.
+- PR 32: fixes from the Nodding code review (leak guard now catches Nodding; /questions/ shows date and reason again; tests never contact Nodding).
 
 
 ## In progress
