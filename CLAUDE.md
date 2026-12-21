@@ -92,7 +92,7 @@ Rules for every session (Claude included):
 |---|---|
 | `prototype/` (outside the repo) | The pages come from the designer's one-file prototype (now v19). Import a new version with `node scripts/import-prototype.mjs <file.html>`; it replaces everything below marked "imported". |
 | `src/prototype/*.json` | Imported: every page in 4 languages (`pages.json`), nav and footer (`chrome.json`), search index. Don't edit by hand: change the prototype and re-import. |
-| `src/styles/prototype.css` | Imported: the prototype's styles. Our additions (logos, blog photos, review banners) go in `src/styles/site.css`. |
+| `src/styles/prototype.css` | Imported: the prototype's styles. Our additions (logos, review banners) go in `src/styles/site.css`. |
 | `public/images/site/`, `public/prototype/site.js` | Imported: the prototype's photos, and its search + blog filter script. |
 | `src/pages/[...path].astro` | Builds every imported page. `src/lib/prototype.ts` decides what each build gets: production = English pages and guides only; prototype blog posts and the de/ja/es translations are review-only. |
 | `src/layouts/Layout.astro` | Page frame: the imported nav/footer with our logos, noindex, review tools. |
@@ -102,7 +102,7 @@ Rules for every session (Claude included):
 | `review/` | `questions.json` (the list on `/questions/`; live questions and answers are in Nodding, keep both in step) and `questions-lib.js` (its build check). Review tools come from Nodding (one tag in `src/layouts/Layout.astro`, review build only); reviewers, approvers and pages to approve are set in the Nodding admin. See `docs/review-site-setup.md`. |
 | `review/changelog.json` | The "What's changed" log at `/changes/` (review only, linked at the bottom of every review page). One entry per PR; rules in `review/changelog-lib.js`. A bad file fails the review build. |
 | `review/questions.json` | Questions for reviewers, by page path (e.g. `"/advertisers/"`). Each question has a permanent `id`, `text`, `asked` (date asked, YYYY-MM-DD), `why` (why we ask) and 2–4 `choices` (one may be `suggested`). New id when a question's meaning changes. A bad file fails the review build. |
-| `src/pages/[reviewPage].astro` | Review-only pages (now: `/advertisers/`). Built only when `REVIEW`; data in `src/data/bullsheet-ads.json`, images in `drafts/images/ads/`. |
+| `src/pages/[reviewPage].astro` | Review-only pages (`/advertisers/`, `/questions/`, `/changes/`). Built only when `REVIEW`; data in `src/data/bullsheet-ads.json`, images in `drafts/images/ads/`. |
 | `worker/` | Old `kcbs-review` Worker (KV), replaced by Nodding 2026-12-21; read-only for two weeks, then Jimmy decides. Never delete it or its KV without that. Deployed by Claude via the Cloudflare MCP, after asking. |
 | `tests/e2e/` | Playwright tests: Nodding tag and page versions, /questions/, /changes/, languages, search, blog (Nodding and the Worker mocked). |
 
@@ -123,11 +123,14 @@ One codebase, two builds. `SITE_MODE=review` turns the review features on.
 | `npm run build:review` | review site: drafts, review tools, noindex, robots blocks all | `scripts/check-review-dist.mjs` fails on any page missing `noindex, nofollow` |
 | `npm run dev:review` | local review preview | — |
 | `npm run compare:production` | builds `main` and this branch | fails unless production output is identical |
-| `npm test` | kcbs-review Worker unit tests | in-memory KV, fake Access keys; never the real Worker |
+| `npm test` | unit tests: old Worker, questions, change log, leak guard | in-memory KV, fake Access keys; never the real Worker |
 | `npm run test:e2e` | browser tests of the review site | review build served by `scripts/serve-dist.py` (not `python -m http.server`: its 5-connection queue dropped files at random), Nodding and the old Worker mocked |
 
 - Review-only code checks `REVIEW` from `src/lib/site-mode.ts`. Production must never contain
-  `data-site-mode="review"`, `/_review/`, draft banners, `data-review` or `PROPOSAL`.
+  `data-site-mode="review"`, `/_review/`, draft banners, `data-review`, `PROPOSAL`, or Nodding.
+- **Changing the review tools?** Update `MARKERS` in `scripts/check-production-dist.mjs` in the same PR: the leak
+  guard only catches names it lists (the Nodding switch missed this; fixed in PR 32). New browser tests import
+  `test` from `tests/e2e/base.mjs`, which keeps them from contacting Nodding.
 - Run `npm run compare:production` for every review-only PR and paste the result in the PR.
 
 ## Blog (stories from The Bullsheet)
@@ -179,7 +182,8 @@ stuck (this happened on staging, 2026-12-17).
 ## Open items
 
 - Email signup form (in the prototype's guides hub) posts to a placeholder. Pick an email provider.
-- Invite Patrick on GitHub (planned Monday 2026-12-21), then set required approvals to 1.
-- Approvers: only Jimmy can approve so far. Add Patrick and KCBS approvers when named (`APPROVERS` + Access list).
+- Invite Patrick on GitHub (needs their username), then set required approvals to 1. Patrick can already sign in to staging.
+- Nodding admin (Jimmy): confirm Patrick is a reviewer, remove the `blog-credit` question, name approvers (only Jimmy so far).
+- Around 2027-01-04: Jimmy decides whether to delete the old `kcbs-review` Worker and its KV.
 - Decide production hosting for kcbs.us (GitHub Pages as planned, or Cloudflare like staging) before launch work.
 - Repo transfer to a KCBS GitHub organization.
