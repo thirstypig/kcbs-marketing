@@ -15,9 +15,8 @@ interface Props {
   /** Review build only: fingerprint of the page's own content, for the Review tab's approvals. */
   pageVersion?: string;
   /** Review build only: the Review tab offers Approve on this page (English pages and guides). */
-  approvable?: boolean;
 }
-const { title, description, lang = 'en', base = 'home', pageVersion, approvable = false } = Astro.props;
+const { title, description, lang = 'en', base = 'home', pageVersion } = Astro.props;
 const { nav, footer } = chromeFor(lang, base, Astro.url.pathname, await builtUrls());
 
 const org = {
@@ -47,13 +46,10 @@ const org = {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script type="application/ld+json" set:html={JSON.stringify(org)} />
-  {REVIEW && pageVersion && <meta name="kcbs-page-version" content={pageVersion}>}
-  {REVIEW && approvable && <meta name="kcbs-approvable" content="true">}
-  {REVIEW && <link rel="stylesheet" href="/_review/feedback.css">}
-  {REVIEW && <script is:inline src="/_review/feedback.js" defer></script>}
-  {REVIEW && <link rel="stylesheet" href="/_review/review.css">}
-  {REVIEW && <script is:inline>try{if(sessionStorage.getItem('kcbs-preview')==='1')document.documentElement.classList.add('kcbs-preview')}catch(e){}</script>}
-  {REVIEW && <script is:inline type="module" src="/_review/review.js"></script>}
+  {/* Review tools come from Nodding (one script, its own sign-in). The page version lets an
+      approval go stale when this page's content changes. */}
+  {REVIEW && pageVersion && <meta name="nodding-version" content={pageVersion}>}
+  {REVIEW && <script is:inline src="https://nodding.pasadenaworks.com/v1/nodding.js" data-site="judgetool-marketing" defer></script>}
 </head>
 <body>
   <div class="brandbar"></div>
@@ -62,6 +58,11 @@ const org = {
     <slot />
   </main>
   <footer lang={lang} set:html={footer} />
+  {REVIEW && (
+    <p class="review-links" data-review="links">
+      Review site: <a href="/changes/">What's changed</a> · <a href="/questions/">Questions for reviewers</a>
+    </p>
+  )}
   <script is:inline define:vars={{ url: `/search/${lang}.json` }}>window.KCBS_SEARCH_URL = url;</script>
   <script is:inline src="/prototype/site.js" defer></script>
 </body>

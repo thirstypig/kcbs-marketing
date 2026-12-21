@@ -1,6 +1,6 @@
 # KCBS marketing site: status
 
-Last updated: 2026-12-18
+Last updated: 2026-12-21
 
 ## One-line description
 
@@ -14,9 +14,9 @@ For people who might compete, judge, organize, join or partner with KCBS: explai
 ## Stack & hosting
 
 - Astro 7.3.8 (pinned), static. Pages are imported from the designer's prototype (`scripts/import-prototype.mjs`).
-- Two builds: production (English pages and guides, leak guard) and review (drafts, translations, Feedback tab, noindex).
+- Two builds: production (English pages and guides, leak guard) and review (drafts, translations, Nodding review tools, noindex).
 - Staging: Cloudflare Pages `kcbs-review` behind Cloudflare Access email code; deployed only by the manual "Deploy review site" workflow.
-- Backend: `kcbs-review` Worker + KV for comments, status, approvals, answers (review site only).
+- Review tools: Nodding (nodding.pasadenaworks.com, site key `judgetool-marketing`) for comments, pins, bugs, questions and approvals. The old `kcbs-review` Worker + KV is read-only for two weeks after the switch.
 - Production (planned): GitHub Pages on kcbs.us. Repo: github.com/thirstypig/kcbs-marketing (public), moving to a KCBS organization.
 
 
@@ -40,7 +40,7 @@ For people who might compete, judge, organize, join or partner with KCBS: explai
 
 ## In progress
 
-- Nothing open.
+- Switch from the old review kit to Nodding (branch `jimmy/nodding-swap`).
 
 
 ## Open bugs / known issues

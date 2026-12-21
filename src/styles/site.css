@@ -16,4 +16,5 @@
 .post-gallery img{aspect-ratio:4/3;object-fit:cover}
 
 /* Review site: draft and translation banners */
+.review-links{max-width:1200px;margin:0 auto;padding:12px 20px 90px;font-size:14px;color:var(--grey);}
 .review-banner{background:var(--red-tint);border-left:4px solid var(--red);padding:10px 14px;border-radius:8px;font-weight:600;margin:0 0 18px;}
