@@ -5,9 +5,6 @@ author: "Rod Gray"
 category: column
 issue: "2026-12"
 pages: "6-9"
-photos:  # from the Bullsheet PDF; files in drafts/images/blog/rods-roundtable-more-than-we-could-ever-ask/
-  - { file: "01.jpg", alt: "Three people at the 2026 KCBS Awards Banquet" }
-  - { file: "02.jpg", alt: "Volunteers at a KCBS registration table" }
 ---
 
 I've spent more than four years discovering just how much people are willing to do for an organization they believe in. Some of it is remarkable. Some of it is downright humbling. And often, I wonder how KCBS could possibly function without them.

@@ -14,10 +14,6 @@ const { post, posts } = Astro.props;
 const { Content } = await render(post);
 const d = post.data;
 const a = d.adapted;
-// Draft photos are served from the review-only folder; published posts from /images/blog/.
-const photoSrc = (file: string) => `${isDraft(post) ? '/_review/blog-images' : '/images/blog'}/${post.id}/${file}`;
-const [lead, ...morePhotos] = d.photos;
-const photoCredit = `Photo: The Bullsheet, ${issueLabel(d.issue)}`;
 const more = posts.filter((p) => p.id !== post.id && p.data.category === d.category).slice(0, 3);
 const join = 'https://www.kcbs.us/join_now.php?utm_source=kcbs_marketing_site&utm_medium=web&utm_campaign=site&utm_content=blog';
 ---
@@ -35,23 +31,7 @@ const join = 'https://www.kcbs.us/join_now.php?utm_source=kcbs_marketing_site&ut
     {a
       ? <p style="color:var(--grey);font-weight:600;">By {d.author} · Adapted from The Bullsheet</p>
       : <p style="color:var(--grey);font-weight:600;">By {d.author} · From the {issueLabel(d.issue)} Bullsheet</p>}
-    {lead && (
-      <figure class="post-photo lead">
-        <img src={photoSrc(lead.file)} alt={lead.alt} loading="eager">
-        <figcaption>{photoCredit}</figcaption>
-      </figure>
-    )}
     <Content />
-    {morePhotos.length > 0 && (
-      <div class="post-gallery">
-        {morePhotos.map((ph) => (
-          <figure class="post-photo">
-            <img src={photoSrc(ph.file)} alt={ph.alt} loading="lazy">
-            <figcaption>{photoCredit}</figcaption>
-          </figure>
-        ))}
-      </div>
-    )}
     {a ? (
     <p class="sourced">
       Adapted from The Bullsheet, the members' magazine of the Kansas City Barbeque Society:

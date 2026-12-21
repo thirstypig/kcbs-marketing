@@ -5,8 +5,6 @@ author: "Paul Buob"
 category: column
 issue: "2026-03"
 pages: "4-5"
-photos:  # from the Bullsheet PDF; files in drafts/images/blog/presidents-perspective-celebrating-accomplishments-looking-ahead/
-  - { file: "01.jpg", alt: "A man holding a KCBS award plaque" }
 ---
 
 Last weekend, we gathered to celebrate what truly makes our organization special - your accomplishments. Over the course of two memorable days, we presented the Carolyn and Gary Wells Awards, Team of the Year honors, Outstanding CBJ awards, and welcomed our newest Hall of Fame inductees.

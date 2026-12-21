@@ -5,11 +5,6 @@ author: "Emma Knight"
 category: feature
 issue: "2026-11"
 pages: "25-26"
-photos:  # from the Bullsheet PDF; files in drafts/images/blog/maryland-state-bbq-bash-23-years/
-  - { file: "01.jpg", alt: "Aerial view of the Maryland State BBQ Bash at night" }
-  - { file: "02.jpg", alt: "Trophies lined up on a stage" }
-  - { file: "03.jpg", alt: "Visitors on the lawn at the Maryland State BBQ Bash" }
-  - { file: "04.jpg", alt: "Cook teams set up under canopies" }
 ---
 
 The 23rd annual Maryland State BBQ Bash was held on Friday, October 9, and Saturday, October 10, in downtown Bel Air, Maryland! In addition to this event being a BBQ-themed street festival with live music, vendors, food, beer, activities, and more, we also host two KCBS-sanctioned contests: the Tailgate Challenge for Backyard teams and the KCBS Championship Competition for Master teams.

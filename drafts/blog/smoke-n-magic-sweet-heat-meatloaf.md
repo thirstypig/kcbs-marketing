@@ -5,9 +5,6 @@ author: "Bre Via"
 category: recipe
 issue: "2026-10"
 pages: "30-31"
-photos:  # from the Bullsheet PDF; files in drafts/images/blog/smoke-n-magic-sweet-heat-meatloaf/
-  - { file: "01.jpg", alt: "Sliced meatloaf with a red glaze" }
-  - { file: "02.jpg", alt: "A cook preparing meatloaf on a cutting board" }
 ---
 
 **Prep time:** 40 mins · **Cook time:** 90 mins · **Servings:** 6–8

@@ -45,13 +45,6 @@
         { "id": "check", "label": "Check the contract first" } ] }
   ],
   "/blog/": [
-    { "id": "blog-credit", "text": "Bullsheet photos are credited \"Photo: The Bullsheet, month year\". Is that the credit KCBS wants?",
-      "asked": "2026-12-18",
-      "why": "Blog stories reuse photos from The Bullsheet. The credit tells readers where a photo came from, and some photographers may expect their own name.",
-      "choices": [
-        { "id": "keep", "label": "Keep \"Photo: The Bullsheet, month year\"", "suggested": true },
-        { "id": "photographer", "label": "Name the photographer when known" },
-        { "id": "editor", "label": "Ask the Bullsheet editor" } ] },
     { "id": "blog-adapted", "text": "Some stories are \"Adapted from The Bullsheet\" (rewritten, with the original writer credited). Is that label clear to readers?",
       "asked": "2026-12-18",
       "why": "Some stories are rewritten from Bullsheet articles rather than copied word for word. Readers and the original writers should be able to tell the difference.",

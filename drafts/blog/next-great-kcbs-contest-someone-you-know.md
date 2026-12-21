@@ -5,11 +5,6 @@ author: "Mark Tuttle, MCBJ"
 category: announcement
 issue: "2026-10"
 pages: "9-10"
-photos:  # from the Bullsheet PDF; files in drafts/images/blog/next-great-kcbs-contest-someone-you-know/
-  - { file: "01.jpg", alt: "A cook saucing chicken thighs" }
-  - { file: "02.jpg", alt: "Contest organizers standing in a hotel lobby" }
-  - { file: "03.jpg", alt: "Two pitmasters posing at a contest" }
-  - { file: "04.jpg", alt: "Two cooks in aprons in a kitchen" }
 ---
 
 KCBS wants to grow the number of sanctioned contests, particularly Master Series contests, and the biggest challenges is finding more people and organizations willing to organize them.
