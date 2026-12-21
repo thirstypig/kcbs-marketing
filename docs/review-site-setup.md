@@ -87,7 +87,7 @@ Someone not on the list is shown the same "check your email" page but never gets
 ## Checking it (Claude)
 
 Without signing in, these must all answer with a redirect to
-`kcbs-review.cloudflareaccess.com`:
+`marketingbbq.cloudflareaccess.com`:
 
 ```sh
 for u in https://marketing.thejudgetool.com/ https://kcbs-review.pages.dev/ \

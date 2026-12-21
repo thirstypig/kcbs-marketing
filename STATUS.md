@@ -36,11 +36,14 @@ For people who might compete, judge, organize, join or partner with KCBS: explai
 - PRs 22, 24: reviewer questions are multiple choice, attributed, latest answer counts; each shows date asked and why. 8 questions, choices and reasons drafted by Claude.
 - PR 23: "What's changed" (/changes/): finished work by date, collapsible; every site PR must add an entry (label `no-changelog` to skip).
 - PR 25: review tool fixes.
+- PR 27: Cloudflare Access team renamed to `marketingbbq`.
+- PR 28: review tools switched to Nodding (replaces the Feedback and Review tabs from PRs 1–12, 21 and 22); deployed to staging 2026-12-21.
+- PR 29: old `kcbs-review` Worker made read-only (live 2026-12-21).
 
 
 ## In progress
 
-- Switch from the old review kit to Nodding (branch `jimmy/nodding-swap`).
+- Old `kcbs-review` Worker is kept read-only until about 2027-01-04; then Jimmy decides whether to delete it.
 
 
 ## Open bugs / known issues
@@ -48,6 +51,7 @@ For people who might compete, judge, organize, join or partner with KCBS: explai
 - Email signup posts to a placeholder (no provider chosen).
 - No blog post has KCBS permission yet, so the production blog is empty.
 - Translations are unchecked by fluent speakers.
+- The Judge page (all 4 languages) loads one photo straight from kcbs.us (`_JWP3390.JPG`, 5.6 MB); it will break when the old site is replaced. Fix in the prototype, then re-import.
 
 
 ## Next phases (in order)
@@ -60,6 +64,7 @@ For people who might compete, judge, organize, join or partner with KCBS: explai
 
 ## Decisions changed recently
 
+- 2026-12-21: Nodding replaces the custom review tools; approvers, reviewers and live questions are set in the Nodding admin.
 - 2026-12-18: Patrick owns the project; Jimmy helps.
 - 2026-12-18: every reviewer question carries the date asked and why we ask; every site PR adds a "What's changed" entry.
 - 2026-12-18: the prototype wins over hand-built pages; all four languages go on staging, marked unreviewed.
