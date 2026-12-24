@@ -32,7 +32,7 @@ For people who might compete, judge, organize, join or partner with KCBS: explai
 - PRs 13–15: Kent Hayes's adapted articles and the advertisers page (review-only).
 - PR 16: prototype v19 imported (Organizers, search, 97 Bullsheet drafts, de/ja/es). Pages change only via the prototype.
 - PRs 21–25: reviewer questions (/questions/, now 7) and the "What's changed" log (/changes/).
-- PRs 27–29: review tools switched to Nodding, live 2026-12-21; Access team renamed `marketingbbq`; old Worker read-only.
+- PRs 27–29: review tools switched to Nodding, live 2026-12-21; Access team renamed `marketingbbq`, then `pasadenaworks` (2026-12-23, old Worker's setting changed with it); old Worker read-only.
 - PR 31: Bullsheet photos removed from our story drafts.
 - PR 32: Nodding review fixes (leak guard catches Nodding; tests never contact it).
 - PR 35: design review fixes on /questions/, /changes/ and blog drafts.

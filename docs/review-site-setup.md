@@ -20,8 +20,8 @@ paths below were correct on 2026-12-17 and may have moved since.
 | Who may sign in | Reusable Access policy "KCBS reviewers" | Allow, emails: jimmychang316@gmail.com (Jimmy's only reviewer address; jimmyc316 removed 2026-12-18) and Patrick's address (added 2026-12-18). Used by both apps. |
 | Domain | Pages project → Custom domains | `marketing` is a **proxied** CNAME to `kcbs-review.pages.dev`. It must stay proxied (orange cloud), or the login is skipped. |
 
-Zero Trust team: `marketingbbq` (sign-in page at marketingbbq.cloudflareaccess.com; renamed
-from `kcbs-review` on 2026-12-20).
+Zero Trust team: `pasadenaworks` (sign-in page at pasadenaworks.cloudflareaccess.com; renamed
+from `kcbs-review` on 2026-12-20 and from `marketingbbq` on 2026-12-23).
 
 The sign-in page names no one (decided 2026-12-18): organization name and both app names are
 "Review Site", footer "Private preview. Access by invitation only.", no logo. Keep KCBS out of
@@ -86,7 +86,7 @@ Someone not on the list is shown the same "check your email" page but never gets
 ## Checking it (Claude)
 
 Without signing in, these must all answer with a redirect to
-`marketingbbq.cloudflareaccess.com`:
+`pasadenaworks.cloudflareaccess.com`:
 
 ```sh
 for u in https://marketing.thejudgetool.com/ https://kcbs-review.pages.dev/ \
