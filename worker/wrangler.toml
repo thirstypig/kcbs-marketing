@@ -14,7 +14,7 @@ binding = "COMMENTS"
 id = "3c7d5240d569499387fd2cdbc1eab671"
 
 [vars]
-ACCESS_TEAM_DOMAIN = "marketingbbq.cloudflareaccess.com"
+ACCESS_TEAM_DOMAIN = "pasadenaworks.cloudflareaccess.com"
 ACCESS_AUD = "8abe2ca75966939816f0ac7270ffcd006747081e658e1b704d76edf3be2fb2e8"
 SITE_ORIGIN = "https://marketing.thejudgetool.com"
 # Who may press Approve in the Review tab (comma-separated). Each also needs the Access policy.
