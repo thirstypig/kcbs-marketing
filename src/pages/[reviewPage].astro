@@ -4,18 +4,13 @@
 import Layout from '../layouts/Layout.astro';
 import { REVIEW } from '../lib/site-mode';
 import ads from '../data/bullsheet-ads.json';
-import questions from '../../review/questions.json';
-import { checkQuestions } from '../../review/questions-lib.js';
 import changelog from '../../review/changelog.json';
 import { checkChangelog, byDate } from '../../review/changelog-lib.js';
 
-// review/questions.json lists the questions on /questions/. The live questions and answers are in
-// Nodding (its admin); keep the two in step when a question is added or changed.
-// A bad review/questions.json fails the review build. Change a question's or choice's id when its
-// meaning changes, so old answers aren't counted toward the new meaning.
+// /questions/ has no question text of its own: a signed-in reviewer's browser asks Nodding, and
+// Nodding's server sends only the questions meant for that person. Never build questions into a
+// page or into /_review/, where every reviewer could read them (check-review-dist.mjs looks).
 if (REVIEW) {
-  const errs = checkQuestions(questions);
-  if (errs.length) throw new Error(`review/questions.json: ${errs.join('; ')}`);
   const logErrs = checkChangelog(changelog);
   if (logErrs.length) throw new Error(`review/changelog.json: ${logErrs.join('; ')}`);
 }
@@ -24,10 +19,10 @@ export function getStaticPaths() {
   return REVIEW ? [{ params: { reviewPage: 'advertisers' } }, { params: { reviewPage: 'questions' } }, { params: { reviewPage: 'changes' } }] : [];
 }
 const { reviewPage } = Astro.params;
-// Questions page: a readable name for each page that has questions.
+// Change log: a readable name for a page path.
 const pageName = (path: string) => (path === '/' ? 'Home' : path.replace(/^\/|\/$/g, '').split('/').map((w) => w[0].toUpperCase() + w.slice(1).replace(/-/g, ' ')).join(' / '));
 const total = ads.reduce((n, a) => n + a.placements.length, 0);
-// Change log and Questions pages: "Friday, December 18, 2026" for a Kansas City date.
+// Change log: "Friday, December 18, 2026" for a Kansas City date.
 const longDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 ---
 {reviewPage === 'advertisers' && (
@@ -35,7 +30,7 @@ const longDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('e
   <div class="sec" data-review="advertisers"><div class="wrap"><div style="max-width:1000px;margin:0 auto;">
     <p style="background:var(--red-tint);border-left:4px solid var(--red);padding:10px 14px;border-radius:8px;font-weight:600;">
       Review site only. This page is not part of the public site. It collects the outside advertisers in recent Bullsheet
-      issues so the committee can decide how ads should work on the new site. Open the Feedback tab and choose Questions to answer them.
+      issues so the committee can decide how ads should work on the new site. If we have a question for you here, it's in the Feedback tab under Questions.
     </p>
     <p class="eyebrow red">For the committee</p>
     <h1 style="margin-bottom:14px;">Advertisers in the Bullsheet</h1>
@@ -75,27 +70,17 @@ const longDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('e
 </Layout>
 )}
 {reviewPage === 'questions' && (
-<Layout title="Questions for reviewers | KCBS review" description="Review only: every question for reviewers, by page.">
+<Layout title="Questions for reviewers | KCBS review" description="Review only: the questions waiting for you, by page.">
   <div class="sec" data-review="questions"><div class="wrap"><div style="max-width:860px;margin:0 auto;">
     <p class="review-banner">Review site only. This page is not part of the public site.</p>
     <h1 style="margin-bottom:14px;">Questions for reviewers</h1>
-    <p>Every question we've asked, by page. To answer, open the page, press the <strong>Feedback</strong> tab and choose <strong>Questions</strong>. Everyone sees every answer and who gave it; your latest answer is the one that counts.</p>
-    {Object.entries(questions).map(([path, qs]) => (
-      <section data-questions-for={path} style="border-top:1px solid #e3e5ea;padding:18px 0;">
-        <h2 style="margin-bottom:12px;">{pageName(path)}</h2>
-        <p style="margin:0 0 18px;"><a class="btn btn-navy" href={path}>Answer on the {pageName(path)} page</a></p>
-        <ol style="padding-left:22px;">{(qs as { text: string; asked: string; why: string }[]).map((q) => (
-          <li style="margin-bottom:22px;">
-            <strong>{q.text}</strong>
-            <p style="font-size:16px;margin:4px 0 0;">Why we ask: {q.why}</p>
-            <p style="font-size:14px;color:var(--grey);margin:4px 0 0;">Asked {longDate(q.asked)}</p>
-          </li>
-        ))}</ol>
-        {/* A long list gets the button again at the end, so nobody has to scroll back up. */}
-        {(qs as unknown[]).length > 3 && <p style="margin:0;"><a class="btn btn-navy" href={path}>Answer on the {pageName(path)} page</a></p>}
-      </section>
-    ))}
+    <p>The questions meant for you, by page. To answer, open the page, press the <strong>Feedback</strong> tab and choose <strong>Questions</strong>. Your latest answer is the one that counts.</p>
+    <p id="kq-status" role="status">Loading your questions…</p>
+    <p id="kq-signin" hidden><button type="button" class="btn btn-navy">Sign in to see your questions</button></p>
+    <div id="kq-list"></div>
+    <noscript><p>This page needs JavaScript to load your questions.</p></noscript>
   </div></div></div>
+  <script is:inline src="/_review/questions-page.js" defer></script>
 </Layout>
 )}
 {reviewPage === 'changes' && (

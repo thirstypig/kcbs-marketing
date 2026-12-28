@@ -45,9 +45,10 @@ tool at `nodding.pasadenaworks.com`. The review build adds one tag to every page
 - **Page version:** each page carries `<meta name="nodding-version">`, a fingerprint of the page's
   own imported content. An approval records it, so a later import that changes the page shows
   "Changed since approval". Approving publishes nothing.
-- **Questions:** `review/questions.json` is the list shown on `/questions/` (a bad file still fails
-  the review build). The live questions and answers are in Nodding: when you add or change a
-  question, change it in the Nodding admin too. Ids are permanent there as well.
+- **Questions** live only in Nodding. **Who answers** on each question (Nodding admin) decides who sees
+  it. `/questions/` lists the signed-in reviewer's own questions, asked for by
+  `review/questions-page.js`; no question text is built into the site. This repo is public, so don't
+  put question text in it either.
 - Every review page links to `/changes/` and `/questions/` at the bottom (review build only).
 - Tests never contact Nodding: `npm run test:e2e` replaces its script with an empty one.
 

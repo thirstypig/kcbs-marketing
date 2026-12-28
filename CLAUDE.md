@@ -99,9 +99,9 @@ Rules for every session (Claude included):
 | `src/content/blog/*.md` | Published blog posts (approved Bullsheet stories). Drafts: `drafts/blog/` (review build only). |
 | `src/content.config.ts` | Blog frontmatter schema. |
 | `public/images/` | Photos (resized to max 1600 px) and the logo. |
-| `review/` | `questions.json` (the list on `/questions/`; live questions and answers are in Nodding, keep both in step) and `questions-lib.js` (its build check). Review tools come from Nodding (one tag in `src/layouts/Layout.astro`, review build only); reviewers, approvers and pages to approve are set in the Nodding admin. See `docs/review-site-setup.md`. |
+| `review/` | The `/questions/` script and the change log. Review tools come from Nodding (one tag in `src/layouts/Layout.astro`, review build only); reviewers, approvers and pages to approve are set in the Nodding admin. See `docs/review-site-setup.md`. |
 | `review/changelog.json` | The "What's changed" log at `/changes/` (review only, linked at the bottom of every review page). One entry per PR; rules in `review/changelog-lib.js`. A bad file fails the review build. |
-| `review/questions.json` | Questions for reviewers, by page path (e.g. `"/advertisers/"`). Each question has a permanent `id`, `text`, `asked` (date asked, YYYY-MM-DD), `why` (why we ask) and 2–4 `choices` (one may be `suggested`). New id when a question's meaning changes. A bad file fails the review build. |
+| `review/questions-page.js` | Fills `/questions/` with the signed-in reviewer's own questions, from Nodding (`window.nodding`). Questions live only in the Nodding admin, where **Who answers** decides who sees each one. Never put question text in this repo (it's public) or in the build. |
 | `src/pages/[reviewPage].astro` | Review-only pages (`/advertisers/`, `/questions/`, `/changes/`). Built only when `REVIEW`; data in `src/data/bullsheet-ads.json`, images in `drafts/images/ads/`. |
 | `worker/` | Old `kcbs-review` Worker (KV), replaced by Nodding 2026-12-21; read-only for two weeks, then Jimmy decides. Never delete it or its KV without that. Deployed by Claude via the Cloudflare MCP, after asking. |
 | `tests/e2e/` | Playwright tests: Nodding tag and page versions, /questions/, /changes/, languages, search, blog (Nodding and the Worker mocked). |
@@ -123,7 +123,7 @@ One codebase, two builds. `SITE_MODE=review` turns the review features on.
 | `npm run build:review` | review site: drafts, review tools, noindex, robots blocks all | `scripts/check-review-dist.mjs` fails on any page missing `noindex, nofollow` |
 | `npm run dev:review` | local review preview | — |
 | `npm run compare:production` | builds `main` and this branch | fails unless production output is identical |
-| `npm test` | unit tests: old Worker, questions, change log, leak guard | in-memory KV, fake Access keys; never the real Worker |
+| `npm test` | unit tests: old Worker, change log, leak guards | in-memory KV, fake Access keys; never the real Worker |
 | `npm run test:e2e` | browser tests of the review site | review build served by `scripts/serve-dist.py` (not `python -m http.server`: its 5-connection queue dropped files at random), Nodding and the old Worker mocked |
 
 - Review-only code checks `REVIEW` from `src/lib/site-mode.ts`. Production must never contain

@@ -14,7 +14,7 @@
 //        approve needs the page version (16 hex). Entries are never edited or deleted.
 //   GET  /_review/api/answers?thread=/x/    -> { answers: [...] }   newest first
 //   POST /_review/api/answers               <- { thread, question, choice, comment? }
-//        Answers to reviewer questions (review/questions.json). Each person's newest answer
+//        Answers to reviewer questions. Each person's newest answer
 //        counts; the browser works that out. Choice "other" needs a comment.
 //
 // Storage: KV namespace bound as COMMENTS. One key per comment:
@@ -47,7 +47,7 @@ export const statusPrefix = (t) => `s:${t}:`;
 export const approvalPrefix = (t) => `a:${t}:`;
 export const answerPrefix = (t) => `q:${t}:`;
 export const ACTIONS = ['ready', 'changes', 'approve'];
-const ID_RE = /^[a-z0-9-]{1,40}$/; // question and choice ids, as in review/questions-lib.js
+const ID_RE = /^[a-z0-9-]{1,40}$/; // question and choice ids
 const VERSION_RE = /^[0-9a-f]{16}$/;
 
 export const isApprover = (email, env) =>
@@ -117,7 +117,7 @@ export function validateStatus(input) {
   return { entry };
 }
 
-// Checks an answer. Returns { answer } or { error }. The Worker doesn't read questions.json;
+// Checks an answer. Returns { answer } or { error }. The Worker doesn't know the questions;
 // the page ignores answers to ids it doesn't know.
 export function validateAnswer(input) {
   if (!input || typeof input !== 'object') return { error: 'body must be a JSON object' };
