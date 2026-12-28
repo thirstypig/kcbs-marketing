@@ -22,7 +22,9 @@ export function checkReviewDist(dir) {
   if (!/^Disallow: \/$/m.test(readFileSync(`${dir}/robots.txt`, 'utf8'))) problems.push('robots.txt: does not block crawlers');
   const headers = existsSync(`${dir}/_headers`) ? readFileSync(`${dir}/_headers`, 'utf8') : '';
   if (!/X-Robots-Tag: noindex, nofollow/.test(headers)) problems.push('_headers: missing X-Robots-Tag noindex header for Cloudflare Pages');
-  if (!existsSync(`${dir}/_review/questions.json`)) problems.push('_review/questions.json: missing from the review build');
+  // Questions are for named reviewers only: they come from Nodding after sign-in, never from a file here.
+  if (existsSync(`${dir}/_review/questions.json`)) problems.push('_review/questions.json: every reviewer could read it (questions belong in Nodding)');
+  if (!existsSync(`${dir}/_review/questions-page.js`)) problems.push('_review/questions-page.js: missing from the review build');
   // The old review kit was replaced by Nodding (2026-12): its scripts must not come back.
   for (const t of ['_review/feedback.js', '_review/review.js'])
     if (existsSync(`${dir}/${t}`)) problems.push(`${t}: old review kit file in the review build`);

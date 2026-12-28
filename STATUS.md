@@ -1,6 +1,6 @@
 # KCBS marketing site: status
 
-Last updated: 2026-12-21
+Last updated: 2026-12-28
 
 ## One-line description
 
@@ -36,6 +36,7 @@ For people who might compete, judge, organize, join or partner with KCBS: explai
 - PR 31: Bullsheet photos removed from our story drafts.
 - PR 32: Nodding review fixes (leak guard catches Nodding; tests never contact it).
 - PR 35: design review fixes on /questions/, /changes/ and blog drafts.
+- /questions/ shows each signed-in reviewer only their own questions, from Nodding; question text is no longer in the site or the repo (needs a review-site deploy).
 
 
 ## In progress
