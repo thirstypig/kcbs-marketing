@@ -102,7 +102,7 @@ Rules for every session (Claude included):
 | `review/` | The `/questions/` script and the change log. Review tools come from Nodding (one tag in `src/layouts/Layout.astro`, review build only); reviewers, approvers and pages to approve are set in the Nodding admin. See `docs/review-site-setup.md`. |
 | `review/changelog.json` | The "What's changed" log at `/changes/` (review only, linked at the bottom of every review page). One entry per PR; rules in `review/changelog-lib.js`. A bad file fails the review build. |
 | `review/questions-page.js` | Fills `/questions/` with the signed-in reviewer's own questions, from Nodding (`window.nodding`). Questions live only in the Nodding admin, where **Who answers** decides who sees each one. Never put question text in this repo (it's public) or in the build. |
-| `src/pages/[reviewPage].astro` | Review-only pages (`/advertisers/`, `/questions/`, `/changes/`). Built only when `REVIEW`; data in `src/data/bullsheet-ads.json`, images in `drafts/images/ads/`. |
+| `src/pages/[reviewPage].astro` | Review-only pages (`/advertisers/`, `/questions/`, `/changes/`, `/forum-options/`). Built only when `REVIEW`; data in `src/data/bullsheet-ads.json` and `src/data/forum-options.json`, images in `drafts/images/ads/`. |
 | `worker/` | Old `kcbs-review` Worker (KV), replaced by Nodding 2026-12-21; read-only for two weeks, then Jimmy decides. Never delete it or its KV without that. Deployed by Claude via the Cloudflare MCP, after asking. |
 | `tests/e2e/` | Playwright tests: Nodding tag and page versions, /questions/, /changes/, languages, search, blog (Nodding and the Worker mocked). |
 
