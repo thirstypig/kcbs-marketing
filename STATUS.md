@@ -1,6 +1,6 @@
 # KCBS marketing site: status
 
-Last updated: 2026-12-28
+Last updated: 2026-12-29
 
 ## One-line description
 
@@ -41,6 +41,7 @@ For people who might compete, judge, organize, join or partner with KCBS: explai
 
 ## In progress
 
+- Forum: Patrick to choose from the six options at /forum-options/ (review site only; needs a review-site deploy).
 - Old `kcbs-review` Worker is kept read-only until about 2027-01-04; then Jimmy decides whether to delete it.
 
 

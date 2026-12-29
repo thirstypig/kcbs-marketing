@@ -4,6 +4,7 @@
 import Layout from '../layouts/Layout.astro';
 import { REVIEW } from '../lib/site-mode';
 import ads from '../data/bullsheet-ads.json';
+import forums from '../data/forum-options.json';
 import changelog from '../../review/changelog.json';
 import { checkChangelog, byDate } from '../../review/changelog-lib.js';
 
@@ -16,7 +17,7 @@ if (REVIEW) {
 }
 
 export function getStaticPaths() {
-  return REVIEW ? [{ params: { reviewPage: 'advertisers' } }, { params: { reviewPage: 'questions' } }, { params: { reviewPage: 'changes' } }] : [];
+  return REVIEW ? [{ params: { reviewPage: 'advertisers' } }, { params: { reviewPage: 'questions' } }, { params: { reviewPage: 'changes' } }, { params: { reviewPage: 'forum-options' } }] : [];
 }
 const { reviewPage } = Astro.params;
 // Change log: a readable name for a page path.
@@ -119,6 +120,46 @@ const longDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('e
     .kch-title { font-weight: 700; margin: 0; }
     .kch-details, .kch-pages, .kch-from { margin: 2px 0 0; }
     .kch-pages, .kch-from { font-size: .9rem; color: var(--grey); }
+  </style>
+</Layout>
+)}
+{reviewPage === 'forum-options' && (
+<Layout title="Forum options | KCBS review" description="Review only: ways to run a forum for competitors and judges, side by side." active="">
+  <div class="sec" data-review="forum-options"><div class="wrap">
+    <p class="review-banner">Review site only. This page is not part of the public site.</p>
+    <h1 style="margin-bottom:14px;">Forum options</h1>
+    <p style="max-width:760px;">Six ways to give competitors, judges and newcomers a place to talk, and what KCBS would need for each. Prices were checked December 29, 2026.</p>
+    <p style="max-width:760px;"><strong>Suggested:</strong> start with Discourse on its free plan, with three or four topics. If people use it, move to the paid plan with our own address.</p>
+    <table class="kfo">
+      <thead><tr><th scope="col">Option</th><th scope="col">Cost</th><th scope="col">Server</th><th scope="col">Email service</th><th scope="col">Web address</th><th scope="col">Branding</th><th scope="col">Upkeep</th><th scope="col">Watch out for</th></tr></thead>
+      <tbody>
+        {forums.map((f) => (
+          <tr>
+            <th scope="row">{f.name}<span>{f.kind}</span></th>
+            <td data-l="Cost">{f.cost}</td><td data-l="Server">{f.server}</td><td data-l="Email service">{f.email}</td><td data-l="Web address">{f.address}</td><td data-l="Branding">{f.brand}</td><td data-l="Upkeep">{f.upkeep}</td><td data-l="Watch out for">{f.catch}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <h2 style="font-size:24px;margin:30px 0 8px;">True for every option</h2>
+    <ul style="max-width:760px;">
+      <li>Two or three moderators, not one. Arguments about judging and scores will come up.</li>
+      <li>Written rules, including what can't be discussed, such as named judges or open complaints.</li>
+      <li>Ten to fifteen people ready to post in the first month. An empty forum looks worse than none.</li>
+    </ul>
+    <p style="font-size:14px;color:var(--grey);">Sources: <a href="https://www.discourse.org/pricing" rel="noopener">Discourse pricing</a>, <a href="https://www.discourse.org/free" rel="noopener">Discourse free plan</a>, <a href="https://github.com/discourse/discourse/blob/main/docs/INSTALL-cloud.md" rel="noopener">Discourse server needs</a>, <a href="https://xenforo.com/buy" rel="noopener">XenForo pricing</a>, <a href="https://costbrake.com/guides/digitalocean-pricing" rel="noopener">small server prices</a>. The Reddit and Discord rows are general knowledge, not checked against their current terms.</p>
+  </div></div>
+  <style is:inline>
+    .kfo{width:100%;border-collapse:collapse;font-size:14.5px;line-height:1.45;margin-top:18px}
+    .kfo th,.kfo td{text-align:left;vertical-align:top;padding:12px 10px;border-bottom:1px solid var(--line)}
+    .kfo thead th{color:var(--grey);font-size:13px;border-bottom:2px solid var(--navy)}
+    .kfo tbody th{color:var(--navy);font-weight:700;min-width:130px}.kfo tbody th span{display:block;color:var(--grey);font-weight:400;font-size:13px}
+    @media(max-width:1000px){
+      .kfo thead{position:absolute;left:-9999px}.kfo,.kfo tbody{display:block}
+      .kfo tr{display:block;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+      .kfo tbody th,.kfo td{display:block;border:0;padding:4px 0}.kfo tbody th{font-size:18px;padding-bottom:8px}
+      .kfo td::before{content:attr(data-l) ": ";font-weight:700}
+    }
   </style>
 </Layout>
 )}

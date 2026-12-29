@@ -1,0 +1,68 @@
+[
+  {
+    "name": "Discourse, run by Discourse",
+    "kind": "Modern forum",
+    "cost": "Free plan, or $100 a month ($50 with their nonprofit discount, which needs proof such as a 501(c)(3) letter)",
+    "server": "None. They run it.",
+    "email": "Included",
+    "address": "Free plan: a discourse.group address. Paid plan: our own, such as forum.kcbs.us",
+    "brand": "Our logo and colors. Whether their name can be removed isn't stated on their pricing page",
+    "upkeep": "Low. We only moderate.",
+    "catch": "Free plan allows 2 staff accounts. Looks modern, not old school"
+  },
+  {
+    "name": "Discourse, on our own server",
+    "kind": "Modern forum",
+    "cost": "About $15 a month for a small server with backups. The software is free",
+    "server": "Yes: 2 GB of memory and 20 GB of disk recommended",
+    "email": "Recommended: an email service for notices and digests",
+    "address": "Our own",
+    "brand": "Fully ours",
+    "upkeep": "High. Someone at KCBS owns the server, updates, backups and security.",
+    "catch": "If that person leaves, the forum is at risk"
+  },
+  {
+    "name": "XenForo Cloud",
+    "kind": "Classic forum",
+    "cost": "From $60 a month, plus $30 to remove their name",
+    "server": "None. They run it.",
+    "email": "Confirm with XenForo",
+    "address": "Confirm with XenForo",
+    "brand": "Their name shows unless we pay to remove it",
+    "upkeep": "Low. We only moderate.",
+    "catch": "Closest to an old-school forum, but there is no free plan"
+  },
+  {
+    "name": "phpBB or Flarum, on our own server",
+    "kind": "phpBB is classic, Flarum is modern",
+    "cost": "About $7 to $15 a month for a small server with backups. The software is free",
+    "server": "Yes",
+    "email": "Yes: an email service for sign-ups and password resets",
+    "address": "Our own",
+    "brand": "Mostly ours",
+    "upkeep": "High. Same server duties as above, plus more spam work.",
+    "catch": "Cheapest classic look, most upkeep"
+  },
+  {
+    "name": "Reddit community",
+    "kind": "Reddit style",
+    "cost": "Free",
+    "server": "None",
+    "email": "None",
+    "address": "A reddit.com address",
+    "brand": "Reddit's. We can add a logo and banner",
+    "upkeep": "Low. We moderate with Reddit's tools.",
+    "catch": "Reddit owns the platform and shows its own ads. Members need Reddit accounts, and the traffic goes to Reddit, not to our site"
+  },
+  {
+    "name": "Discord server",
+    "kind": "Live chat",
+    "cost": "Free",
+    "server": "None",
+    "email": "None",
+    "address": "A Discord invite link",
+    "brand": "Discord's. We can add a logo",
+    "upkeep": "Medium. Chat moves fast, so moderators need to be around.",
+    "catch": "Good for quick chat, weak for finding old answers. Conversations don't show up in Google, so it won't bring in newcomers"
+  }
+]
