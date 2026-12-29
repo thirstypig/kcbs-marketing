@@ -1,0 +1,25 @@
+# kcbs-comments Worker: comments under blog posts. NOT DEPLOYED YET: see docs/blog-comments.md.
+name = "kcbs-comments"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+preview_urls = false
+
+# Staging. Add the public site's route at launch.
+routes = [{ pattern = "marketing.thejudgetool.com/api/comments*", zone_name = "thejudgetool.com" }]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kcbs-comments"
+database_id = "TO-BE-CREATED"
+
+[vars]
+SITE_ORIGIN = "https://marketing.thejudgetool.com"
+ACCESS_TEAM_DOMAIN = "pasadenaworks.cloudflareaccess.com"
+ACCESS_AUD = "8abe2ca75966939816f0ac7270ffcd006747081e658e1b704d76edf3be2fb2e8"
+# Secrets, set with `wrangler secret put`, never in this public repo:
+#   TURNSTILE_SECRET  the human check's secret key
+#   HASH_KEY          any long random text; scrambles IP addresses for the hourly limit
+#   MODERATORS        emails allowed to approve, comma-separated
+# Optional, for an email when a comment is waiting:
+#   RESEND_API_KEY, NOTIFY_FROM, NOTIFY_TO

@@ -1,0 +1,92 @@
+---
+// Comments under a blog post: our own, from the kcbs-comments Worker (comments/). Off unless the
+// build sets COMMENTS=on, so nothing shows until the Worker is live. See docs/blog-comments.md.
+import { COMMENTS, TURNSTILE_SITE_KEY } from '../site.config';
+const page = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+---
+{COMMENTS && (
+<section class="sec tight kcm" id="comments" data-page={page} data-key={TURNSTILE_SITE_KEY} aria-labelledby="kcm-h">
+  <div class="wrap"><div class="kcm-in">
+    <p class="eyebrow red">Join the conversation</p>
+    <h2 id="kcm-h">Comments</h2>
+    <p class="kcm-note" id="kcm-state" role="status">Loading comments…</p>
+    <ol class="kcm-list" id="kcm-list"></ol>
+    <form class="kcm-form" id="kcm-form" novalidate>
+      <h3>Leave a comment</h3>
+      <div class="kcm-two">
+        <label>Name <input name="name" autocomplete="name" maxlength="60" required></label>
+        <label>Email <span>(never shown)</span> <input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+      </div>
+      <label>Comment <textarea name="body" rows="5" maxlength="3000" required></textarea></label>
+      <div class="kcm-hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div id="kcm-check"></div>
+      <button class="btn btn-navy" type="submit">Post comment</button>
+      <p class="kcm-note">A moderator reads every comment before it appears.</p>
+      <p class="kcm-msg" id="kcm-msg" role="alert"></p>
+    </form>
+    <noscript><p>Comments need JavaScript.</p></noscript>
+  </div></div>
+</section>
+<script is:inline>
+(function () {
+  var root = document.getElementById('comments'), form = document.getElementById('kcm-form');
+  var list = document.getElementById('kcm-list'), state = document.getElementById('kcm-state'), msg = document.getElementById('kcm-msg');
+  var button = form.querySelector('button'), widget = null, asked = false;
+  function add(tag, cls, text) { var e = document.createElement(tag); e.className = cls; e.textContent = text; return e; }
+
+  fetch('/api/comments?page=' + encodeURIComponent(root.dataset.page))
+    .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+    .then(function (d) {
+      state.textContent = d.comments.length ? '' : 'No comments yet. Be the first.';
+      d.comments.forEach(function (c) {
+        var li = add('li', '', ''), top = add('p', 'kcm-who', ''), when = add('time', '', new Date(c.created_at).toLocaleDateString('en-US', { dateStyle: 'long' }));
+        when.dateTime = c.created_at;
+        top.append(add('strong', '', c.name), ' · ', when);
+        li.append(top, add('p', 'kcm-body', c.body));
+        list.append(li);
+      });
+    })
+    .catch(function () { state.textContent = "Comments couldn't load. Please try again later."; });
+
+  // The human check loads only once someone starts writing, so readers never contact it.
+  function loadCheck() {
+    if (asked) return; asked = true;
+    var s = document.createElement('script');
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    s.onload = function () { window.turnstile.ready(function () { widget = window.turnstile.render('#kcm-check', { sitekey: root.dataset.key, action: 'comment', theme: 'light' }); }); };
+    s.onerror = function () { asked = false; s.remove(); msg.textContent = "The human check couldn't load. Turn off any blocker for this page and try again."; };
+    document.head.append(s);
+  }
+  form.addEventListener('focusin', loadCheck);
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault(); msg.className = 'kcm-msg'; msg.textContent = '';
+    var bad = form.querySelector(':invalid');
+    if (bad) { msg.textContent = bad.name === 'email' ? 'Please enter a valid email address.' : bad.name === 'name' ? 'Please enter your name.' : 'Please write a comment.'; bad.focus(); return; }
+    var token = widget !== null && window.turnstile.getResponse(widget);
+    if (!token) { loadCheck(); msg.textContent = 'Please wait for the human check, then press Post comment again.'; return; }
+    var data = Object.fromEntries(new FormData(form)); data.page = root.dataset.page; data.token = token;
+    button.disabled = true;
+    fetch('/api/comments', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ page: data.page, name: data.name, email: data.email, body: data.body, website: data.website, token: data.token }) })
+      .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error); }); })
+      .then(function () { form.reset(); msg.className = 'kcm-msg ok'; msg.textContent = 'Thank you. Your comment will appear once a moderator approves it.'; })
+      .catch(function (x) { msg.textContent = x instanceof TypeError || x instanceof SyntaxError || !x.message ? "That didn't send. Please try again." : x.message; })
+      .finally(function () { button.disabled = false; window.turnstile.reset(widget); });
+  });
+})();
+</script>
+<style is:inline>
+.kcm-in{max-width:760px}.kcm h2{font-size:27px;color:var(--navy);margin:0 0 10px}.kcm h3{font-size:21px;margin:0 0 12px}
+.kcm-note{color:var(--grey);font-size:15px;margin:0 0 14px}.kcm-note:empty{display:none}
+.kcm-list{list-style:none;padding:0;margin:0 0 26px}.kcm-list li{border-top:1px solid var(--line);padding:16px 0}
+.kcm-who{margin:0 0 4px;font-size:15px;color:var(--grey)}.kcm-who strong{color:var(--ink)}
+.kcm-body{margin:0;font-size:17px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.kcm-form{background:var(--shell);border-radius:14px;padding:22px}.kcm-form label{display:block;font-weight:700;font-size:15px;margin:0 0 14px}.kcm-form label span{font-weight:400;color:var(--grey)}
+.kcm-form input,.kcm-form textarea{display:block;width:100%;margin-top:6px;padding:12px 14px;border:1px solid #858c99;border-radius:10px;background:#fff;color:var(--ink);font:400 16px/1.5 var(--body)}
+.kcm-form textarea{resize:vertical}.kcm-form :is(input,textarea,button):focus-visible{outline:3px solid #7aa2e8;outline-offset:1px}
+.kcm-two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}#kcm-check{min-height:0;margin-bottom:14px}.kcm-form .kcm-note{margin:12px 0 0}
+.kcm-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.kcm-msg{margin:12px 0 0;font-weight:700;color:#b3200f}.kcm-msg:empty{display:none}.kcm-msg.ok{color:#1c6b36}
+@media(max-width:600px){.kcm-two{grid-template-columns:1fr}.kcm-form{padding:18px 16px}}
+</style>
+)}

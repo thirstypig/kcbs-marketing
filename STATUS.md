@@ -1,6 +1,6 @@
 # KCBS marketing site: status
 
-Last updated: 2026-12-28
+Last updated: 2026-12-29
 
 ## One-line description
 
@@ -41,6 +41,7 @@ For people who might compete, judge, organize, join or partner with KCBS: explai
 
 ## In progress
 
+- Blog comments (our own, moderated, on Cloudflare): built, switched off, not deployed. Setup steps: `docs/blog-comments.md`.
 - Old `kcbs-review` Worker is kept read-only until about 2027-01-04; then Jimmy decides whether to delete it.
 
 

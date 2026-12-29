@@ -104,6 +104,7 @@ Rules for every session (Claude included):
 | `review/questions-page.js` | Fills `/questions/` with the signed-in reviewer's own questions, from Nodding (`window.nodding`). Questions live only in the Nodding admin, where **Who answers** decides who sees each one. Never put question text in this repo (it's public) or in the build. |
 | `src/pages/[reviewPage].astro` | Review-only pages (`/advertisers/`, `/questions/`, `/changes/`). Built only when `REVIEW`; data in `src/data/bullsheet-ads.json`, images in `drafts/images/ads/`. |
 | `worker/` | Old `kcbs-review` Worker (KV), replaced by Nodding 2026-12-21; read-only for two weeks, then Jimmy decides. Never delete it or its KV without that. Deployed by Claude via the Cloudflare MCP, after asking. |
+| `comments/` | The `kcbs-comments` Worker: blog comments with a moderators' page. Not deployed; off unless a build sets `COMMENTS=on`. See `docs/blog-comments.md`. |
 | `tests/e2e/` | Playwright tests: Nodding tag and page versions, /questions/, /changes/, languages, search, blog (Nodding and the Worker mocked). |
 
 ## Changing a page or guide

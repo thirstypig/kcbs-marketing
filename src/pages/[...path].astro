@@ -4,6 +4,7 @@
 import { createHash } from 'node:crypto';
 import Layout from '../layouts/Layout.astro';
 import PostCard from '../components/PostCard.astro';
+import Comments from '../components/Comments.astro';
 import { protoPages, dropMissingLinks, LANG_NAME, type ProtoPage } from '../lib/prototype';
 import { getPosts, isDraft } from '../lib/blog';
 import { builtUrls } from '../lib/site-urls';
@@ -41,6 +42,7 @@ const source = page.kind === 'post' ? (/<p class="postmeta">([\s\S]*?)<\/p>/.exe
     </div>
   )}
   <Fragment set:html={html} />
+  {page.kind === 'post' && <Comments />}
   {ourPosts.length > 0 && (
     <div class="sec tight" data-review={REVIEW ? 'our-drafts' : undefined}><div class="wrap">
       <div class="shead" style="margin-bottom:14px;"><p class="eyebrow red">{REVIEW ? 'More drafts: 2026 Bullsheet stories and adapted articles' : 'Stories from The Bullsheet'}</p></div>
