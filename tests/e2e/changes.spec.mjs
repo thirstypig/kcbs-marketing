@@ -6,7 +6,7 @@ const dates = [...new Set(log.map((x) => x.date))];
 test('review tools stay in the Nodding panel: tags for it, and nothing at the bottom of the page', async ({ page }) => {
   for (const path of ['/', '/compete/', '/blog/']) {
     await page.goto(path);
-    await expect(page.locator('meta[name="nodding-release"]')).toHaveAttribute('content', /^Version \d+$/);
+    await expect(page.locator('meta[name="nodding-release"]')).toHaveAttribute('content', /^Version \d+( · Build \d+)?$/);
     await expect(page.locator('meta[name="nodding-updated"]')).toHaveAttribute('content', /^\d{4}-\d{2}-\d{2}T.*Z$/);
     await expect(page.locator('meta[name="nodding-changes"]')).toHaveAttribute('content', '/changes/');
     await expect(page.locator('body a[href="/changes/"], body a[href="/questions/"]')).toHaveCount(0);
