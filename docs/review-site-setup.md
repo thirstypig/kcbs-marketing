@@ -49,7 +49,8 @@ tool at `nodding.pasadenaworks.com`. The review build adds one tag to every page
   it. `/questions/` lists the signed-in reviewer's own questions, asked for by
   `review/questions-page.js`; no question text is built into the site. This repo is public, so don't
   put question text in it either.
-- Every review page links to `/changes/` and `/questions/` at the bottom (review build only).
+- Review links stay off the pages. Tags in `src/layouts/Layout.astro` give Nodding's panel the version, update time
+  and the `/changes/` link (shown once nodding PR 107 is published). `/questions/` still works by address.
 - Tests never contact Nodding: `npm run test:e2e` replaces its script with an empty one.
 
 ## The old kcbs-review Worker (retiring)
@@ -63,7 +64,7 @@ to delete it. Don't delete the Worker or its KV namespace without that decision.
 ## What's changed (change log)
 
 `/changes/` lists finished work by date, newest first; press a date to open or close it. Linked
-from the bottom of every review page. Entries live in `review/changelog.json` (see CLAUDE.md for the format).
+from Nodding's panel. Entries live in `review/changelog.json` (see CLAUDE.md for the format).
 
 - Each PR that changes the site adds an entry; the Build check fails otherwise. Label a PR
   `no-changelog` when reviewers would notice nothing.
