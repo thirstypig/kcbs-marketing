@@ -90,10 +90,10 @@ Rules for every session (Claude included):
 
 | Path | What it is |
 |---|---|
-| `prototype/` (outside the repo) | The pages come from the designer's one-file prototype (now v19). Import a new version with `node scripts/import-prototype.mjs <file.html>`; it replaces everything below marked "imported". |
+| `prototype/` (outside the repo) | The pages come from the designer's one-file prototype (now v35). Import a new version with `node scripts/import-prototype.mjs <file.html>`; it replaces everything below marked "imported". |
 | `src/prototype/*.json` | Imported: every page in 4 languages (`pages.json`), nav and footer (`chrome.json`), search index. Don't edit by hand: change the prototype and re-import. |
 | `src/styles/prototype.css` | Imported: the prototype's styles. Our additions (logos, review banners) go in `src/styles/site.css`. |
-| `public/images/site/`, `public/prototype/site.js` | Imported: the prototype's photos, and its search + blog filter script. |
+| `public/images/site/`, `public/files/`, `public/prototype/site.js` | Imported: the prototype's photos, its KCBS documents (rules, forms, kits; public, per Patrick 2026-12-30), and its search + blog filter script. |
 | `src/pages/[...path].astro` | Builds every imported page. `src/lib/prototype.ts` decides what each build gets: production = English pages and guides only; prototype blog posts and the de/ja/es translations are review-only. |
 | `src/layouts/Layout.astro` | Page frame: the imported nav/footer with our logos, noindex, review tools. |
 | `src/content/blog/*.md` | Published blog posts (approved Bullsheet stories). Drafts: `drafts/blog/` (review build only). |
@@ -181,7 +181,7 @@ stuck (this happened on staging, 2026-12-17).
 
 ## Open items
 
-- Email signup form (in the prototype's guides hub) posts to a placeholder. Pick an email provider.
+- Email signup form is hidden in the prototype (v35) until an email provider is picked.
 - Invite Patrick on GitHub (needs their username), then set required approvals to 1. Patrick can already sign in to staging.
 - Nodding admin (Jimmy): confirm Patrick is a reviewer, remove the `blog-credit` question, name approvers (only Jimmy so far).
 - Around 2027-01-04: Jimmy decides whether to delete the old `kcbs-review` Worker and its KV.

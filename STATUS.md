@@ -1,6 +1,6 @@
 # KCBS marketing site: status
 
-Last updated: 2026-12-28
+Last updated: 2026-12-30
 
 ## One-line description
 
@@ -38,6 +38,7 @@ For people who might compete, judge, organize, join or partner with KCBS: explai
 - PR 35: design review fixes on /questions/, /changes/ and blog drafts.
 - /questions/ shows each signed-in reviewer only their own questions, from Nodding; question text is no longer in the site or the repo (needs a review-site deploy).
 
+- PR 40: prototype v35 imported (Contest types page, no cook membership requirement, chicken skin article removed, 24 KCBS documents in `public/files/`, email signup hidden).
 
 ## In progress
 
@@ -48,10 +49,9 @@ For people who might compete, judge, organize, join or partner with KCBS: explai
 
 - Commenting and approving in Nodding have not been tried by a person since the switch.
 - The Nodding admin may still list the retired photo-credit question.
-- Email signup posts to a placeholder (no provider chosen).
+- Email signup is hidden until an email provider is chosen.
 - No blog post has KCBS permission yet, so the production blog is empty.
 - Translations are unchecked by fluent speakers.
-- The Judge page (all 4 languages) loads one photo straight from kcbs.us (`_JWP3390.JPG`, 5.6 MB); it will break when the old site is replaced. Fix in the prototype, then re-import.
 
 
 ## Next phases (in order)
