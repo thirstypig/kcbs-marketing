@@ -10,6 +10,14 @@ test("every review page links to What's changed and the Questions page", async (
   await expect(links.getByRole('link', { name: 'Questions for reviewers' })).toHaveAttribute('href', '/questions/');
 });
 
+test('every review page says which version it is and when it was updated', async ({ page }) => {
+  for (const path of ['/', '/compete/', '/blog/']) {
+    await page.goto(path);
+    await expect(page.locator('[data-review="version"]')).toHaveText(/^Version \d+ · Updated [A-Z][a-z]{2} \d{1,2}, \d{4}, \d{1,2}:\d{2} [AP]M C[SD]T$/);
+    await expect(page.locator('meta[name="nodding-updated"]')).toHaveAttribute('content', /^\d{4}-\d{2}-\d{2}T.*Z$/);
+  }
+});
+
 test('/changes/: one caret per date, only the newest open, each opens on click', async ({ page }) => {
   await page.goto('/changes/');
   await expect(page.getByRole('heading', { level: 1, name: "What's changed" })).toBeVisible();
