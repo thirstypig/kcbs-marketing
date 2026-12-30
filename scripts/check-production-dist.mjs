@@ -16,6 +16,9 @@ export const MARKERS = [
   ['Unreviewed translation', 'translation banner'],
   ['nodding.pasadenaworks.com', 'Nodding review script'],
   ['nodding-version', 'review page version'],
+  ['nodding-release', 'review site version'],
+  ['nodding-updated', 'review site update time'],
+  ['nodding-changes', 'review change log link'],
 ];
 
 export function checkProductionDist(dir, draftsDir = 'drafts/blog') {

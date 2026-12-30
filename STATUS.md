@@ -39,6 +39,7 @@ For people who might compete, judge, organize, join or partner with KCBS: explai
 - /questions/ shows each signed-in reviewer only their own questions, from Nodding; question text is no longer in the site or the repo (needs a review-site deploy).
 
 - PR 40: prototype v35 imported (Contest types page, no cook membership requirement, chicken skin article removed, 24 KCBS documents in `public/files/`, email signup hidden).
+- PR 41: review links removed from the bottom of every page (the pages hold only the prototype's design). Tags give Nodding's panel the version, update time and What's changed link; the panel shows them once nodding PR 107 is published.
 
 ## In progress
 
