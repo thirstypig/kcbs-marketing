@@ -48,9 +48,9 @@ test('the Questions page lists the reviewer\'s own questions, by page', async ({
   await page.goto('/questions/');
   const ads = page.locator('section[data-questions-for="/advertisers/"]');
   await expect(ads.locator('li')).toHaveCount(4);
-  const answer = ads.getByRole('link', { name: 'Answer on the Advertisers page' });
+  const answer = ads.getByRole('link', { name: 'Answer these questions' });
   await expect(answer).toHaveCount(2); // above and below a long list
-  for (const a of await answer.all()) await expect(a).toHaveAttribute('href', '/advertisers/');
+  for (const a of await answer.all()) await expect(a).toHaveAttribute('href', '/advertisers/?nodding=questions&nodding-at=%2Fadvertisers%2F');
   await expect(ads.getByText('Asked Friday, December 18, 2026')).toHaveCount(4);
   const home = page.locator('section[data-questions-for="/"]');
   await expect(home.getByText('You answered this · Due Friday, January 15, 2027')).toHaveCount(1);

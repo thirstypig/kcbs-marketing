@@ -36,6 +36,7 @@ For people who might compete, judge, organize, join or partner with KCBS: explai
 - PR 31: Bullsheet photos removed from our story drafts.
 - PR 32: Nodding review fixes (leak guard catches Nodding; tests never contact it).
 - PR 35: design review fixes on /questions/, /changes/ and blog drafts.
+- /questions/ links to Nodding's Questions page (`?nodding=questions`), where reviewers answer everything together (needs Nodding PR 112 live first, then a review-site deploy).
 - /questions/ shows each signed-in reviewer only their own questions, from Nodding; question text is no longer in the site or the repo (needs a review-site deploy).
 
 - PR 40: prototype v35 imported (Contest types page, no cook membership requirement, chicken skin article removed, 24 KCBS documents in `public/files/`, email signup hidden).
