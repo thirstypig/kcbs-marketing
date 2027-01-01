@@ -2,6 +2,7 @@
 import { render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import PostCard from '../../components/PostCard.astro';
+import Comments from '../../components/Comments.astro';
 import { getPosts, CATEGORY_LABEL, issueLabel, isDraft, missingSignoffs } from '../../lib/blog';
 import { REVIEW } from '../../lib/site-mode';
 
@@ -54,6 +55,7 @@ const join = 'https://www.kcbs.us/join_now.php?utm_source=kcbs_marketing_site&ut
       </aside>
     )}
   </article></div></div>
+  <Comments />
   {more.length > 0 && (
     <div class="sec tight"><div class="wrap"><div style="max-width:760px;">
       <div class="shead" style="margin-bottom:14px;"><p class="eyebrow red">More {CATEGORY_LABEL[d.category].toLowerCase()} stories</p></div>
