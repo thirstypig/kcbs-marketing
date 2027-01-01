@@ -10,6 +10,7 @@
 //   src/styles/prototype.css      the prototype's stylesheet
 //   public/prototype/site.js      search + blog filters (multi-page version)
 //   public/images/site/*          the prototype's photos and graphics, as files
+//   public/files/*                the prototype's KCBS documents (rules, forms, kits), as files
 // Don't edit those files by hand: change the prototype and import again.
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -18,6 +19,8 @@ import { basename } from 'node:path';
 const src = process.argv[2];
 if (!src || !existsSync(src)) { console.error('usage: node scripts/import-prototype.mjs <prototype.html>'); process.exit(1); }
 let h = readFileSync(src, 'utf8');
+// Sections hidden with HTML comments stay in the prototype only: never in the site or this public repo.
+h = h.replace(/<!--\s*HIDDEN:[\s\S]*?-->/g, '');
 
 const LANGS = ['en', 'de', 'ja', 'es'];
 const UTM = 'utm_source=kcbs_marketing_site&utm_medium=web&utm_campaign=site';
@@ -51,6 +54,22 @@ h = h.replace(/<img\b[^>]*>/g, (tag) => {
 });
 h = h.replace(/url\((['"]?)(data:image\/[^)'"]+)\1\)/g, (_, q, d) => `url(${saveData(d)})`);
 
+// ---- Documents: each file embedded in the prototype becomes a real file ---------------
+const FILE_DIR = 'public/files';
+rmSync(FILE_DIR, { recursive: true, force: true });
+const fileUrl = {}; // data-file key -> public path
+const fileScript = scripts.find((s) => /var F=\{/.test(s));
+if (fileScript) {
+  mkdirSync(FILE_DIR, { recursive: true });
+  const data = {};
+  for (const m of fileScript.matchAll(/"([a-z0-9]+)":\s*\{\s*"t":\s*"[^"]*",\s*"d":\s*"([^"]+)"/g)) data[m[1]] = m[2].replace(/^data:[^,]*,/, '');
+  for (const [, key, name] of h.matchAll(/data-file="([a-z0-9]+)"[^>]*? download="([A-Za-z0-9._-]+)"/g)) {
+    if (fileUrl[key] || !data[key]) continue;
+    writeFileSync(`${FILE_DIR}/${name}`, Buffer.from(data[key], 'base64'));
+    fileUrl[key] = `/files/${name}`;
+  }
+}
+
 // ---- URLs ----------------------------------------------------------------------------
 // Prototype ids -> site paths. "members" keeps our existing /membership/ address.
 const PAGE_PATH = { home: '', members: 'membership' };
@@ -67,6 +86,10 @@ function urlFor(id) {
 const ids = new Set([...h.matchAll(/<section class="view" id="([^"]+)"/g)].map((m) => m[1]));
 function fixLinks(html) {
   return html
+    // Links to a KCBS document go to our own copy of it.
+    .replace(/<a\b[^>]*data-file="([a-z0-9]+)"[^>]*>/g, (tag, key) => (fileUrl[key] ? tag.replace(/href="[^"]*"/, `href="${fileUrl[key]}"`) : tag))
+    // Links that jump to a section of another page.
+    .replace(/href="#([a-z0-9-]+)" data-jump="([a-z0-9-]+)"/g, (all, id, to) => (ids.has(id) ? `href="${urlFor(id)}#${to}"` : all))
     .replace(/href="#([a-z0-9-]+)"/g, (all, id) => (ids.has(id) ? `href="${urlFor(id)}"` : all))
     // MemberLeap and kcbs.us links carry the tracking tags (CLAUDE.md).
     .replace(/href="(https:\/\/(?:mms\.kcbs\.us|www\.kcbs\.us|kcbs\.us)[^"]*)"/g, (all, u) => {
@@ -92,7 +115,7 @@ for (const part of h.split(/(?=<section class="view" id=")/)) {
   const inner = part.slice(m[0].length, end);
   const base = id.replace(/^(de|ja|es)-/, '');
   const kind = base.startsWith('guide-') ? 'guide' : base.startsWith('blog-') ? 'post' : base === 'blog' ? 'blog' : 'page';
-  const title = txt(/<h1[^>]*>([\s\S]*?)<\/h1>/.exec(inner)?.[1] || base);
+  const title = txt(/<h1 data-title="([^"]*)"/.exec(inner)?.[1] || '') || txt(/<h1[^>]*>([\s\S]*?)<\/h1>/.exec(inner)?.[1] || base);
   pages.push({
     id, base, lang, kind, url: urlFor(id), title,
     description: descOf[id] || txt(/<div class="answer">([\s\S]*?)<\/div>/.exec(inner)?.[1] || '').slice(0, 300) || title,
@@ -141,4 +164,4 @@ if (siteJsMulti === siteJs) throw new Error('site.js: search fetch not found; th
 writeFileSync('public/prototype/site.js', '/* Imported from the design prototype by scripts/import-prototype.mjs. */\n' + siteJsMulti);
 
 const by = (k) => pages.reduce((o, p) => ((o[p[k]] = (o[p[k]] || 0) + 1), o), {});
-console.log(`imported ${pages.length} views`, by('lang'), by('kind'), `${saved.size} images`);
+console.log(`imported ${pages.length} views`, by('lang'), by('kind'), `${saved.size} images`, `${Object.keys(fileUrl).length} documents`);

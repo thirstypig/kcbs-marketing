@@ -5,6 +5,7 @@ import { INDEXABLE } from '../site.config';
 import { REVIEW } from '../lib/site-mode';
 import { chromeFor, type Lang } from '../lib/prototype';
 import { builtUrls } from '../lib/site-urls';
+import { RELEASE, UPDATED } from '../lib/release';
 
 interface Props {
   title: string;
@@ -49,6 +50,11 @@ const org = {
   {/* Review tools come from Nodding (one script, its own sign-in). The page version lets an
       approval go stale when this page's content changes. */}
   {REVIEW && pageVersion && <meta name="nodding-version" content={pageVersion}>}
+  {/* Nodding's panel shows these: the version, when it was updated, and the What's changed link.
+      Review tools stay in the panel; the pages hold only the prototype's design (Jimmy, 2026-12-30). */}
+  {REVIEW && RELEASE && <meta name="nodding-release" content={RELEASE}>}
+  {REVIEW && <meta name="nodding-updated" content={UPDATED}>}
+  {REVIEW && <meta name="nodding-changes" content="/changes/">}
   {REVIEW && <script is:inline src="https://nodding.pasadenaworks.com/v1/nodding.js" data-site="judgetool-marketing" defer></script>}
 </head>
 <body>
@@ -58,11 +64,6 @@ const org = {
     <slot />
   </main>
   <footer lang={lang} set:html={footer} />
-  {REVIEW && (
-    <p class="review-links" data-review="links">
-      Review site: <a href="/changes/">What's changed</a> · <a href="/questions/">Questions for reviewers</a>
-    </p>
-  )}
   <script is:inline define:vars={{ url: `/search/${lang}.json` }}>window.KCBS_SEARCH_URL = url;</script>
   <script is:inline src="/prototype/site.js" defer></script>
 </body>

@@ -90,17 +90,17 @@ Rules for every session (Claude included):
 
 | Path | What it is |
 |---|---|
-| `prototype/` (outside the repo) | The pages come from the designer's one-file prototype (now v19). Import a new version with `node scripts/import-prototype.mjs <file.html>`; it replaces everything below marked "imported". |
+| `prototype/` (outside the repo) | The pages come from the designer's one-file prototype (now v35). Import a new version with `node scripts/import-prototype.mjs <file.html>`; it replaces everything below marked "imported". |
 | `src/prototype/*.json` | Imported: every page in 4 languages (`pages.json`), nav and footer (`chrome.json`), search index. Don't edit by hand: change the prototype and re-import. |
 | `src/styles/prototype.css` | Imported: the prototype's styles. Our additions (logos, review banners) go in `src/styles/site.css`. |
-| `public/images/site/`, `public/prototype/site.js` | Imported: the prototype's photos, and its search + blog filter script. |
+| `public/images/site/`, `public/files/`, `public/prototype/site.js` | Imported: the prototype's photos, its KCBS documents (rules, forms, kits; public, per Patrick 2026-12-30), and its search + blog filter script. |
 | `src/pages/[...path].astro` | Builds every imported page. `src/lib/prototype.ts` decides what each build gets: production = English pages and guides only; prototype blog posts and the de/ja/es translations are review-only. |
 | `src/layouts/Layout.astro` | Page frame: the imported nav/footer with our logos, noindex, review tools. |
 | `src/content/blog/*.md` | Published blog posts (approved Bullsheet stories). Drafts: `drafts/blog/` (review build only). |
 | `src/content.config.ts` | Blog frontmatter schema. |
 | `public/images/` | Photos (resized to max 1600 px) and the logo. |
 | `review/` | The `/questions/` script and the change log. Review tools come from Nodding (one tag in `src/layouts/Layout.astro`, review build only); reviewers, approvers and pages to approve are set in the Nodding admin. See `docs/review-site-setup.md`. |
-| `review/changelog.json` | The "What's changed" log at `/changes/` (review only, linked at the bottom of every review page). One entry per PR; rules in `review/changelog-lib.js`. A bad file fails the review build. |
+| `review/changelog.json` | The "What's changed" log at `/changes/` (review only, linked from Nodding's panel, never from the pages). One entry per PR; rules in `review/changelog-lib.js`. A bad file fails the review build. |
 | `review/questions-page.js` | Fills `/questions/` with the signed-in reviewer's own questions, from Nodding (`window.nodding`). Questions live only in the Nodding admin, where **Who answers** decides who sees each one. Never put question text in this repo (it's public) or in the build. |
 | `src/pages/[reviewPage].astro` | Review-only pages (`/advertisers/`, `/questions/`, `/changes/`). Built only when `REVIEW`; data in `src/data/bullsheet-ads.json`, images in `drafts/images/ads/`. |
 | `worker/` | Old `kcbs-review` Worker (KV), replaced by Nodding 2026-12-21; read-only for two weeks, then Jimmy decides. Never delete it or its KV without that. Deployed by Claude via the Cloudflare MCP, after asking. |
@@ -113,6 +113,9 @@ Pages and guides come from the design prototype (Jimmy's decision 2026-12-18: th
 Ask the prototype's author to change it, then re-import and open a PR. An edit made directly in
 `src/prototype/` is lost at the next import. Translations (`/de/`, `/ja/`, `/es/`) are unreviewed and
 stay review-only until a fluent speaker checks them.
+
+**Nothing of ours goes on the prototype's pages** (Jimmy, 2026-12-30): review links, versions and other tools go in
+Nodding's panel. The draft and translation banners and our logos are the current exceptions.
 
 ## Two builds: production and review
 
@@ -182,7 +185,7 @@ stuck (this happened on staging, 2026-12-17).
 
 ## Open items
 
-- Email signup form (in the prototype's guides hub) posts to a placeholder. Pick an email provider.
+- Email signup form is hidden in the prototype (v35) until an email provider is picked.
 - Invite Patrick on GitHub (needs their username), then set required approvals to 1. Patrick can already sign in to staging.
 - Nodding admin (Jimmy): confirm Patrick is a reviewer, remove the `blog-credit` question, name approvers (only Jimmy so far).
 - Around 2027-01-04: Jimmy decides whether to delete the old `kcbs-review` Worker and its KV.
