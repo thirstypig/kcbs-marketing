@@ -1,5 +1,6 @@
 // Review site, /questions/: lists the signed-in reviewer's own questions. They come from Nodding
 // (window.nodding), whose server sends only the ones meant for that person. Nothing is stored here.
+// The buttons open Nodding's own Questions page (?nodding=questions), where all of them are answered together.
 // Text from Nodding goes in with textContent, never innerHTML.
 (() => {
   const status = document.getElementById('kq-status');
@@ -29,9 +30,9 @@
     const box = el('section', '', 'border-top:1px solid #e3e5ea;padding:18px 0;');
     box.dataset.questionsFor = path;
     const button = () => {
-      const p = el('p', '', 'margin:0 0 18px;'), a = el('a', `Answer on the ${pageName(path)} page`);
+      const p = el('p', '', 'margin:0 0 18px;'), a = el('a', 'Answer these questions');
       a.className = 'btn btn-navy';
-      a.href = path;
+      a.href = `${path}?nodding=questions&nodding-at=${encodeURIComponent(path)}`;
       p.append(a);
       return p;
     };
